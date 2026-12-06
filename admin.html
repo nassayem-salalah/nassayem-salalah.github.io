@@ -190,7 +190,10 @@ const uLbl = u => MX.unitLabel(D && D.areas, u, LANG, L().common);
 const tech = id => D.team.find(t => t.id === id);
 const color = t => t.status === "done" ? "var(--ok)" : t.status === "progress" ? "var(--amb)" : "var(--red)";
 const toast = m => { const d = document.createElement("div"); d.className = "toast"; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2000); };
-const wa = p => "https://wa.me/" + String(p || "").replace(/\D/g, "").replace(/^(?=[79]\d{7}$)/, "968");
+const waNum = p => String(p || "").replace(/\D/g, "").replace(/^(?=[79]\d{7}$)/, "968");
+const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+/* على الكمبيوتر نفتح تطبيق واتساب مباشرة (wa.me محجوب عند بعض المزودين)، وعلى الجوال الرابط العادي */
+const wa = (p, t) => (IS_MOBILE ? "https://wa.me/" + waNum(p) + "?text=" : "whatsapp://send/?phone=" + waNum(p) + "&text=") + encodeURIComponent(t || "");
 
 /* ---------- language ---------- */
 function setLang(l) {
@@ -323,7 +326,7 @@ function viewTeam() {
   return '<div class="panel"><h2>👷 ' + l.teamH + "</h2>" + (D.team.length ? D.team.map(t => {
     const jobs = D.tickets.filter(x => x.assignedTo === t.id && x.status !== "done").length;
     return '<div class="li"><span class="av">' + E((t.name || "?").trim()[0]) + '</span><div class="g1"><b>' + E(t.name) + "</b><small>📍 " + E(t.location || "—") + " · " + E(t.specialty || "") + (t.phone ? " · " + E(t.phone) : "") + "</small></div>" +
-      '<span class="pill ' + (jobs ? "a" : "g") + '">' + jobs + " " + l.openJobs + "</span>" + (t.phone ? '<a class="ib" title="' + l.inv + '" style="display:grid;place-items:center;text-decoration:none" href="' + wa(t.phone) + "?text=" + encodeURIComponent(inviteMsg()) + '" target="_blank">💬</a>' : "") +
+      '<span class="pill ' + (jobs ? "a" : "g") + '">' + jobs + " " + l.openJobs + "</span>" + (t.phone ? '<a class="ib" title="' + l.inv + '" style="display:grid;place-items:center;text-decoration:none" href="' + wa(t.phone, inviteMsg()) + '" target="_blank">💬</a>' : "") +
       '<button class="ib" data-edteam="' + t.id + '">✎</button><button class="ib" data-del="Team" data-id="' + t.id + '">🗑</button></div>';
   }).join("") : '<div class="empty">—</div>') + "</div>" +
   '<div class="panel"><h2>' + (ed.id ? "✎ " + l.edit : "➕ " + l.add) + '</h2><div class="row2"><input type="text" id="tn" placeholder="' + l.name + '" value="' + E(ed.name || "") + '"><input type="tel" id="tp" placeholder="' + l.phone + '" value="' + E(ed.phone || "") + '"><input type="text" id="tl" placeholder="' + l.loc + '" value="' + E(ed.location || "") + '"><input type="text" id="ts" placeholder="' + l.spec + '" value="' + E(ed.specialty || "") + '"></div><div class="btns"><button class="btn" id="tsave">' + l.save + "</button>" + (ed.id ? '<button class="btn g" data-tab2="team">✕</button>' : "") + "</div></div>";
@@ -411,7 +414,7 @@ function openTicket(id) {
       '<label class="lb"></label><label class="btn g" style="display:block;text-align:center">' + (fixPhoto ? "✓ " : "") + l.fix + '<input type="file" accept="image/*" capture="environment" id="fx" hidden></label>' +
       (t.fixPhotoId ? '<img class="big" src="' + MX.photoUrl(t.fixPhotoId, 1000) + '">' : "") +
       '<div class="btns"><button class="btn" id="sv">💾 ' + l.save + "</button>" +
-      (te && te.phone ? '<a class="btn wa" style="text-align:center;text-decoration:none" target="_blank" href="' + wa(te.phone) + "?text=" + encodeURIComponent(waMsg) + '">💬 ' + l.wa + "</a>" : "") +
+      (te && te.phone ? '<a class="btn wa" style="text-align:center;text-decoration:none" target="_blank" href="' + wa(te.phone, waMsg) + '">💬 ' + l.wa + "</a>" : "") +
       (rep && rep.phone ? '<a class="btn g" style="text-align:center;text-decoration:none" href="tel:' + E(rep.phone) + '">📞 ' + l.call + "</a>" : "") +
       '</div><div class="btns"><button class="btn dg" id="dl">🗑 ' + l.del + "</button></div></div></div>";
     $("#mx").onclick = close; $("#ov").onclick = e => { if (e.target.id === "ov") close(); };
