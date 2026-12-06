@@ -374,6 +374,9 @@ function bindCommon() {
       const S = window.MX_SEED, U = [], A = [];
       Object.keys(S.units).forEach(b => { S.units[b].forEach((u, i) => U.push({ branchId: b, unit: u, order: i + 1 })); S.defaultAreas(S.floors[b] || 0).forEach(x => A.push(Object.assign({ branchId: b }, x))); });
       const r1 = await MX.api("bulk", { pin: PIN, table: "Units", rows: U }), r2 = await MX.api("bulk", { pin: PIN, table: "Areas", rows: A });
+      const TEAM = [["Mohiuddin","+96894161878","الحصيلة",""],["Masum","+96890745269","الحصيلة",""],["Nur Hossain","+96871038706","الحصيلة",""],["Mir Hossain","","السعادة",""],["Arifur Rahman","","هوليداي",""],["Ansar Uddin","","هوليداي",""],["Sadekur Rahman","","هوليداي",""],["Sheikh Jahir Miah","+96872292035","","مياه"]];
+      const have = (D.team || []).map(t => String(t.name).trim().toLowerCase());
+      for (const t of TEAM) if (!have.includes(t[0].toLowerCase())) await MX.api("upsert", { pin: PIN, table: "Team", row: { id: "", name: t[0], phone: t[1], location: t[2], specialty: t[3], active: true } });
       if (!r1.ok || !r2.ok) throw 0; toast(l.impOk + " " + r1.added + " / " + r2.added); await refresh();
     } catch (e) { toast(l.err); ib.disabled = false; } };
   const ub = $("#ub"); if (ub) ub.onchange = () => { VIEW.ub = ub.value; render(); };
