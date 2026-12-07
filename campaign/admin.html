@@ -8,7 +8,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=7">
+<link rel="stylesheet" href="cp-theme.css?v=8">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
@@ -29,7 +29,7 @@
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=7"></script>
+<script src="cp-core.js?v=8"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -98,8 +98,8 @@ function kpiDefs(C, SS) {
       src: "كل إدخال جديد يبدأ «بانتظار التحقق» حتى تعتمده أو ترفضه.", f: "عدد الإدخالات بحالة «بانتظار»",
       head: ["الفرع", "بانتظار", "أقدم إدخال"], rows: br.map(b => { const p = pending().filter(e => e.branchId === b.id).sort((x, y) => (x.createdAt || "").localeCompare(y.createdAt || "")); return row(b, p.length, p[0] ? CP.short(p[0].date) : "—"); }) },
     { k: "cust", t: "تواصل مع العملاء اليوم", v: cTot("today"), s: `الإجمالي ${cTot("contacted")} من ${cTot("total")}`,
-      src: "صفحة «عملائي»: كل نتيجة يسجّلها الموظف بعد الاتصال أو الواتساب.", f: "عدد العملاء الذين سُجّلت لهم نتيجة",
-      head: ["الفرع", "القائمة", "أولوية عالية", "تم التواصل", "اليوم", "مهتم", "حجز/تجديد"], rows: br.map(b => { const x = cs[b.id] || {}; return row(b, x.total || 0, x.hi || 0, x.contacted || 0, x.today || 0, x.interested || 0, x.booked || 0); }) },
+      src: "صفحة «عملائي»: كل نتيجة يسجّلها الموظف بعد الاتصال أو الواتساب. الحد الأدنى لكل فرع 10 يومياً (والمزيد مفتوح).", f: "عدد العملاء الذين سُجّلت لهم نتيجة",
+      head: ["الفرع", "القائمة", "أولوية عالية", "تم التواصل", "اليوم", "مهتم", "حجز/تجديد"], rows: br.map(b => { const x = cs[b.id] || {}, mn = N(D.config.custMin) || 10; return row(b, x.total || 0, x.hi || 0, x.contacted || 0, x.total ? `<b class="${(x.today || 0) < mn ? "bad" : "good"}">${x.today || 0} / ${mn}</b>` : "—", x.interested || 0, x.booked || 0); }) },
     { k: "booked", t: "حجز/تجديد من القائمة", v: cTot("booked"), s: `مهتم ${cTot("interested")}`,
       src: "نتائج «حجز» و«سيجدد» في صفحة «عملائي».", f: "عدد العملاء بنتيجة حجز أو تجديد",
       head: ["الفرع", "حجز/تجديد", "مهتم", "نسبة التحويل"], rows: br.map(b => { const x = cs[b.id] || {}; return row(b, x.booked || 0, x.interested || 0, x.contacted ? CP.pct((x.booked || 0) / x.contacted) : "—"); }) },
@@ -156,10 +156,11 @@ const BRMAP = { "الحصيلة": "b1", "الحي التجاري": "b2", "الس
 function vCust() {
   const cs = D.custStats || {}, br = D.branches.slice().sort((a, b) => a.order - b.order), tot = k => br.reduce((s, b) => s + ((cs[b.id] || {})[k] || 0), 0);
   return `<div class="card"><h2>👥 قائمة العملاء السابقين</h2><p class="sub">تُحفظ في Google Sheet الخاص بالنظام فقط (ليست على الموقع العام). كل فرع يرى عملاءه فقط بعد إدخال رمزه.</p>
-  <label>ارفع ملف التقرير (HTML) الذي فيه قائمة العملاء، أو ملف JSON</label><input type="file" id="cu_f" accept=".html,.htm,.json">
+  <div class="grid3"><div><label>ارفع العملاء المجدولين من يوم</label><input type="number" id="cu_d" min="1" max="31" value="8"></div><div style="grid-column:span 2"><label>ملف التقرير (HTML) أو ملف JSON</label><input type="file" id="cu_f" accept=".html,.htm,.json"></div></div>
+  <p class="mut" style="margin:6px 0 0">العملاء المجدولون قبل هذا اليوم لا يُرفعون (تمت مراسلتهم). الترتيب يبقى حسب جدول الأيام، والقائمة مفتوحة للفرع.</p>
   <p class="mut" id="cu_s" style="margin:8px 0 0"></p></div>
-  <div class="card"><h2>📊 التواصل حسب الفرع</h2><div class="tw"><table><tr><th>الفرع</th><th>العملاء</th><th>أولوية عالية</th><th>تم التواصل</th><th>اليوم</th><th>مهتم</th><th>حجز/تجديد</th><th>التغطية</th></tr>
-  ${br.map(b => { const x = cs[b.id] || {}; return `<tr><td><b>${E(b.name_ar)}</b></td><td>${x.total || 0}</td><td>${x.hi || 0}</td><td>${x.contacted || 0}</td><td>${x.today || 0}</td><td>${x.interested || 0}</td><td>${x.booked || 0}</td><td>${x.total ? CP.pct((x.contacted || 0) / x.total) : "—"}</td></tr>`; }).join("")}
+  <div class="card"><h2>📊 التواصل حسب الفرع</h2><div class="tw"><table><tr><th>الفرع</th><th>العملاء</th><th>أولوية عالية</th><th>تم التواصل</th><th>اليوم (الحد الأدنى ${N(D.config.custMin) || 10})</th><th>مهتم</th><th>حجز/تجديد</th><th>التغطية</th></tr>
+  ${br.map(b => { const x = cs[b.id] || {}; return `<tr><td><b>${E(b.name_ar)}</b></td><td>${x.total || 0}</td><td>${x.hi || 0}</td><td>${x.contacted || 0}</td><td class="${x.total && (x.today || 0) < (N(D.config.custMin) || 10) ? "bad" : "good"}"><b>${x.today || 0}</b></td><td>${x.interested || 0}</td><td>${x.booked || 0}</td><td>${x.total ? CP.pct((x.contacted || 0) / x.total) : "—"}</td></tr>`; }).join("")}
   <tr style="font-weight:800;background:var(--soft)"><td>الإجمالي</td><td>${tot("total")}</td><td>${tot("hi")}</td><td>${tot("contacted")}</td><td>${tot("today")}</td><td>${tot("interested")}</td><td>${tot("booked")}</td><td>${tot("total") ? CP.pct(tot("contacted") / tot("total")) : "—"}</td></tr></table></div></div>`;
 }
 async function importCust(file) {
@@ -168,9 +169,9 @@ async function importCust(file) {
     if (/^\s*[{[]/.test(txt)) data = JSON.parse(txt);
     else { const i = txt.indexOf("const DATA"); const s = txt.indexOf("=", i) + 1, e = txt.indexOf(";\n", s); data = JSON.parse(txt.slice(s, e)); }
   } catch (e) { st.textContent = "⚠️ لم أجد قائمة العملاء في الملف"; return; }
-  const rows = [];
+  const rows = [], fromD = N($("#cu_d").value) || 1;
   Object.entries(data).forEach(([bn, list]) => { const bid = BRMAP[bn.trim()] || (D.branches.find(b => b.name_ar === bn.trim()) || {}).id; if (!bid) return;
-    (list || []).forEach(c => rows.push({ id: bid + "|" + c.id, branchId: bid, cid: c.id, nm: c.nm, ph: String(c.ph || ""), wa: String(c.wa || ""), seg: c.seg, pr: c.pr, n: c.n, last: c.last, usual: c.usual, fl: c.fl, fv: c.fv, nt: c.nt, lg: c.lg, yr: c.yr, gap: c.gap, st: c.st, vt: c.vt, us: c.us, act: c.act, dec: c.dec })); });
+    (list || []).filter(c => !c.d || N(c.d) >= fromD).sort((x, y) => N(x.d) - N(y.d)).forEach(c => rows.push({ id: bid + "|" + c.id, branchId: bid, cid: c.id, nm: c.nm, ph: String(c.ph || ""), wa: String(c.wa || ""), seg: c.seg, pr: c.pr, n: c.n, last: c.last, usual: c.usual, fl: c.fl, fv: c.fv, nt: c.nt, lg: c.lg, yr: c.yr, gap: c.gap, st: c.st, vt: c.vt, us: c.us, act: c.act, dec: c.dec })); });
   if (!rows.length) { st.textContent = "⚠️ الملف لا يحتوي عملاء"; return; }
   if (!confirm(`رفع ${rows.length} عميلاً؟ (تُستبدل القائمة السابقة، ونتائج التواصل المسجّلة تبقى)`)) return;
   const n = 400;

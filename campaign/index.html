@@ -9,11 +9,11 @@
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=7">
+<link rel="stylesheet" href="cp-theme.css?v=8">
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=7"></script>
+<script src="cp-core.js?v=8"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -24,6 +24,7 @@ const NAME = () => localStorage.getItem("cp-by") || "";
 /* ================= texts: Arabic · English · Bengali ================= */
 const T = {
 ar: { title: "ختامها مسك",
+  minNeed: "باقي {n} تواصلات للحد الأدنى اليوم", minDone: "أكملت الحد الأدنى اليوم 👏 واصل", minMore: "الحد الأدنى 10 يومياً، والقائمة مفتوحة: تواصل مع أكثر وخذ نقاطاً أكثر",
   attach: "📎 المطلوب إرفاقه", photoFirst: "أرفق صورة الإثبات أولاً", nCust: "عملائي", cTitle: "عملائي (الضيوف السابقون)", cD: "اضغط واتساب، أرسل الرسالة، ثم سجّل النتيجة وملاحظة قصيرة. كل 10 تواصلات مسجّلة = نقاط تلقائية بدون صور.",
   cToday: "تواصلت اليوم", cNext: "باقي للنقاط التلقائية", cSearch: "بحث بالاسم أو الرقم", f_all: "الكل", f_hi: "أولوية عالية", f_renew: "تأكيد التجديد", f_dec: "ضيوف ديسمبر", f_new: "لم يُتواصل", f_done: "تم التواصل",
   lastV: "آخر زيارة", usualM: "يجي عادةً", visits: "زيارات", call: "اتصال", saveRes: "حفظ النتيجة", resNote: "ملاحظة (ماذا قال الضيف؟)", needRes: "اختر النتيجة واكتب ملاحظة", more: "عرض المزيد", loading: "جارٍ التحميل…", noCust: "لا توجد قائمة عملاء لفرعك بعد",
@@ -50,6 +51,7 @@ ar: { title: "ختامها مسك",
   team: "الفرق", branches: "الفروع", teamNote: "الفريق يُرتَّب بمتوسط نقاط الفرع (للعدالة)", avg: "متوسط", pend: "بانتظار التحقق",
   err: { proof: "أرفق صورة أو اكتب ملاحظة", photo: "هذه المهمة تحتاج صورة إثبات", cap: "وصلت للحد اليومي لهذه المهمة", done: "أرسلت هذه المهمة من قبل", title: "اكتب عنوان المبادرة", locked: "لا يمكن الإلغاء الآن", amount: "اكتب المبلغ", days: "اكتب عدد الأيام", start: "تاريخ البداية غير صحيح", forbidden: "غير مسموح", pin: "انتهت الجلسة، ادخل من جديد", net: "تعذّر الاتصال، حاول مرة أخرى" } },
 en: { title: "Khitamuha Misk",
+  minNeed: "{n} more contacts to reach today's minimum", minDone: "Daily minimum reached 👏 keep going", minMore: "Minimum 10 a day, the list is open: contact more to earn more",
   attach: "📎 What to attach", photoFirst: "Attach the proof photo first", nCust: "My guests", cTitle: "My guests (past guests)", cD: "Press WhatsApp, send the message, then save the result and a short note. Every 10 saved contacts = automatic points, no photos needed.",
   cToday: "Contacted today", cNext: "left for auto points", cSearch: "Search name or number", f_all: "All", f_hi: "High priority", f_renew: "Renewal", f_dec: "Last December", f_new: "Not contacted", f_done: "Contacted",
   lastV: "Last visit", usualM: "Usually comes", visits: "visits", call: "Call", saveRes: "Save result", resNote: "Note (what did the guest say?)", needRes: "Choose a result and write a note", more: "Show more", loading: "Loading…", noCust: "No guest list for your branch yet",
@@ -76,6 +78,7 @@ en: { title: "Khitamuha Misk",
   team: "Teams", branches: "Branches", teamNote: "Teams are ranked by average points per branch (fair)", avg: "avg", pend: "waiting",
   err: { proof: "Add a photo or a note", photo: "This task needs a photo", cap: "Daily limit reached for this task", done: "Already sent", title: "Write the initiative title", locked: "Can't cancel now", amount: "Enter the amount", days: "Enter the days", start: "Wrong start date", forbidden: "Not allowed", pin: "Session ended, log in again", net: "Connection failed, try again" } },
 bn: { title: "খতামুহা মিস্ক",
+  minNeed: "আজকের ন্যূনতম পূরণে আরও {n}টি যোগাযোগ", minDone: "আজকের ন্যূনতম পূর্ণ 👏 চালিয়ে যান", minMore: "দৈনিক ন্যূনতম ১০, তালিকা খোলা: বেশি যোগাযোগে বেশি পয়েন্ট",
   attach: "📎 যা সংযুক্ত করবেন", photoFirst: "আগে প্রমাণের ছবি দিন", nCust: "আমার অতিথি", cTitle: "আমার অতিথি (পুরনো অতিথি)", cD: "হোয়াটসঅ্যাপ চাপুন, বার্তা পাঠান, তারপর ফলাফল ও ছোট নোট সেভ করুন। প্রতি ১০টি সেভ করা যোগাযোগ = স্বয়ংক্রিয় পয়েন্ট, ছবি লাগবে না।",
   cToday: "আজ যোগাযোগ", cNext: "স্বয়ংক্রিয় পয়েন্টের জন্য বাকি", cSearch: "নাম বা নম্বর খুঁজুন", f_all: "সব", f_hi: "উচ্চ অগ্রাধিকার", f_renew: "নবায়ন", f_dec: "গত ডিসেম্বর", f_new: "যোগাযোগ হয়নি", f_done: "যোগাযোগ হয়েছে",
   lastV: "শেষ ভিজিট", usualM: "সাধারণত আসেন", visits: "ভিজিট", call: "কল", saveRes: "ফলাফল সেভ", resNote: "নোট (অতিথি কী বললেন?)", needRes: "ফলাফল বেছে নোট লিখুন", more: "আরও দেখুন", loading: "লোড হচ্ছে…", noCust: "আপনার শাখার অতিথি তালিকা এখনো নেই",
@@ -376,13 +379,18 @@ function reqCard() {
   if (!today.length && !missed) return "";
   return `<div class="card reqc"><h2>🔴 ${t("req")}</h2>${today.map(m => extraCard(m, true)).join("")}${missed ? `<p class="miss">⚠️ ${missed} ${t("missed")} · ${t("missedD")}</p>` : ""}</div>`;
 }
+function minCard() {
+  const mn = N(D.config.custMin) || 10, x = (D.cl || {})[S.id + "|" + TD()] || [0], n = x[0];
+  if (n >= mn) return "";
+  return `<button class="card ownc wa" data-goto="cust" style="border-color:var(--amb)"><span>📲</span><div><b>${n} / ${mn} · ${t("minNeed").replace("{n}", mn - n)}</b><small>${t("minMore")}</small></div></button>`;
+}
 function viewToday(C) {
   const nm = NAME(), m = mainMission(), ex = extraMissions(S.id).filter(x => !N(x.required));
   const fav = ["o1", "o2", "r1", "p2", "g1", "k1"].map(id => D.actions.find(a => a.id === id)).filter(Boolean);
   return salesHero(C) + `<main class="wrap stagger">
   <div class="card hello"><div class="hl">${nm ? `<b>${t("hi")} ${E(nm)} 👋</b>` : `<b>${t("hi")} 👋</b>`}<p>✨ ${E(quote(nm + S.id))}</p></div>
   ${nm ? "" : `<div class="nmrow"><input id="nm" placeholder="${E(t("yourName"))}"><button class="btn sm" id="nmsave">${t("save")}</button></div>`}</div>
-  ${reqCard()}${gapCard(C)}<button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
+  ${reqCard()}${minCard()}${gapCard(C)}<button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
   <div class="bigs"><button class="big b1" data-goto="pts"><i>⭐</i>${t("bigPts")}</button><button class="big b2" data-goto="sales"><i>💰</i>${t("bigSale")}</button><button class="big b3" data-own><i>💡</i>${t("bigOwn")}</button></div>
   ${missionCard(m, true)}
   ${ex.length ? `<div class="card"><h2>📌 ${t("extra")}</h2>${ex.map(x => extraCard(x, true)).join("")}</div>` : ""}
@@ -459,7 +467,7 @@ function viewCust(C) {
   const td = TD();
   if (!CUST) return salesHero(C, t("cTitle")) + `<main class="wrap"><div class="card c"><p class="mut">${t("loading")}</p></div></main>` + tabs(SALES_TABS);
   const logs = {}; CUST.logs.forEach(l => logs[l.id] = l);
-  const doneToday = CUST.logs.filter(l => l.date === td && l.res).length, nextAt = 10 - doneToday % 10;
+  const doneToday = CUST.logs.filter(l => l.date === td && l.res).length, nextAt = 10 - doneToday % 10, mn = N(D.config.custMin) || 10;
   const q = CF2.q.trim().toLowerCase();
   let L0 = CUST.customers.filter(c => {
     const lg = logs[c.id];
@@ -467,13 +475,14 @@ function viewCust(C) {
     if (CF2.f === "dec" && !(N(c.dec) >= 1)) return false; if (CF2.f === "new" && lg) return false; if (CF2.f === "done" && !lg) return false;
     if (q && !(String(c.nm).toLowerCase().includes(q) || String(c.ph).includes(q))) return false; return true;
   });
-  const prRank = { "تأكيد التجديد": 0, "عالية": 1, "متوسطة": 2, "منخفضة": 3 };
-  L0.sort((a, b) => (!!logs[a.id] - !!logs[b.id]) || ((prRank[a.pr] ?? 9) - (prRank[b.pr] ?? 9)) || (N(b.dec) - N(a.dec)) || (N(b.n) - N(a.n)));
+  const idx = new Map(CUST.customers.map((c, i) => [c.id, i]));
+  L0.sort((a, b) => (!!logs[a.id] - !!logs[b.id]) || (idx.get(a.id) - idx.get(b.id))); // حسب جدول الأيام، والمُتواصَل معهم في الأسفل
   const fs = [["all", "f_all"], ["renew", "f_renew"], ["hi", "f_hi"], ["dec", "f_dec"], ["new", "f_new"], ["done", "f_done"]];
   return salesHero(C, t("cTitle")) + `<main class="wrap stagger">
   <div class="card offers"><h2>🎁 ${t("gOffers")}</h2><div class="of"><i>🏠</i>${t("o99")}</div><div class="of"><i>💰</i>${t("oCash")}</div><div class="of"><i>🤝</i>${t("oRef")}</div></div>
   <div class="card"><h2>📲 ${t("cTitle")}</h2><p class="sub">${t("cD")}</p>
-  <div class="cnt"><b>${doneToday}</b> ${t("cToday")} · ${nextAt} ${t("cNext")}</div><div class="bar" style="margin:6px 0 10px"><i data-w="${(doneToday % 10) * 10}"></i></div>
+  <div class="minbox ${doneToday >= mn ? "ok" : ""}"><b>${doneToday} / ${mn}</b><span>${doneToday >= mn ? t("minDone") : t("minNeed").replace("{n}", mn - doneToday)}</span></div>
+  <div class="bar" style="margin:6px 0 4px"><i data-w="${Math.min(100, doneToday / mn * 100)}"></i></div><p class="mut" style="margin:0 0 10px;font-size:13px">${t("minMore")} · ${nextAt} ${t("cNext")}</p>
   <input id="cq" placeholder="🔍 ${E(t("cSearch"))}" value="${E(CF2.q)}">
   <div class="chips" style="margin-top:8px">${fs.map(f => `<button class="chip ${CF2.f === f[0] ? "on" : ""}" data-cf="${f[0]}">${t(f[1])}</button>`).join("")}</div></div>
   ${CUST.customers.length ? L0.slice(0, CF2.n).map(c => custView(c, logs[c.id])).join("") + (L0.length > CF2.n ? `<button class="btn sec block" id="cmore">${t("more")} (${L0.length - CF2.n})</button>` : "") : `<div class="card"><p class="mut">${t("noCust")}</p></div>`}
