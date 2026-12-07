@@ -8,12 +8,13 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css">
+<link rel="stylesheet" href="cp-theme.css?v=3">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
-.nav button{border:0;background:none;padding:9px 14px;border-radius:12px;font-weight:800;color:var(--mut);flex:none}
+.nav button{border:0;background:none;padding:9px 14px;border-radius:12px;font-weight:800;color:var(--mut);flex:none;position:relative}
 .nav button.on{background:var(--p);color:#fff}
+.nav .dot{position:absolute;top:2px;inset-inline-end:2px;background:var(--red);color:#fff;border-radius:10px;font-size:11px;padding:0 6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:820px){.two{grid-template-columns:1fr}}
 .hm td{padding:6px 8px;font-size:13px}
@@ -22,19 +23,22 @@
 .pace{display:inline-block;min-width:54px;border-radius:12px;padding:2px 8px;font-weight:800}
 .p-hi{background:var(--okbg);color:var(--ok)}.p-mid{background:var(--ambbg);color:var(--amb)}.p-lo{background:var(--redbg);color:var(--red)}
 .hero{padding-bottom:30px}main{margin-top:14px;padding-bottom:50px}
+.rvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.rv .chk{width:auto;margin-inline-end:6px}
 </style>
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js"></script>
+<script src="cp-core.js?v=3"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
-let D = null, PIN = sessionStorage.getItem("cp-admin") || "", TAB = "over", asOf = "", salesDate = "", sheetUrl = "";
-const toast = m => { const x = document.createElement("div"); x.className = "toast"; x.textContent = m; document.body.appendChild(x); setTimeout(() => x.remove(), 2200); };
-const A = (action, data) => CP.api(action, Object.assign({ role: "admin", id: "all", pin: PIN }, data || {}));
-const TABS = [["over", "📊 نظرة عامة"], ["sales", "💰 المبيعات"], ["rank", "🏆 النقاط والترتيب"], ["entries", "🧾 الإنجازات"], ["follow", "📋 المتابعة"], ["set", "⚙️ الإعدادات"], ["exp", "⬇️ تصدير"], ["help", "📖 دليل المدير"]];
+let D = null, PIN = sessionStorage.getItem("cp-admin") || "", TAB = "over", salesDate = "", sheetUrl = "", RF = { st: "pending", branch: "", date: "" };
+const toast = m => { const x = document.createElement("div"); x.className = "toast"; x.textContent = m; document.body.appendChild(x); setTimeout(() => x.remove(), 2400); };
+const A = (action, data) => CP.api(action, Object.assign({ role: "admin", id: "all", pin: PIN, by: "الإدارة" }, data || {}));
+const TD = () => (D && D.today) || CP.today();
+const TABS = [["over", "📊 نظرة عامة"], ["review", "✅ التحقق"], ["sales", "💰 المبيعات والعقود"], ["missions", "🎯 المهام اليومية"], ["rank", "🏆 النقاط"], ["follow", "📋 المتابعة"], ["set", "⚙️ الإعدادات"], ["exp", "⬇️ تصدير"], ["help", "📖 دليل المدير"]];
 
 function hero(sub) {
   return `<header class="hero"><div class="hero-bg"></div>${CP.art("none")}<div class="wrap wide"><div class="row"><div class="logo"><img src="../logo.png" alt=""></div><div><h1>لوحة إدارة الحملة · ختامها مسك</h1><small>${sub || "نسائم صلالة"}</small></div><div class="tools"><button class="pill" id="rf">⟳ تحديث</button>${PIN ? '<button class="pill" id="out">خروج</button>' : ""}</div></div></div></header>`;
@@ -47,156 +51,211 @@ function login(err) {
 async function start() {
   const r = await A("admin").catch(() => ({ ok: false }));
   if (!r.ok) { PIN = ""; sessionStorage.removeItem("cp-admin"); return login(true); }
-  sessionStorage.setItem("cp-admin", PIN); D = r; sheetUrl = r.sheetUrl || ""; if (!asOf) asOf = ""; if (!salesDate) salesDate = defaultSalesDate(); render();
+  sessionStorage.setItem("cp-admin", PIN); D = r; sheetUrl = r.sheetUrl || ""; if (!salesDate) salesDate = CP.addDays(TD(), -1); render();
 }
 async function refresh() { const r = await A("admin"); if (r.ok) { D = r; render(); } }
-const defaultSalesDate = () => { const td = CP.today(); return td > D.config.baselineDate ? td : CP.addDays(D.config.baselineDate, 1); };
-async function save(table, row, quiet) { const r = await A("upsert", { table, row }); if (r.ok) { if (!quiet) toast("تم الحفظ ✅"); await refresh(); } else toast("⚠️ تعذر الحفظ"); return r; }
 const branchName = id => ((D.branches.find(b => b.id === id) || {}).name_ar) || id;
 const pace = v => `<span class="pace ${v >= 1 ? "p-hi" : v >= .8 ? "p-mid" : "p-lo"}">${CP.pct(v)}</span>`;
+const pending = () => (D.entries || []).filter(e => e.status === "pending");
 
-/* ---------- small chart ---------- */
-function barChart(days, vals, target, label) {
-  const mx = Math.max(target * 1.25, ...vals, 1), w = 520, h = 170, bw = w / days.length;
-  return `<svg viewBox="0 0 ${w} ${h + 26}" style="width:100%;max-height:230px"><line x1="0" x2="${w}" y1="${h - target / mx * h}" y2="${h - target / mx * h}" stroke="var(--amb)" stroke-dasharray="5 4"/>` +
-    days.map((d, i) => { const v = vals[i], bh = v / mx * h, ok = v >= target; return `<rect x="${i * bw + bw * .18}" y="${h - bh}" width="${bw * .64}" height="${bh}" rx="6" fill="${ok ? "var(--ok)" : "var(--p2)"}"><animate attributeName="height" from="0" to="${bh}" dur=".8s"/><animate attributeName="y" from="${h}" to="${h - bh}" dur=".8s"/></rect><text x="${i * bw + bw / 2}" y="${h - bh - 5}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${Math.round(v)}</text><text x="${i * bw + bw / 2}" y="${h + 16}" text-anchor="middle" font-size="12" fill="var(--mut)">${CP.short(d)}</text>`; }).join("") + `</svg>`;
+function barChart(days, vals, target, offDays) {
+  const mx = Math.max(target * 1.25, ...vals, 1), w = 560, h = 170, bw = w / days.length;
+  return `<svg viewBox="0 0 ${w} ${h + 26}" style="width:100%;max-height:240px"><line x1="0" x2="${w}" y1="${h - target / mx * h}" y2="${h - target / mx * h}" stroke="var(--amb)" stroke-dasharray="5 4"/>` +
+    days.map((d, i) => { const v = vals[i], bh = v / mx * h, ok = v >= target; return `<rect x="${i * bw + bw * .18}" y="${h - bh}" width="${bw * .64}" height="${bh}" rx="5" fill="${ok ? "var(--ok)" : offDays[d] ? "var(--p2)" : "#9cc9c7"}"/><text x="${i * bw + bw / 2}" y="${h + 16}" text-anchor="middle" font-size="10" fill="var(--mut)">${d.slice(8)}</text>${days.length <= 16 ? `<text x="${i * bw + bw / 2}" y="${h - bh - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${Math.round(v)}</text>` : ""}`; }).join("") + `</svg>`;
 }
 
-/* ---------- views ---------- */
+/* ---------- overview ---------- */
 function vOver(C, SS) {
-  const td = CP.today(), repMiss = D.branches.filter(b => b.active !== false && N(b.active) !== 0 && !(D.daily || []).some(x => x.date === td && x.branchId === b.id));
-  const days = []; for (let d = CP.addDays(D.config.baselineDate, 1); d <= (SS.date > D.config.baselineDate ? SS.date : td); d = CP.addDays(d, 1)) days.push(d);
-  const dailyT = N(D.config.monthTarget) / N(D.config.monthDays);
-  const vals = days.map(d => (D.sales || []).filter(s => s.date === d).reduce((s, x) => s + N(x.amount), 0));
-  const todayPts = C.branches.reduce((s, b) => s + (b.byDay[td] || 0), 0);
+  const td = TD(), days = CP.range(SS.R.m0, td > SS.R.m1 ? SS.R.m1 : td), dailyT = N(D.config.monthTarget) / N(D.config.monthDays);
+  const vals = days.map(d => D.branches.reduce((s, b) => s + (SS.R.rev[b.id + "|" + d] || 0), 0));
+  const todayPts = C.branches.reduce((s, b) => s + (b.byDay[td] || 0), 0), pend = pending().length;
   return `<div class="kpis stagger">
-  <div class="kpi"><small>المبيعات التراكمية</small><b data-cu="${Math.round(SS.cum)}">0</b><span class="mut">من ${F(SS.target)} ر.ع (${CP.pct(SS.pct)})</span></div>
-  <div class="kpi"><small>المطلوب حتى ${CP.short(SS.date)}</small><b>${F(SS.req)}</b><span>${pace(SS.vsReq)} من المطلوب</span></div>
-  <div class="kpi"><small>المتبقي للهدف</small><b>${F(SS.rem)}</b><span class="mut">${SS.left} يوم متبقٍ</span></div>
-  <div class="kpi"><small>المطلوب يومياً من الآن</small><b style="color:var(--p)">${F(SS.daily)}</b><span class="mut">الهدف الأصلي ${F(dailyT)}</span></div>
+  <div class="kpi"><small>المحقق حتى اليوم</small><b data-cu="${Math.round(SS.cum)}">0</b><span class="mut">من ${F(SS.target)} (${CP.pct(SS.pct)})</span></div>
+  <div class="kpi"><small>المسار حتى أمس ${CP.short(SS.yday)}</small><b>${pace(SS.vsReq)}</b><span class="mut">${F(SS.cumY)} من ${F(SS.req)}</span></div>
+  <div class="kpi"><small>مضمون قادم (عقود)</small><b>${F(SS.secured)}</b><span class="mut">حتى نهاية الشهر</span></div>
+  <div class="kpi"><small>المطلوب يومياً من حجوزات جديدة</small><b style="color:var(--p)">${F(SS.daily)}</b><span class="mut">لـ ${SS.left} يوماً · الأصلي ${F(dailyT)}</span></div>
   <div class="kpi"><small>نقاط اليوم</small><b>${F(todayPts)}</b><span class="mut">كل الفروع</span></div>
-  <div class="kpi"><small>تقارير اليوم</small><b class="${repMiss.length ? "bad" : "good"}">${D.branches.length - repMiss.length}/${D.branches.length}</b><span class="mut">${repMiss.length ? "ناقص: " + repMiss.map(b => b.name_ar).join("، ") : "مكتملة"}</span></div></div>
-  <div class="two"><div class="card"><h2>📈 المبيعات اليومية مقابل الهدف اليومي</h2><p class="sub">الخط المتقطع = الهدف اليومي (${F(dailyT)})</p>${days.length ? barChart(days, vals, dailyT) : '<p class="mut c">أدخل مبيعات الأيام من تبويب «المبيعات»</p>'}</div>
+  <div class="kpi" style="cursor:pointer" data-t="review"><small>بانتظار التحقق</small><b class="${pend ? "bad" : "good"}">${pend}</b><span class="mut">اضغط للمراجعة</span></div></div>
+  <div class="two"><div class="card"><h2>📈 الإيراد اليومي مقابل الهدف اليومي</h2><p class="sub">العمود الداكن = رقم رسمي من تقرير النظام · الفاتح = من عقود الفروع · الخط = ${F(dailyT)}</p>${barChart(days, vals, dailyT, SS.R.offDays)}</div>
   <div class="card"><h2>🏆 ترتيب الفرق</h2><p class="sub">متوسط نقاط الفرع</p>${C.teams.map((x, i) => `<div class="lb"><div class="n">${i + 1}</div><div class="nm"><b>${(CP.THEMES[x.id] || {}).ic} ${E(x.team.name)}</b><div class="bar"><i data-w="${x.avg / Math.max(1, C.teams[0].avg) * 100}"></i></div></div><div class="pt">${Math.round(x.avg)}</div></div>`).join("")}</div></div>
-  <div class="card"><h2>🏢 مؤشر الفروع (مبيعات النظام)</h2><p class="sub">يُحسب المطلوب = الهدف الشهري ÷ ${SS.days} × ${SS.dn} · المطلوب يومياً = المتبقي ÷ ${SS.left}</p><div class="tw"><table><tr><th>الفرع</th><th>الفريق</th><th>الهدف الشهري</th><th>المحقق</th><th>% من الهدف</th><th>المطلوب حتى اليوم</th><th>% من المطلوب</th><th>المتبقي</th><th>المطلوب يومياً</th><th>مبيعات ${CP.short(SS.date)}</th></tr>
-  ${SS.rows.map(r => `<tr><td><b>${E(r.b.name_ar)}</b></td><td>${E(((D.teams.find(t => t.id === r.b.teamId) || {}).name) || "")}</td><td>${F(r.b.monthly)}</td><td>${F(r.cum)}</td><td>${CP.pct(r.pct)}</td><td>${F(r.req)}</td><td>${pace(r.vsReq)}</td><td>${F(r.rem)}</td><td><b>${F(r.daily)}</b></td><td>${F(r.today)}</td></tr>`).join("")}
-  <tr style="font-weight:800;background:var(--soft)"><td>الإجمالي</td><td></td><td>${F(SS.target)}</td><td>${F(SS.cum)}</td><td>${CP.pct(SS.pct)}</td><td>${F(SS.req)}</td><td>${pace(SS.vsReq)}</td><td>${F(SS.rem)}</td><td>${F(SS.daily)}</td><td>${F(SS.rows.reduce((s, r) => s + r.today, 0))}</td></tr></table></div></div>`;
+  <div class="card"><h2>🏢 الفروع</h2><p class="sub">المسار = المحقق حتى أمس ÷ (الهدف ÷ ${SS.days} × ${SS.dn - 1}) · المطلوب يومياً = (الهدف − المحقق − المضمون) ÷ ${SS.left}</p><div class="tw"><table>
+  <tr><th>الفرع</th><th>الهدف</th><th>المحقق</th><th>%</th><th>المسار</th><th>اليوم</th><th>مضمون</th><th>المتبقي</th><th>المطلوب يومياً</th><th>النقاط</th><th>⏳</th></tr>
+  ${SS.rows.map(r => `<tr><td><b>${E(r.b.name_ar)}</b></td><td>${F(r.b.monthly)}</td><td>${F(r.cum)}</td><td>${CP.pct(r.pct)}</td><td>${pace(r.vsReq)}</td><td>${F(r.today, 1)}</td><td>${F(r.secured)}</td><td>${F(r.rem)}</td><td><b>${F(r.daily)}</b></td><td>${Math.round(C.byId[r.id].pts)}</td><td>${C.byId[r.id].pendCount || ""}</td></tr>`).join("")}
+  <tr style="font-weight:800;background:var(--soft)"><td>الإجمالي</td><td>${F(SS.target)}</td><td>${F(SS.cum)}</td><td>${CP.pct(SS.pct)}</td><td>${pace(SS.vsReq)}</td><td>${F(SS.rows.reduce((s, r) => s + r.today, 0), 1)}</td><td>${F(SS.secured)}</td><td>${F(SS.rem)}</td><td>${F(SS.daily)}</td><td>${Math.round(C.total)}</td><td>${pending().length || ""}</td></tr></table></div></div>`;
 }
+
+/* ---------- review ---------- */
+function rvCard(e) {
+  const b = D.branches.find(x => x.id === e.branchId) || {}, a = D.actions.find(x => x.id === e.refId), m = D.missions.find(x => x.id === e.refId);
+  const nm = e.kind === "own" ? "💡 مبادرة: " + e.title : e.kind === "contract" ? (a ? a.ic : "📄") + " " + e.title : a ? a.ic + " " + a.ar : m ? "🎯 " + m.title_ar : e.title;
+  const ph = String(e.proofs || "").split("|").filter(Boolean);
+  const st = { pending: ["amb", "⏳ بانتظار"], ok: ["ok", "✅ معتمد"], rejected: ["red", "✗ مرفوض"], void: ["", "ملغى"] }[e.status] || ["", e.status];
+  return `<div class="rv" data-id="${e.id}"><div class="rv-h"><label style="margin:0;display:flex;align-items:center;color:var(--ink)">${e.status === "pending" ? `<input type="checkbox" class="chk" data-sel="${e.id}">` : ""}<b>${E(nm)}</b></label><span class="tag ${st[0]}">${st[1]}</span></div>
+  <small class="mut">${E(b.name_ar || "")} · ${CP.short(e.date)} ${(e.createdAt || "").slice(11, 16)} · ${E(e.by || "")}${e.reviewedBy ? " · راجعه: " + E(e.reviewedBy) : ""}</small>
+  ${e.note ? `<p class="rv-n">${E(e.note)}</p>` : ""}${e.reviewNote ? `<p class="mut" style="margin:4px 0">ملاحظة المراجعة: ${E(e.reviewNote)}</p>` : ""}
+  ${ph.length ? `<div class="rv-ph">${ph.map(p => `<a href="${CP.proofLink(p)}" target="_blank" rel="noopener"><img loading="lazy" src="${CP.proofUrl(p, 400)}"></a>`).join("")}</div>` : `<p class="mut" style="font-size:12px;margin:4px 0">بلا صورة</p>`}
+  <div class="rv-a"><span class="mut" style="font-size:12px">النقاط</span><input type="number" class="rv-p" min="0" max="100" value="${e.kind === "own" && !N(e.pts) ? "" : N(e.pts)}" placeholder="حدد">
+  <button class="btn sm" data-rv="ok">✅ اعتماد</button><button class="btn sm red" data-rv="rejected">✗ رفض</button>${e.status !== "pending" ? `<button class="btn sm sec" data-rv="pending">↺</button>` : ""}</div></div>`;
+}
+function vReview() {
+  const L = (D.entries || []).filter(e => (RF.st === "all" ? e.status !== "void" : e.status === RF.st) && (!RF.branch || e.branchId === RF.branch) && (!RF.date || e.date === RF.date)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 120);
+  return `<div class="card"><h2>✅ التحقق من الإنجازات</h2><p class="sub">النقاط تُحتسب للفرع فور الإرسال، والرفض يُسقطها. المبادرات الشخصية 💡 حدّد نقاطها (المقترح من 2 إلى ${N(D.config.ownMax) || 10}).</p>
+  <div class="grid3"><div><label>الحالة</label><select id="rf_st">${[["pending", "بانتظار التحقق"], ["ok", "المعتمدة"], ["rejected", "المرفوضة"], ["all", "الكل"]].map(o => `<option value="${o[0]}" ${RF.st === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select></div>
+  <div><label>الفرع</label><select id="rf_b"><option value="">الكل</option>${D.branches.map(b => `<option value="${b.id}" ${RF.branch === b.id ? "selected" : ""}>${E(b.name_ar)}</option>`).join("")}</select></div>
+  <div><label>التاريخ</label><input type="date" id="rf_d" value="${RF.date}"></div></div>
+  ${RF.st === "pending" && L.length ? `<p style="margin-top:10px"><button class="btn sec sm" id="selall">تحديد الكل</button> <button class="btn sm" id="bulkok">✅ اعتماد المحدد</button></p>` : ""}</div>
+  ${L.length ? `<div class="rvgrid">${L.map(rvCard).join("")}</div>` : `<div class="card"><p class="mut">لا يوجد</p></div>`}
+  <div class="card"><h2>➕ إضافة إنجاز نيابةً عن فرع</h2><div class="grid3"><div><label>الفرع</label><select id="ab">${D.branches.map(b => `<option value="${b.id}">${E(b.name_ar)}</option>`).join("")}</select></div>
+  <div><label>الإنجاز</label><select id="aa"><option value="own">💡 مبادرة (اكتب عنوانها)</option>${D.actions.filter(a => a.cat !== "auto").map(a => `<option value="${a.id}">${a.ic} ${E(a.ar)} (${a.pts})</option>`).join("")}</select></div>
+  <div><label>التاريخ</label><input type="date" id="ad" value="${TD()}"></div></div><label>العنوان / الملاحظة</label><input id="an" placeholder="مثال: وزّع إعلانات ورقية حول الفرع"><p><button class="btn" id="aadd" style="margin-top:8px">إضافة</button></p></div>`;
+}
+
+/* ---------- sales: official numbers + contracts ---------- */
 function vSales(SS) {
   const dd = salesDate, cur = {}; (D.sales || []).filter(s => s.date === dd).forEach(s => cur[s.branchId] = s.amount);
-  const fixed = D.branches.slice().sort((a, b) => a.order - b.order);
-  return `<div class="card"><h2>💰 إدخال مبيعات النظام اليومية</h2><p class="sub">أدخل إيراد كل فرع كما في تقرير إيرادات النظام لهذا اليوم. تنعكس فوراً في الهدف والمتبقي لكل فرع.</p>
-  <label>التاريخ</label><input type="date" id="sd" value="${dd}" style="max-width:220px"><div class="tw" style="margin-top:10px"><table><tr><th>الفرع</th><th>مبيعات اليوم (ر.ع)</th><th>الهدف اليومي</th><th>% من هدف اليوم</th></tr>
-  ${fixed.map(b => { const v = N(cur[b.id]), dt = N(b.monthly) / N(D.config.monthDays); return `<tr><td><b>${E(b.name_ar)}</b></td><td><input class="cell-in" type="number" step="0.001" data-b="${b.id}" value="${cur[b.id] === undefined ? "" : v}"></td><td>${F(dt, 1)}</td><td>${cur[b.id] === undefined ? "–" : pace(v / dt)}</td></tr>`; }).join("")}</table></div>
-  <p><button class="btn" id="ssave">💾 حفظ مبيعات ${CP.short(dd)}</button></p></div>
-  <div class="card"><h2>📌 الرصيد التراكمي حتى تاريخ معيّن</h2><p class="sub">المبيعات التراكمية = الرصيد الافتتاحي أدناه + مبيعات الأيام التي بعد تاريخه. إذا وصلك تراكمي جاهز لكل فرع حتى يوم ما، ضعه هنا وحدّد التاريخ.</p>
-  <label>الرصيد حتى (تاريخ)</label><input type="date" id="bd" value="${D.config.baselineDate}" style="max-width:220px"><div class="tw" style="margin-top:10px"><table><tr><th>الفرع</th><th>الهدف الشهري</th><th>الرصيد التراكمي (ر.ع)</th></tr>${fixed.map(b => `<tr><td><b>${E(b.name_ar)}</b></td><td><input class="cell-in" type="number" data-m="${b.id}" value="${N(b.monthly)}"></td><td><input class="cell-in" type="number" step="0.001" data-bl="${b.id}" value="${N(b.baseline)}"></td></tr>`).join("")}</table></div><p><button class="btn" id="bsave">💾 حفظ الأهداف والرصيد</button></p></div>`;
+  const br = D.branches.slice().sort((a, b) => a.order - b.order);
+  const fromK = b => (D.contracts || []).filter(k => k.branchId === b && k.status !== "void").reduce((s, k) => { const i = Math.round((new Date(dd) - new Date(k.start)) / 864e5); return i >= 0 && i < N(k.days) ? s + N(k.perDay) : s; }, 0);
+  const K = (D.contracts || []).slice().sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 150);
+  return `<div class="card"><h2>💰 الأرقام الرسمية من تقرير إيرادات النظام</h2><p class="sub">أدخل إيراد كل فرع ليوم معيّن كما في التقرير. الرقم الرسمي يحلّ محل تقدير العقود لذلك اليوم، فتبقى الأرقام صحيحة 100%. اترك الخانة فارغة لتعتمد على عقود الفرع.</p>
+  <label>التاريخ</label><input type="date" id="sd" value="${dd}" style="max-width:220px"><div class="tw" style="margin-top:10px"><table><tr><th>الفرع</th><th>الرسمي (ر.ع)</th><th>من عقود الفرع</th><th>الهدف اليومي</th></tr>
+  ${br.map(b => `<tr><td><b>${E(b.name_ar)}</b></td><td><input class="cell-in" type="number" step="0.001" data-b="${b.id}" value="${cur[b.id] === undefined ? "" : N(cur[b.id])}"></td><td>${F(fromK(b.id), 1)}</td><td>${F(N(b.monthly) / N(D.config.monthDays))}</td></tr>`).join("")}</table></div>
+  <p><button class="btn" id="ssave">💾 حفظ أرقام ${CP.short(dd)}</button></p></div>
+  <div class="card"><h2>📄 عقود الفروع</h2><p class="sub">كل عقد يوزَّع على أيامه (الشهري 30 يوماً). 🆕 = حجز جديد يأخذ نقاطاً.</p><div class="tw"><table><tr><th>التسجيل</th><th>الفرع</th><th>النوع</th><th>المبلغ</th><th>الأيام</th><th>من → إلى</th><th>يومياً</th><th>الضيف / الشقة</th><th>الموظف</th><th></th></tr>
+  ${K.map(k => `<tr style="${k.status === "void" ? "opacity:.4;text-decoration:line-through" : ""}"><td>${CP.short(k.createdDate)}</td><td>${E(branchName(k.branchId))}</td><td>${{ night: "يومي", week: "أسبوعي", month: "شهري" }[k.kind] || "أخرى"}${N(k.isNew) ? " 🆕" : ""}</td><td>${F(k.amount, 3)}</td><td>${k.days}</td><td>${CP.short(k.start)} → ${CP.short(k.end)}</td><td>${F(k.perDay, 3)}</td><td>${E(k.guest || "")} ${k.unit ? "#" + E(k.unit) : ""}</td><td>${E(k.by || "")}</td><td>${k.status !== "void" ? `<button class="btn red sm" data-vk="${k.id}">إلغاء</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="10" class="mut">لا يوجد</td></tr>`}</table></div></div>`;
 }
+
+/* ---------- missions ---------- */
+function vMissions() {
+  const L = (D.missions || []).filter(m => N(m.active) !== 0).sort((a, b) => b.date.localeCompare(a.date) || N(b.main) - N(a.main));
+  const scopeName = s => s === "all" ? "الجميع" : (D.teams.find(t => t.id === s) || {}).name || branchName(s);
+  return `<div class="card"><h2>🎯 إضافة مهمة يومية</h2><p class="sub">«رئيسية» = مهمة اليوم للجميع (واحدة لكل يوم). «إضافية» = لفريق أو فرع محدد. تظهر للموظفين في صفحة «اليوم» ويرسلون إثباتها.</p>
+  <div class="grid3"><div><label>التاريخ</label><input type="date" id="mm_d" value="${TD()}"></div><div><label>لمن؟</label><select id="mm_s"><option value="all">الجميع</option>${D.teams.map(t => `<option value="${t.id}">فريق ${E(t.name)}</option>`).join("")}${D.branches.map(b => `<option value="${b.id}">فرع ${E(b.name_ar)}</option>`).join("")}</select></div>
+  <div><label>النوع</label><select id="mm_main"><option value="0">إضافية</option><option value="1">رئيسية لليوم</option></select></div></div>
+  <div class="grid3"><div><label>العنوان (عربي)</label><input id="mm_t"></div><div><label>English</label><input id="mm_te"></div><div><label>বাংলা</label><input id="mm_tb"></div></div>
+  <div class="grid3"><div><label>الهدف (عربي)</label><input id="mm_g"></div><div><label>Goal (English)</label><input id="mm_ge"></div><div><label>লক্ষ্য (বাংলা)</label><input id="mm_gb"></div></div>
+  <label>الخطوات (افصلها بـ |)</label><input id="mm_st"><label>رسالة جاهزة للعملاء (اختياري)</label><input id="mm_sc">
+  <div class="grid3"><div><label>النقاط</label><input id="mm_p" type="number" value="${N(D.config.missionPts) || 15}"></div><div><label>المضاعف (للرئيسية)</label><input id="mm_x" type="number" value="1" min="1" max="3"></div><div style="align-self:end"><button class="btn block" id="mm_go">إضافة</button></div></div></div>
+  <div class="card"><h2>📅 المهام</h2><div class="tw"><table><tr><th>التاريخ</th><th>النوع</th><th>لمن</th><th>المهمة</th><th>النقاط</th><th>أنجزها</th><th>من</th><th></th></tr>
+  ${L.map(m => { const n = (D.entries || []).filter(e => e.refId === m.id && ["ok", "pending"].includes(e.status)).length; return `<tr><td>${CP.short(m.date)} ${CP.dayName(m.date, "ar")}</td><td>${N(m.main) ? '<span class="tag ok">رئيسية</span>' : "إضافية"}${N(m.mult) > 1 ? " ×" + m.mult : ""}</td><td>${E(scopeName(m.scope))}</td><td style="white-space:normal;text-align:start"><b>${E(m.title_ar)}</b><br><small class="mut">${E(m.goal_ar || "")}</small></td><td>${N(m.pts)}</td><td>${n}</td><td>${m.by === "admin" ? "الإدارة" : "مشرف"}</td><td><button class="btn red sm" data-rmm="${m.id}">حذف</button></td></tr>`; }).join("")}</table></div></div>`;
+}
+
+/* ---------- points ---------- */
 function vRank(C) {
-  const days = CP.range(D.config.campaignStart, D.config.campaignEnd), br = D.branches.slice().sort((a, b) => a.order - b.order);
-  const acts = D.actions.slice().sort((a, b) => a.order - b.order);
-  return `<div class="two"><div class="card"><h2>🏆 الفرق</h2><div class="tw"><table><tr><th>الفريق</th><th>الفروع</th><th>المجموع</th><th>المتوسط</th></tr>${C.teams.map((x, i) => `<tr><td><b>${i + 1}. ${(CP.THEMES[x.id] || {}).ic} ${E(x.team.name)}</b></td><td>${x.units.map(u => E(u.name.name_ar)).join("، ")}</td><td>${Math.round(x.total)}</td><td><b>${Math.round(x.avg)}</b></td></tr>`).join("")}</table></div></div>
-  <div class="card"><h2>🏅 الفروع</h2><div class="tw"><table><tr><th>الترتيب</th><th>الفرع</th><th>النقاط</th><th>إنجازات</th></tr>${C.ranked.map((r, i) => `<tr><td>${i + 1}</td><td><b>${E(r.name.name_ar)}</b></td><td><b>${Math.round(r.pts)}</b></td><td>${r.quantity}</td></tr>`).join("")}</table></div></div></div>
-  <div class="card"><h2>🗓️ النقاط حسب اليوم</h2><div class="tw"><table class="hm"><tr><th>الفرع</th>${days.map(d => `<th>${CP.short(d)}<br><small>${CP.dayName(d, "ar")}${CP.multOf(D, d) > 1 ? " ×2" : ""}</small></th>`).join("")}<th>المجموع</th></tr>${br.map(b => { const r = C.byId[b.id]; return `<tr><td><b>${E(b.name_ar)}</b></td>${days.map(d => { const v = r.byDay[d] || 0; return `<td style="${v ? `background:rgba(42,157,155,${Math.min(.5, v / 200)})` : ""}">${v ? Math.round(v) : "·"}</td>`; }).join("")}<td><b>${Math.round(r.pts)}</b></td></tr>`; }).join("")}</table></div></div>
-  <div class="card"><h2>📦 عدد الإنجازات حسب النوع</h2><div class="tw"><table><tr><th>الفرع</th>${acts.map(a => `<th>${a.ic}<br><small>${E(a.ar)}</small></th>`).join("")}</tr>${br.map(b => `<tr><td><b>${E(b.name_ar)}</b></td>${acts.map(a => `<td>${C.byId[b.id].byAction[a.id] || "·"}</td>`).join("")}</tr>`).join("")}</table></div></div>`;
+  const days = CP.range(D.config.campaignStart, TD() < D.config.campaignEnd ? TD() : D.config.campaignEnd), br = D.branches.slice().sort((a, b) => a.order - b.order);
+  const top = Object.entries((D.entries || []).filter(e => ["ok", "pending"].includes(e.status)).reduce((m, e) => { const k = e.kind === "own" ? "own" : e.refId; m[k] = (m[k] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const nm = k => k === "own" ? "💡 مبادرات" : ((D.actions.find(a => a.id === k) || {}).ar) || ((D.missions.find(m => m.id === k) || {}).title_ar) || k;
+  return `<div class="two"><div class="card"><h2>🏆 الفرق</h2><div class="tw"><table><tr><th>الفريق</th><th>الفروع</th><th>المجموع</th><th>المتوسط</th></tr>${C.teams.map((x, i) => `<tr><td><b>${i + 1}. ${(CP.THEMES[x.id] || {}).ic} ${E(x.team.name)}</b></td><td>${x.units.length}</td><td>${Math.round(x.total)}</td><td><b>${Math.round(x.avg)}</b></td></tr>`).join("")}</table></div></div>
+  <div class="card"><h2>🏅 الفروع</h2><div class="tw"><table><tr><th>#</th><th>الفرع</th><th>النقاط</th><th>معتمد</th><th>بانتظار</th><th>إدخالات</th></tr>${C.ranked.map((r, i) => `<tr><td>${i + 1}</td><td><b>${E(r.name.name_ar)}</b></td><td><b>${Math.round(r.pts)}</b></td><td>${Math.round(r.okPts)}</td><td>${Math.round(r.pendPts)}</td><td>${r.count}</td></tr>`).join("")}</table></div></div></div>
+  <div class="card"><h2>🗓️ النقاط حسب اليوم</h2><div class="tw"><table class="hm"><tr><th>الفرع</th>${days.map(d => `<th>${CP.short(d)}${CP.multOf(D, d) > 1 ? " ×2" : ""}</th>`).join("")}<th>المجموع</th></tr>${br.map(b => `<tr><td><b>${E(b.name_ar)}</b></td>${days.map(d => `<td>${Math.round(C.byId[b.id].byDay[d] || 0) || ""}</td>`).join("")}<td><b>${Math.round(C.byId[b.id].pts)}</b></td></tr>`).join("")}</table></div></div>
+  <div class="card"><h2>📦 أكثر الإنجازات تكراراً</h2>${top.map(([k, n]) => `<div class="lb"><div class="nm"><b>${E(nm(k))}</b></div><div class="pt">${n}</div></div>`).join("") || '<p class="mut">لا يوجد</p>'}</div>`;
 }
-let EF = { date: "", branch: "" };
-function vEntries() {
-  const aBy = {}; D.actions.forEach(a => aBy[a.id] = a);
-  const L = (D.entries || []).filter(e => (!EF.date || e.date === EF.date) && (!EF.branch || e.branchId === EF.branch)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 200);
-  return `<div class="card"><h2>➕ إضافة إنجاز نيابةً عن فرع</h2><div class="grid3"><div><label>الفرع</label><select id="ab">${D.branches.map(b => `<option value="${b.id}">${E(b.name_ar)}</option>`).join("")}</select></div><div><label>الإنجاز</label><select id="aa">${D.actions.map(a => `<option value="${a.id}">${a.ic} ${E(a.ar)} (${a.pts})</option>`).join("")}</select></div><div><label>العدد</label><input id="aq" type="number" value="1" min="1"></div></div><label>التاريخ</label><input type="date" id="ad" value="${CP.today()}" style="max-width:220px"><p><button class="btn" id="aadd">إضافة</button></p></div>
-  <div class="card"><h2>🧾 كل الإنجازات</h2><div class="grid2"><div><label>التاريخ</label><input type="date" id="fd" value="${EF.date}"></div><div><label>الفرع</label><select id="fb"><option value="">الكل</option>${D.branches.map(b => `<option value="${b.id}" ${EF.branch === b.id ? "selected" : ""}>${E(b.name_ar)}</option>`).join("")}</select></div></div>
-  <div class="tw" style="margin-top:10px"><table><tr><th>الوقت</th><th>الفرع</th><th>الإنجاز</th><th>العدد</th><th>النقاط</th><th>الموظف / ملاحظة</th><th>الحالة</th><th></th></tr>${L.map(e => { const a = aBy[e.actionId] || {}, v = e.status === "void"; return `<tr style="${v ? "opacity:.5" : ""}"><td>${CP.short(e.date)} ${(e.createdAt || "").slice(11, 16)}</td><td>${E(branchName(e.branchId))}</td><td>${a.ic || ""} ${E(a.ar || e.actionId)}</td><td>${e.qty}</td><td><b>${v ? 0 : e.qty * N(a.pts) * CP.multOf(D, e.date)}</b></td><td>${E(e.by || "")} ${E(e.note || "")}</td><td><span class="tag ${v ? "red" : "ok"}">${v ? "ملغى" : "معتمد"}</span></td><td><button class="btn sec sm" data-v="${e.id}" data-st="${v ? "ok" : "void"}">${v ? "استعادة" : "إلغاء"}</button></td></tr>`; }).join("") || '<tr><td colspan="8" class="mut">لا شيء</td></tr>'}</table></div></div>`;
+function vFollow() {
+  const days = CP.range(D.config.campaignStart, TD() < D.config.campaignEnd ? CP.addDays(TD(), 2) : D.config.campaignEnd), cm = {}; (D.checks || []).forEach(c => cm[c.id] = N(c.done));
+  const roles = [["admin", "الإدارة", ["all"]], ["sup", "الإشراف", D.teams.map(t => t.id)], ["mkt", "التسويق", ["all"]]];
+  const pr = (role, scopes, d) => { const ts = D.tasks.filter(t => t.role === role && t.date === d); if (!ts.length) return null; let done = 0, tot = 0; ts.forEach(t => scopes.forEach(s => { tot++; if (cm[t.id + "|" + s]) done++; })); return done / tot; };
+  const dm = D.missions.filter(m => N(m.main) === 1 && N(m.active) !== 0);
+  return `<div class="card"><h2>🎯 من أنجز المهمة الرئيسية؟</h2><div class="tw"><table class="hm"><tr><th>الفرع</th>${dm.map(m => `<th>${CP.short(m.date)}</th>`).join("")}</tr>${D.branches.map(b => `<tr><td><b>${E(b.name_ar)}</b></td>${dm.map(m => { const e = (D.entries || []).find(x => x.refId === m.id && x.branchId === b.id && ["ok", "pending"].includes(x.status)); return `<td>${e ? (e.status === "ok" ? "✅" : "⏳") : m.date < TD() ? "✗" : ""}</td>`; }).join("")}</tr>`).join("")}</table></div></div>
+  <div class="card"><h2>✅ مهام الأدوار</h2><div class="tw"><table class="hm"><tr><th>الدور</th>${days.map(d => `<th>${CP.short(d)}</th>`).join("")}</tr>${roles.map(([r, n, sc]) => `<tr><td><b>${n}</b></td>${days.map(d => { const p = pr(r, sc, d); return `<td>${p === null ? "" : pace(p)}</td>`; }).join("")}</tr>`).join("")}</table></div></div>
+  <div class="card"><h2>🔔 تأشير مهام الإدارة</h2>${days.map(d => { const ts = D.tasks.filter(t => t.role === "admin" && t.date === d).sort((a, b) => a.order - b.order); if (!ts.length) return ""; return `<details ${d === TD() ? "open" : ""}><summary>${CP.dayName(d, "ar")} ${CP.short(d)}</summary>${ts.map(t => { const dn = cm[t.id + "|all"]; return `<div class="check ${dn ? "done" : ""}" data-tk="${t.id}" data-d="${dn ? 1 : 0}"><div class="bx">${dn ? "✓" : ""}</div><div class="tx">${E(t.text)}</div></div>`; }).join("")}</details>`; }).join("")}</div>`;
 }
-function vFollow(C) {
-  const days = CP.range(D.config.campaignStart, D.config.campaignEnd), br = D.branches.slice().sort((a, b) => a.order - b.order), cm = {}; (D.checks || []).forEach(c => cm[c.id] = N(c.done));
-  const roles = [["admin", "الإدارة", ["all"]], ["sup", "الإشراف", D.teams.map(t => t.id)], ["mkt", "التسويق", ["all"]], ["sales", "المبيعات", D.branches.map(b => b.id)]];
-  const pctRole = (role, scopes, d) => { const ts = D.tasks.filter(t => t.role === role && t.date === d); if (!ts.length) return null; let done = 0, tot = 0; ts.forEach(t => scopes.forEach(s => { tot++; if (cm[t.id + "|" + s]) done++; })); return done / tot; };
-  return `<div class="card"><h2>📋 تقارير الإنجاز اليومية</h2><p class="sub">✓ = رُفع التقرير (استفسارات / حجوزات / رد سريع)</p><div class="tw"><table class="hm"><tr><th>الفرع</th>${days.map(d => `<th>${CP.short(d)}</th>`).join("")}</tr>${br.map(b => `<tr><td><b>${E(b.name_ar)}</b></td>${days.map(d => { const x = (D.daily || []).find(z => z.id === d + "|" + b.id); return `<td>${x ? `<span class="tag ok">${N(x.inquiries)}/${N(x.bookings)}${N(x.fast) ? "⚡" : ""}</span>` : (d <= CP.today() ? '<span class="tag red">✗</span>' : "·")}</td>`; }).join("")}</tr>`).join("")}</table></div></div>
-  <div class="card"><h2>✅ إنجاز المهام حسب الدور</h2><p class="sub">نسبة المهام المؤشَّر عليها لكل دور في كل يوم</p><div class="tw"><table class="hm"><tr><th>الدور</th>${days.map(d => `<th>${CP.short(d)}</th>`).join("")}</tr>${roles.map(([r, n, sc]) => `<tr><td><b>${n}</b></td>${days.map(d => { const p = pctRole(r, sc, d); return `<td>${p === null ? "·" : pace(p)}</td>`; }).join("")}</tr>`).join("")}</table></div>
-  <p class="mut" style="font-size:13px">مهام الإدارة والتسويق تؤشرها الإدارة/التسويق، ومهام الإشراف تؤشرها كل فريق، ومهام المبيعات يؤشرها كل فرع.</p></div>
-  <div class="card"><h2>🔔 تأشير مهام الإدارة</h2>${D.missions.map(m => { const ts = D.tasks.filter(t => t.role === "admin" && t.date === m.date).sort((a, b) => a.order - b.order); return `<details ${m.date === CP.today() ? "open" : ""}><summary>${CP.dayName(m.date, "ar")} ${CP.short(m.date)} · ${E(m.name_ar)}</summary>${ts.map(t => { const d = cm[t.id + "|all"]; return `<div class="check ${d ? "done" : ""}" data-tk="${t.id}" data-d="${d ? 1 : 0}"><div class="bx">${d ? "✓" : ""}</div><div class="tx">${E(t.text)}</div></div>`; }).join("")}</details>`; }).join("")}</div>`;
-}
+
+/* ---------- settings ---------- */
 const TBL = {
-  Branches: [["order", "#", "num"], ["name_ar", "الاسم بالعربي", "text", 1], ["name_bn", "بالبنغالي", "text"], ["teamId", "الفريق", "team"], ["parent", "تابع لفرع", "parent"], ["monthly", "الهدف الشهري", "num"], ["baseline", "الرصيد", "num"], ["pin", "الرمز", "text"], ["active", "فعّال", "bool"]],
-  Teams: [["order", "#", "num"], ["name", "الاسم", "text", 1], ["tag", "الشعار", "text", 1], ["pin", "رمز المشرف", "text"]],
-  Actions: [["order", "#", "num"], ["ic", "أيقونة", "text"], ["ar", "الاسم", "text", 1], ["bn", "بالبنغالي", "text"], ["pts", "النقاط", "num"], ["group", "المجموعة", "grp"], ["active", "فعّال", "bool"]],
-  Missions: [["date", "التاريخ", "date"], ["name_ar", "اسم المهمة", "text", 1], ["name_bn", "بالبنغالي", "text"], ["goal", "الهدف", "text", 1], ["steps", "الخطوات (افصلها بـ |)", "text", 1], ["script", "الرسالة الجاهزة", "text", 1], ["ptsNote", "ملاحظة النقاط", "text", 1], ["mult", "المضاعف", "num"]],
+  Branches: [["order", "#", "num"], ["name_ar", "الاسم", "text", 1], ["name_en", "English", "text"], ["name_bn", "বাংলা", "text"], ["teamId", "الفريق", "team"], ["parent", "تابع لفرع", "parent"], ["monthly", "الهدف الشهري", "num"], ["pin", "الرمز", "text"], ["active", "فعّال", "bool"]],
+  Teams: [["order", "#", "num"], ["name", "الاسم", "text", 1], ["name_en", "English", "text"], ["name_bn", "বাংলা", "text"], ["tag", "الشعار", "text"], ["pin", "رمز المشرف", "text"]],
+  Actions: [["order", "#", "num"], ["ic", "أيقونة", "text"], ["ar", "الاسم", "text", 1], ["en", "English", "text", 1], ["bn", "বাংলা", "text", 1], ["pts", "النقاط", "num"], ["cap", "حد يومي", "num"], ["cat", "الفئة", "cat"], ["proof", "الإثبات", "proof"], ["hint", "ما الإثبات المطلوب؟", "text", 1], ["active", "فعّال", "bool"]],
   Tasks: [["date", "التاريخ", "date"], ["role", "الدور", "role"], ["kind", "النوع", "kind"], ["text", "المهمة", "text", 1], ["order", "#", "num"]]
 };
-function cellInput(tb, c, r) {
-  const [k, , ty, wide] = c, v = r[k] === undefined ? "" : r[k];
+const CATS = [["out", "التواصل"], ["book", "الحجوزات"], ["b2b", "الشركات"], ["mkt", "النشر"], ["guest", "الضيوف"], ["ready", "الجاهزية"], ["auto", "تلقائي من العقود"]];
+function cellInput(c, r) {
+  const [k, , ty, wide] = c, v = r[k] === undefined ? "" : r[k], sel = (opts) => `<select data-k="${k}">${opts.map(o => `<option value="${o[0]}" ${String(v) === String(o[0]) ? "selected" : ""}>${o[1]}</option>`).join("")}</select>`;
   if (ty === "bool") return `<input type="checkbox" data-k="${k}" ${v === "" || N(v) || v === true ? "checked" : ""} style="width:auto">`;
-  if (ty === "team") return `<select data-k="${k}">${D.teams.map(t => `<option value="${t.id}" ${v === t.id ? "selected" : ""}>${E(t.name)}</option>`).join("")}</select>`;
-  if (ty === "parent") return `<select data-k="${k}"><option value="">—</option>${D.branches.filter(b => b.id !== r.id).map(b => `<option value="${b.id}" ${v === b.id ? "selected" : ""}>${E(b.name_ar)}</option>`).join("")}</select>`;
-  if (ty === "grp") return `<select data-k="${k}"><option value="main" ${v !== "side" ? "selected" : ""}>أساسي</option><option value="side" ${v === "side" ? "selected" : ""}>مبادرة جانبية</option></select>`;
-  if (ty === "role") return `<select data-k="${k}">${[["admin", "الإدارة"], ["sup", "الإشراف"], ["mkt", "التسويق"], ["sales", "المبيعات"]].map(o => `<option value="${o[0]}" ${v === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select>`;
-  if (ty === "kind") return `<select data-k="${k}">${[["main", "رئيسية"], ["daily", "يومية"], ["side", "جانبية"]].map(o => `<option value="${o[0]}" ${v === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select>`;
+  if (ty === "team") return sel(D.teams.map(t => [t.id, t.name]));
+  if (ty === "parent") return sel([["", "—"]].concat(D.branches.filter(b => b.id !== r.id).map(b => [b.id, b.name_ar])));
+  if (ty === "cat") return sel(CATS);
+  if (ty === "proof") return sel([["any", "صورة أو ملاحظة"], ["img", "صورة إلزامية"]]);
+  if (ty === "role") return sel([["admin", "الإدارة"], ["sup", "الإشراف"], ["mkt", "التسويق"]]);
+  if (ty === "kind") return sel([["main", "رئيسية"], ["daily", "يومية"], ["side", "جانبية"]]);
   return `<input data-k="${k}" type="${ty === "num" ? "number" : ty === "date" ? "date" : "text"}" ${ty === "num" ? 'step="any"' : ""} class="${wide ? "w" : ""}" value="${E(v)}">`;
 }
 function editor(tb) {
-  const cols = TBL[tb], rows = (D[tb.toLowerCase()] || []).slice();
-  if (tb === "Tasks") rows.sort((a, b) => (a.date || "9").localeCompare(b.date || "9") || String(a.role).localeCompare(b.role) || N(a.order) - N(b.order));
-  else rows.sort((a, b) => N(a.order) - N(b.order) || String(a.date || "").localeCompare(b.date || ""));
-  return `<div class="tw"><table class="ed"><tr>${cols.map(c => `<th>${c[1]}</th>`).join("")}<th></th></tr>${rows.map(r => `<tr data-id="${r.id}" data-t="${tb}">${cols.map(c => `<td>${cellInput(tb, c, r)}</td>`).join("")}<td style="white-space:nowrap"><button class="btn sm" data-sv>حفظ</button> <button class="btn red sm" data-del>✕</button></td></tr>`).join("")}</table></div><p><button class="btn sec" data-new="${tb}">+ إضافة</button></p>`;
+  const cols = TBL[tb], rows = (D[tb.toLowerCase()] || []).slice().sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")) || N(a.order) - N(b.order));
+  return `<div class="tw"><table class="ed"><tr>${cols.map(c => `<th>${c[1]}</th>`).join("")}<th></th></tr>${rows.map(r => `<tr data-id="${r.id}" data-t="${tb}">${cols.map(c => `<td>${cellInput(c, r)}</td>`).join("")}<td style="white-space:nowrap"><button class="btn sm" data-sv>حفظ</button> <button class="btn red sm" data-del>✕</button></td></tr>`).join("")}</table></div><p><button class="btn sec" data-new="${tb}">+ إضافة</button></p>`;
 }
 function vSet() {
-  const c = D.config, f = (k, l, ty) => `<div><label>${l}</label><input data-cfg="${k}" type="${ty || "text"}" value="${E(c[k])}"></div>`;
-  return `<div class="card"><h2>⚙️ إعدادات الحملة</h2><div class="grid3">${f("campaignName", "اسم مرحلة الحملة")}${f("monthTarget", "الهدف الشهري الكلي (ر.ع)", "number")}${f("monthDays", "أيام الشهر", "number")}${f("monthStart", "بداية الشهر", "date")}${f("baselineDate", "تاريخ الرصيد الافتتاحي", "date")}${f("campaignStart", "بداية الأسبوع الثاني", "date")}${f("campaignEnd", "نهاية الأسبوع الثاني", "date")}${f("fastBonus", "نقاط الرد السريع يومياً", "number")}${f("avgTicket", "متوسط قيمة الحجز (ر.ع) – اختياري يظهر للفروع", "number")}${f("adminPin", "رمز الإدارة")}${f("mktPin", "رمز التسويق")}</div><p><button class="btn" id="cfgsave">💾 حفظ الإعدادات</button></p></div>
-  ${[["Branches", "🏢 الفروع والرموز والأهداف", "الرمز يُسلَّم لموظفي الفرع. «تابع لفرع» يجمع نقاط الفرع مع الفرع الأم في ترتيب الفريق (مثل عوقد مربع ب)."], ["Teams", "👥 الفرق", "رمز المشرف يُسلَّم لمنسق/مشرف الفريق."], ["Actions", "⭐ أنواع الإنجاز والنقاط", "غيّر النقاط هنا فتتحدث كل الحسابات فوراً، وأوقف أي نوع بإزالة «فعّال»."], ["Missions", "🎯 مهام الأيام", "المضاعف 2 = نقاط مضاعفة في ذلك اليوم."], ["Tasks", "✅ مهام الأدوار", "المهام الرئيسية واليومية مرتبطة بتاريخ، والجانبية بلا تاريخ."]].map(([tb, h, d]) => `<details class="card" style="padding:12px"><summary style="font-size:17px">${h}</summary><p class="sub">${d}</p>${editor(tb)}</details>`).join("")}`;
+  const c = D.config, f = (k, l, ty) => `<div><label>${l}</label><input data-cfg="${k}" type="${ty || "text"}" value="${E(c[k])}"></div>`, ta = (k, l) => `<label>${l}</label><textarea data-cfg="${k}" rows="6">${E(c[k] || "")}</textarea>`;
+  return `<div class="card"><h2>⚙️ إعدادات الحملة</h2><div class="grid3">${f("campaignName", "اسم الحملة")}${f("monthTarget", "الهدف الشهري الكلي (ر.ع)", "number")}${f("monthDays", "أيام الشهر", "number")}${f("monthStart", "بداية الشهر", "date")}${f("campaignStart", "بداية المنافسة", "date")}${f("campaignEnd", "نهاية المنافسة", "date")}${f("missionPts", "نقاط المهمة الرئيسية", "number")}${f("ownMax", "أقصى نقاط مقترحة للمبادرة", "number")}${f("adminPin", "رمز الإدارة")}${f("mktPin", "رمز التسويق")}</div>
+  <div class="two">${ta("guestMsg_ar", "رسالة العملاء السابقين (عربي) – {name} اسم الضيف، {me} الموظف، {branch} الفرع")}${ta("guestMsg_en", "Past-guest message (English)")}</div>
+  <p><button class="btn" id="cfgsave">💾 حفظ الإعدادات</button></p></div>
+  ${[["Branches", "🏢 الفروع والرموز والأهداف", "«تابع لفرع» يجمع نقاط الفرع مع الفرع الأم في ترتيب الفريق (مثل عوقد مربع ب)."], ["Teams", "👥 الفرق ورموز المشرفين", ""], ["Actions", "⭐ قائمة النقاط", "غيّر النقاط أو الحد اليومي فتتحدث فوراً. «تلقائي من العقود» تُمنح عند تسجيل حجز جديد."], ["Tasks", "✅ مهام الإشراف والتسويق والإدارة", ""]].map(([tb, h, d]) => `<details class="card" style="padding:12px"><summary style="font-size:17px">${h}</summary><p class="sub">${d}</p>${editor(tb)}</details>`).join("")}`;
 }
 function vExp() {
-  return `<div class="card"><h2>⬇️ تصدير</h2><p class="sub">ملف Excel فيه أوراق: الملخص، الفروع، النقاط حسب اليوم، الإنجازات، المبيعات، التقارير اليومية.</p><p><button class="btn" id="xl">📥 تنزيل Excel</button> <button class="btn sec" onclick="window.print()">🖨️ طباعة الصفحة الحالية</button> ${sheetUrl ? `<a class="btn sec" style="text-decoration:none;display:inline-block" target="_blank" href="${E(sheetUrl)}">📄 فتح Google Sheet</a>` : ""}</p></div>`;
+  return `<div class="card"><h2>⬇️ تصدير</h2><p class="sub">ملف Excel: الفروع، الإيراد اليومي، النقاط حسب اليوم، الإنجازات، العقود.</p><p><button class="btn" id="xl">⬇️ تنزيل Excel</button> ${sheetUrl ? `<a class="btn sec" style="text-decoration:none" target="_blank" href="${E(sheetUrl)}">فتح Google Sheet</a>` : ""}</p></div>`;
 }
 function vHelp() {
-  const url = location.href.replace(/admin\.html.*$/, "index.html");
+  const url = location.href.replace(/admin\.html.*$/, "");
   return `<div class="card"><h2>📖 دليل المدير</h2>
-  <details open><summary>1) كيف يعمل النظام؟</summary><p>أربع واجهات بنفس الرابط: <b>المبيعات</b> (كل فرع برمزه) تسجّل الإنجاز وترى هدفها وما تبقى، <b>الإشراف</b> (لكل فريق) يتابع ويلغي الخطأ ويؤشر مهامه، <b>التسويق</b> يؤشر مهامه وينسخ لوحة الترتيب للنشر، و<b>الإدارة</b> (هذه الصفحة) ترى كل شيء. كل البيانات تُحفظ في Google Sheet.</p></details>
-  <details><summary>2) روتين المدير اليومي</summary><ol><li>صباحاً: أدخل مبيعات أمس من «المبيعات» (من تقرير إيرادات النظام).</li><li>راجع «نظرة عامة»: المتبقي والمطلوب يومياً لكل فرع.</li><li>12:00 و8:00: افتح «المتابعة» وتأكد من وصول تقارير الفروع.</li><li>أشّر مهام الإدارة، وعالج المعوّقات خلال ساعتين.</li></ol></details>
-  <details><summary>3) كيف تُحسب الأرقام؟</summary><p>المطلوب التراكمي = الهدف الشهري ÷ ${D.config.monthDays} × رقم اليوم. المتبقي = الهدف − المحقق. المطلوب يومياً = المتبقي ÷ الأيام المتبقية. نقاط الإنجاز = العدد × نقاط النوع × مضاعف اليوم. نقاط الفريق = متوسط نقاط الفرع.</p></details>
-  <details><summary>4) توزيع الروابط والرموز</summary><p>رابط الجميع: <b>${E(url)}</b>. سلّم كل فرع رمزه، وكل فريق رمز مشرفه، من «الإعدادات». غيّر رمز الإدارة فور التشغيل.</p></details>
-  <details><summary>5) موافقات تحتاجها قبل الإطلاق</summary><p>الحوافز المادية، مزايا الضيف الموصي، أسعار باقات الإقامات الطويلة وحدّها الأدنى، وأي سحب على جوائز (يلزم ترخيص).</p></details></div>`;
+  <details open><summary>1) الفكرة باختصار</summary><p>الموظف يسجّل كل عمل يقوم به مع صورة أو ملاحظة، فيأخذ نقاطه فوراً. أنت تتحقق من «التحقق» وتعتمد أو ترفض. والمبيعات تأتي من مصدرين: عقود يسجّلها الفرع (تُوزّع على أيامها، الشهري 30 يوماً)، والأرقام الرسمية من تقرير النظام التي تدخلها الإدارة فتحلّ محل العقود لذلك اليوم.</p></details>
+  <details><summary>2) روتينك اليومي (10 دقائق)</summary><ol><li>صباحاً: «المبيعات والعقود» ← أدخل أرقام أمس من تقرير الإيرادات.</li><li>«التحقق»: راجع الصور، حدّد «تحديد الكل» ثم «اعتماد المحدد»، وارفض المشكوك فيه مع السبب.</li><li>«المهام اليومية»: تأكد أن مهمة الغد الرئيسية موجودة، وأضف مهاماً لفرع متأخر.</li><li>انشر لوحة الترتيب في المجموعة (من واجهة التسويق).</li></ol></details>
+  <details><summary>3) كيف تُحسب الأرقام؟</summary><p>المحقق = مجموع إيراد الأيام (رسمي إن وُجد، وإلا نصيب العقود). المسار = المحقق حتى أمس ÷ (الهدف ÷ ${D.config.monthDays} × عدد الأيام حتى أمس). المضمون = نصيب الأيام القادمة من العقود المسجّلة. المطلوب يومياً = (الهدف − المحقق − المضمون) ÷ الأيام المتبقية. النقاط: المعتمد + بانتظار التحقق، والمرفوض لا يُحتسب. الفريق يُرتّب بمتوسط نقاط الفرع.</p></details>
+  <details><summary>4) الروابط والرموز</summary><p>رابط الجميع: <b dir="ltr">${E(url)}</b><br>رابط الإدارة: <b dir="ltr">${E(url)}admin.html</b><br>الرموز في «الإعدادات» ← الفروع والفرق.</p></details>
+  <details><summary>5) العقود القائمة</summary><p>العقود الشهرية التي بدأت قبل 7/12 وما زالت سارية: اطلب من كل فرع تسجيلها مرة واحدة كـ«عقد قائم من قبل» بتاريخ بدايتها الحقيقي (بلا نقاط)، حتى يظهر إيرادها اليومي إلى أن تدخل الأرقام الرسمية.</p></details></div>`;
 }
 
 /* ---------- render & bind ---------- */
 function render() {
   if (!D) return login();
-  const C = CP.calc(D), SS = CP.salesStats(D, asOf || undefined);
-  let body = { over: () => vOver(C, SS), sales: () => vSales(SS), rank: () => vRank(C), entries: vEntries, follow: () => vFollow(C), set: vSet, exp: vExp, help: vHelp }[TAB]();
-  $("#app").innerHTML = hero(CP.dayName(CP.today(), "ar") + " " + CP.short(CP.today())) + `<div class="nav"><div class="in">${TABS.map(x => `<button data-t="${x[0]}" class="${TAB === x[0] ? "on" : ""}">${x[1]}</button>`).join("")}</div></div><main class="wrap wide">${body}</main>`;
+  const C = CP.calc(D), SS = CP.salesStats(D, TD()), pend = pending().length;
+  const body = { over: () => vOver(C, SS), review: vReview, sales: () => vSales(SS), missions: vMissions, rank: () => vRank(C), follow: vFollow, set: vSet, exp: vExp, help: vHelp }[TAB]();
+  $("#app").innerHTML = hero(CP.dayName(TD(), "ar") + " " + CP.short(TD())) + `<div class="nav"><div class="in">${TABS.map(x => `<button data-t="${x[0]}" class="${TAB === x[0] ? "on" : ""}">${x[1]}${x[0] === "review" && pend ? `<span class="dot">${pend}</span>` : ""}</button>`).join("")}</div></div><main class="wrap wide">${body}</main>`;
   $("#rf").onclick = refresh; const o = $("#out"); if (o) o.onclick = () => { sessionStorage.removeItem("cp-admin"); PIN = ""; D = null; render(); };
-  $$("[data-t]").forEach(b => { if (b.closest(".nav")) b.onclick = () => { TAB = b.dataset.t; render(); }; });
+  $$("[data-t]").forEach(b => b.onclick = () => { TAB = b.dataset.t; render(); });
   $$("[data-cu]").forEach(el => { el.dataset.v = 0; CP.countUp(el, el.dataset.cu, 800); }); $$("[data-w]").forEach(el => setTimeout(() => el.style.width = el.dataset.w + "%", 60));
   bind();
 }
+async function review(ids, status, pts, note) { const r = await A("review", { ids, status, pts, reviewNote: note }); if (r.ok) { toast(status === "ok" ? "تم الاعتماد ✅" : status === "rejected" ? "تم الرفض" : "أُعيدت للانتظار"); await refresh(); } else toast("⚠️ " + (r.error || "")); }
 function bind() {
+  const rst = $("#rf_st"); if (rst) { rst.onchange = () => { RF.st = rst.value; render(); }; $("#rf_b").onchange = e => { RF.branch = e.target.value; render(); }; $("#rf_d").onchange = e => { RF.date = e.target.value; render(); };
+    $$("[data-rv]").forEach(b => b.onclick = () => { const card = b.closest(".rv"), p = $(".rv-p", card).value, st = b.dataset.rv;
+      if (st === "ok" && p === "") return toast("حدد نقاط المبادرة أولاً"); const note = st === "rejected" ? (prompt("سبب الرفض (يظهر للفرع)") || "") : ""; review([card.dataset.id], st, p, note); });
+    const sa = $("#selall"); if (sa) sa.onclick = () => $$("[data-sel]").forEach(c => c.checked = true);
+    const bo = $("#bulkok"); if (bo) bo.onclick = () => { const ids = $$("[data-sel]").filter(c => c.checked).map(c => c.dataset.sel).filter(id => { const e = D.entries.find(x => x.id === id); return !(e.kind === "own" && !N(e.pts)); });
+      if (!ids.length) return toast("حدّد إدخالات (المبادرات بلا نقاط تُعتمد واحدة واحدة)"); review(ids, "ok"); };
+    $("#aadd").onclick = async () => { const aid = $("#aa").value, note = $("#an").value.trim(); if (!note) return toast("اكتب العنوان أو الملاحظة");
+      const r = await A("submit", { branchId: $("#ab").value, date: $("#ad").value, kind: aid === "own" ? "own" : "action", refId: aid, title: note, note: "أُضيف من الإدارة: " + note });
+      if (r.ok) { toast("أُضيف ✅"); await refresh(); } else toast("⚠️ " + r.error); }; }
   const sd = $("#sd"); if (sd) { sd.onchange = () => { salesDate = sd.value; render(); };
-    $("#ssave").onclick = async () => { const rows = $$("[data-b]").filter(i => i.value !== "").map(i => ({ date: salesDate, branchId: i.dataset.b, amount: i.value })); const r = await A("saveSales", { rows }); if (r.ok) { toast("تم حفظ المبيعات ✅"); await refresh(); } else toast("⚠️"); };
-    $("#bsave").onclick = async () => { const bd = $("#bd").value; for (const b of D.branches) { await A("upsert", { table: "Branches", row: { id: b.id, monthly: $(`[data-m=${b.id}]`).value, baseline: $(`[data-bl=${b.id}]`).value } }); } await A("setConfig", { values: { baselineDate: bd } }); toast("تم الحفظ ✅"); await refresh(); }; }
-  const fd = $("#fd"); if (fd) { fd.onchange = () => { EF.date = fd.value; render(); }; $("#fb").onchange = e => { EF.branch = e.target.value; render(); };
-    $("#aadd").onclick = async () => { const r = await A("addEntries", { branchId: $("#ab").value, date: $("#ad").value, by: "الإدارة", items: [{ actionId: $("#aa").value, qty: $("#aq").value, note: "أُضيف من الإدارة" }] }); if (r.ok) { toast("تمت الإضافة ✅"); await refresh(); } else toast("⚠️"); };
-    $$("[data-v]").forEach(b => b.onclick = async () => { const r = await A("setEntry", { entryId: b.dataset.v, status: b.dataset.st, today: CP.today() }); if (r.ok) await refresh(); }); }
-  $$("[data-tk]").forEach(el => el.onclick = async () => { const nd = el.dataset.d === "1" ? 0 : 1; const r = await A("check", { taskId: el.dataset.tk, done: nd, by: "الإدارة" }); if (r.ok) await refresh(); });
-  const cs = $("#cfgsave"); if (cs) cs.onclick = async () => { const values = {}; $$("[data-cfg]").forEach(i => values[i.dataset.cfg] = i.type === "number" ? N(i.value) : i.value); const r = await A("setConfig", { values }); if (r.ok) { if (values.adminPin && values.adminPin !== PIN) { PIN = values.adminPin; sessionStorage.setItem("cp-admin", PIN); } toast("تم حفظ الإعدادات ✅"); await refresh(); } else toast("⚠️"); };
-  $$("[data-sv]").forEach(b => b.onclick = async () => { const tr = b.closest("tr"), row = { id: tr.dataset.id }; $$("[data-k]", tr).forEach(i => row[i.dataset.k] = i.type === "checkbox" ? (i.checked ? 1 : 0) : i.type === "number" ? (i.value === "" ? "" : N(i.value)) : i.value); await save(tr.dataset.t, row); });
+    $("#ssave").onclick = async () => { const rows = $$("[data-b]").map(i => ({ date: salesDate, branchId: i.dataset.b, amount: i.value })); const r = await A("saveSales", { rows }); if (r.ok) { toast("تم حفظ الأرقام ✅"); await refresh(); } else toast("⚠️"); };
+    $$("[data-vk]").forEach(b => b.onclick = async () => { if (!confirm("إلغاء هذا العقد؟")) return; const r = await A("voidContract", { contractId: b.dataset.vk }); if (r.ok) await refresh(); }); }
+  const mg = $("#mm_go"); if (mg) mg.onclick = async () => { const v = id => $(id).value.trim(); if (!v("#mm_t")) return toast("اكتب عنوان المهمة");
+    const r = await A("addMission", { date: v("#mm_d"), scope: v("#mm_s"), main: v("#mm_main") === "1", title_ar: v("#mm_t"), title_en: v("#mm_te"), title_bn: v("#mm_tb"), goal_ar: v("#mm_g"), goal_en: v("#mm_ge"), goal_bn: v("#mm_gb"), steps_ar: v("#mm_st"), script: v("#mm_sc"), pts: v("#mm_p"), mult: v("#mm_x") });
+    if (r.ok) { toast("أُضيفت ✅"); await refresh(); } else toast("⚠️ " + r.error); };
+  $$("[data-rmm]").forEach(b => b.onclick = async () => { if (!confirm("حذف المهمة؟")) return; const r = await A("removeMission", { missionId: b.dataset.rmm }); if (r.ok) await refresh(); });
+  $$("[data-tk]").forEach(el => el.onclick = async () => { const nd = el.dataset.d === "1" ? 0 : 1; const r = await A("check", { taskId: el.dataset.tk, done: nd }); if (r.ok) await refresh(); });
+  const cs = $("#cfgsave"); if (cs) cs.onclick = async () => { const values = {}; $$("[data-cfg]").forEach(i => values[i.dataset.cfg] = i.type === "number" ? N(i.value) : i.value); const r = await A("setConfig", { values }); if (r.ok) { if (values.adminPin && values.adminPin !== PIN) { PIN = values.adminPin; sessionStorage.setItem("cp-admin", PIN); } toast("تم الحفظ ✅"); await refresh(); } else toast("⚠️"); };
+  $$("[data-sv]").forEach(b => b.onclick = async () => { const tr = b.closest("tr"), row = { id: tr.dataset.id }; $$("[data-k]", tr).forEach(i => row[i.dataset.k] = i.type === "checkbox" ? (i.checked ? 1 : 0) : i.type === "number" ? (i.value === "" ? "" : N(i.value)) : i.value); const r = await A("upsert", { table: tr.dataset.t, row }); if (r.ok) { toast("تم الحفظ ✅"); await refresh(); } else toast("⚠️"); });
   $$("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("حذف هذا السطر؟")) return; const tr = b.closest("tr"); const r = await A("remove", { table: tr.dataset.t, rowId: tr.dataset.id }); if (r.ok) await refresh(); });
-  $$("[data-new]").forEach(b => b.onclick = async () => { const tb = b.dataset.new, row = { id: "" }; if (tb === "Branches") Object.assign(row, { name_ar: "فرع جديد", teamId: D.teams[0].id, monthly: 0, baseline: 0, pin: String(1000 + Math.floor(Math.random() * 9000)), active: 1, order: D.branches.length + 1 }); if (tb === "Teams") Object.assign(row, { name: "فريق جديد", tag: "", pin: String(1000 + Math.floor(Math.random() * 9000)), order: D.teams.length + 1 }); if (tb === "Actions") Object.assign(row, { ic: "⭐", ar: "إنجاز جديد", pts: 1, group: "main", active: 1, order: D.actions.length + 1 }); if (tb === "Missions") Object.assign(row, { date: CP.addDays(D.config.campaignEnd, 1), name_ar: "مهمة جديدة", mult: 1 }); if (tb === "Tasks") Object.assign(row, { date: CP.today(), role: "sales", kind: "daily", text: "مهمة جديدة", order: 9 }); await save(tb, row); });
+  $$("[data-new]").forEach(b => b.onclick = async () => { const tb = b.dataset.new, row = { id: "" };
+    if (tb === "Branches") Object.assign(row, { name_ar: "فرع جديد", teamId: D.teams[0].id, monthly: 0, pin: "9900", active: 1, order: D.branches.length + 1 });
+    if (tb === "Teams") Object.assign(row, { name: "فريق جديد", pin: "9090", order: D.teams.length + 1 });
+    if (tb === "Actions") Object.assign(row, { ic: "⭐", ar: "إنجاز جديد", en: "", bn: "", pts: 2, cap: 3, cat: "out", proof: "any", active: 1, order: D.actions.length + 1 });
+    if (tb === "Tasks") Object.assign(row, { date: TD(), role: "sup", kind: "daily", text: "مهمة جديدة", order: 9 });
+    const r = await A("upsert", { table: tb, row }); if (r.ok) await refresh(); });
   const xl = $("#xl"); if (xl) xl.onclick = exportXlsx;
 }
 function exportXlsx() {
   if (!window.XLSX) return toast("مكتبة Excel لم تُحمَّل");
-  const C = CP.calc(D), SS = CP.salesStats(D), aBy = {}, days = CP.range(D.config.campaignStart, D.config.campaignEnd); D.actions.forEach(a => aBy[a.id] = a);
+  const C = CP.calc(D), SS = CP.salesStats(D, TD()), days = CP.range(SS.R.m0, SS.R.m1);
   const wb = XLSX.utils.book_new(), add = (n, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), n);
-  add("الفروع", [["الفرع", "الفريق", "الهدف الشهري", "المحقق", "% من الهدف", "المطلوب حتى اليوم", "% من المطلوب", "المتبقي", "المطلوب يومياً", "نقاط"]].concat(SS.rows.map(r => [r.b.name_ar, (D.teams.find(t => t.id === r.b.teamId) || {}).name, N(r.b.monthly), r.cum, +(r.pct * 100).toFixed(1), +r.req.toFixed(1), +(r.vsReq * 100).toFixed(1), r.rem, +r.daily.toFixed(1), Math.round(C.byId[r.id].pts)])));
+  add("الفروع", [["الفرع", "الهدف الشهري", "المحقق", "% من الهدف", "المسار حتى أمس", "مضمون", "المتبقي", "المطلوب يومياً", "النقاط", "معتمد", "بانتظار"]].concat(SS.rows.map(r => [r.b.name_ar, N(r.b.monthly), Math.round(r.cum), r.pct, r.vsReq, Math.round(r.secured), Math.round(r.rem), Math.round(r.daily), Math.round(C.byId[r.id].pts), Math.round(C.byId[r.id].okPts), Math.round(C.byId[r.id].pendPts)])));
+  add("الإيراد اليومي", [["الفرع"].concat(days.map(CP.short))].concat(D.branches.map(b => [b.name_ar].concat(days.map(d => Math.round((SS.R.rev[b.id + "|" + d] || 0) * 1000) / 1000)))));
   add("النقاط حسب اليوم", [["الفرع"].concat(days.map(CP.short), ["المجموع"])].concat(D.branches.map(b => [b.name_ar].concat(days.map(d => Math.round(C.byId[b.id].byDay[d] || 0)), [Math.round(C.byId[b.id].pts)]))));
-  add("الفرق", [["الفريق", "المجموع", "المتوسط"]].concat(C.teams.map(x => [x.team.name, Math.round(x.total), Math.round(x.avg)])));
-  add("الإنجازات", [["التاريخ", "الفرع", "الإنجاز", "العدد", "النقاط", "الموظف", "ملاحظة", "الحالة"]].concat((D.entries || []).map(e => [e.date, branchName(e.branchId), (aBy[e.actionId] || {}).ar, e.qty, e.status === "void" ? 0 : e.qty * N((aBy[e.actionId] || {}).pts) * CP.multOf(D, e.date), e.by, e.note, e.status])));
-  add("المبيعات", [["التاريخ", "الفرع", "المبلغ"]].concat((D.sales || []).map(s => [s.date, branchName(s.branchId), N(s.amount)])));
-  add("التقارير اليومية", [["التاريخ", "الفرع", "استفسارات", "حجوزات", "رد سريع", "الموظف"]].concat((D.daily || []).map(x => [x.date, branchName(x.branchId), N(x.inquiries), N(x.bookings), N(x.fast) ? "نعم" : "لا", x.by])));
-  XLSX.writeFile(wb, "ختامها_مسك_" + CP.today() + ".xlsx");
+  add("الإنجازات", [["التاريخ", "الفرع", "النوع", "العنوان", "النقاط", "الموظف", "ملاحظة", "الحالة", "ملاحظة المراجعة"]].concat((D.entries || []).map(e => [e.date, branchName(e.branchId), e.kind, e.title, N(e.pts), e.by, e.note, e.status, e.reviewNote || ""])));
+  add("العقود", [["التسجيل", "الفرع", "النوع", "جديد", "البداية", "الأيام", "النهاية", "المبلغ", "يومياً", "الضيف", "الشقة", "رقم العقد", "الموظف", "الحالة"]].concat((D.contracts || []).map(k => [k.createdDate, branchName(k.branchId), k.kind, N(k.isNew) ? "نعم" : "لا", k.start, N(k.days), k.end, N(k.amount), N(k.perDay), k.guest, k.unit, k.ref, k.by, k.status])));
+  XLSX.writeFile(wb, "ختامها_مسك_" + TD() + ".xlsx");
 }
 if (PIN) start(); else login();
-setInterval(() => { if (D && ["over", "rank", "follow"].includes(TAB) && !document.querySelector("input:focus,select:focus")) refresh(); }, 90000);
+setInterval(() => { if (D && ["over", "rank", "review"].includes(TAB) && !document.querySelector("input:focus,select:focus,textarea:focus")) refresh(); }, 90000);
 </script>
 </body>
 </html>
