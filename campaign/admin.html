@@ -8,7 +8,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=5">
+<link rel="stylesheet" href="cp-theme.css?v=6">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
@@ -29,7 +29,7 @@
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=5"></script>
+<script src="cp-core.js?v=6"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -38,6 +38,7 @@ let D = null, PIN = sessionStorage.getItem("cp-admin") || "", TAB = "over", sale
 const toast = m => { const x = document.createElement("div"); x.className = "toast"; x.textContent = m; document.body.appendChild(x); setTimeout(() => x.remove(), 2400); };
 const A = (action, data) => CP.api(action, Object.assign({ role: "admin", id: "all", pin: PIN, by: "الإدارة" }, data || {}));
 const TD = () => (D && D.today) || CP.today();
+const REQ_TASKS = [["📲", "مراسلة 10 ضيوف سابقين بعروض ديسمبر من صفحة «راسل العملاء»", "Message 10 past guests with the December offers from the «Message past guests» page", "«পুরনো অতিথিদের মেসেজ» পেজ থেকে ১০ জন পুরনো অতিথিকে ডিসেম্বরের অফার পাঠান", "لقطة شاشة للمحادثات"], ["🚶", "زيارة جهتين قريبتين من الفرع (شركة، ورشة، مدرسة) وترك كرت الفرع", "Visit 2 places near the branch (company, workshop, school) and leave the branch card", "শাখার কাছের ২টি প্রতিষ্ঠানে (কোম্পানি, ওয়ার্কশপ, স্কুল) গিয়ে কার্ড দিন", "صورة من كل زيارة"], ["🎥", "تصوير شقتين شاغرتين فيديو 15 ثانية ونشرهما في الحالة و3 مجموعات", "Film 2 vacant units (15-second video) and post them on status and in 3 groups", "২টি খালি অ্যাপার্টমেন্টের ১৫ সেকেন্ডের ভিডিও করে স্ট্যাটাস ও ৩টি গ্রুপে দিন", "لقطة من النشر"], ["🔄", "الاتصال بكل ضيف تنتهي إقامته خلال 3 أيام وعرض التمديد عليه", "Call every guest whose stay ends within 3 days and offer an extension", "৩ দিনের মধ্যে যাদের থাকা শেষ তাদের সবাইকে ফোন করে মেয়াদ বাড়ানোর অফার দিন", "أسماء الضيوف والنتيجة"], ["🏭", "مراسلة 5 شركات في ريسوت أو المنطقة الحرة بعرض سكن الموظفين الشهري", "Message 5 companies in Raysut or the Free Zone with the monthly staff housing offer", "রাইসুত বা ফ্রি জোনের ৫টি কোম্পানিকে কর্মীদের মাসিক থাকার অফার পাঠান", "لقطة شاشة"], ["📌", "تعليق إعلان عرض 99 ريال في 3 أماكن قريبة (سوبرماركت، مغسلة، مقهى) بإذن أصحابها", "Put up the 99 OMR offer poster in 3 nearby places (supermarket, laundry, café) with permission", "কাছের ৩টি জায়গায় (সুপারমার্কেট, লন্ড্রি, ক্যাফে) অনুমতি নিয়ে ৯৯ রিয়ালের অফারের পোস্টার লাগান", "صورة الإعلان في كل مكان"], ["🌍", "نشر شقة متاحة في السوق المفتوح (OpenSooq) بصور واضحة", "List an available unit on OpenSooq with clear photos", "OpenSooq-এ পরিষ্কার ছবিসহ একটি খালি অ্যাপার্টমেন্ট পোস্ট করুন", "لقطة من الإعلان"], ["⭐", "طلب تقييم Google من 3 ضيوف راضين", "Ask 3 happy guests for a Google review", "৩ জন সন্তুষ্ট অতিথির কাছে Google রিভিউ চান", "لقطة من التقييمات أو أسماء الضيوف"], ["🔁", "متابعة كل استفسار لم يُحجز في آخر 3 أيام بالاتصال", "Call back every inquiry from the last 3 days that did not book", "গত ৩ দিনে যারা জিজ্ঞাসা করে বুক করেননি তাদের সবাইকে ফোন করুন", "الأسماء والنتيجة"], ["🤝", "طلب توصية من 3 ضيوف حاليين وتسجيل اسم ورقم المرشَّح", "Ask 3 current guests for a referral and record the name and number", "৩ জন বর্তমান অতিথির কাছে সুপারিশ চেয়ে নাম ও নম্বর লিখুন", "أسماء وأرقام المرشحين"], ["🧳", "مراسلة 5 مكاتب سفر أو مكاتب استقدام بعرض السكن الشهري", "Message 5 travel or recruitment agencies with the monthly housing offer", "৫টি ট্রাভেল বা রিক্রুটমেন্ট এজেন্সিকে মাসিক থাকার অফার পাঠান", "لقطة شاشة"], ["📋", "تصوير كل الشقق الشاغرة وإرسال القائمة بالصور للإشراف", "Photograph all vacant units and send the list with photos to supervision", "সব খালি অ্যাপার্টমেন্টের ছবি তুলে তালিকাসহ সুপারভিশনে পাঠান", "الصور وأرقام الشقق"]];
 const TABS = [["over", "📊 نظرة عامة"], ["review", "✅ التحقق"], ["pins", "🔑 رموز الشباب"], ["sales", "💰 المبيعات والعقود"], ["missions", "🎯 المهام اليومية"], ["rank", "🏆 النقاط"], ["follow", "📋 المتابعة"], ["set", "⚙️ الإعدادات"], ["exp", "⬇️ تصدير"], ["help", "📖 دليل المدير"]];
 
 function hero(sub) {
@@ -156,8 +157,12 @@ function vMissions() {
   <div class="grid3"><div><label>الهدف (عربي)</label><input id="mm_g"></div><div><label>Goal (English)</label><input id="mm_ge"></div><div><label>লক্ষ্য (বাংলা)</label><input id="mm_gb"></div></div>
   <label>الخطوات (افصلها بـ |)</label><input id="mm_st"><label>رسالة جاهزة للعملاء (اختياري)</label><input id="mm_sc">
   <div class="grid3"><div><label>النقاط</label><input id="mm_p" type="number" value="${N(D.config.missionPts) || 15}"></div><div><label>المضاعف (للرئيسية)</label><input id="mm_x" type="number" value="1" min="1" max="3"></div><div style="align-self:end"><button class="btn block" id="mm_go">إضافة</button></div></div></div>
+  <div class="card" style="border:2px solid var(--red)"><h2>🔴 خطة المبادرات الإلزامية لفرع</h2><p class="sub">مهمة إلزامية واحدة كل يوم لفرع يحتاج تحريكاً (${REQ_TASKS.length} مهمة متنوعة تتكرر بالتناوب). تظهر للفرع أعلى صفحة «اليوم» بعلامة «إلزامية»، وكل مهمة لم تُنجز تظهر له ولك كـ«فائتة».</p>
+  <div class="grid3"><div><label>الفرع</label><select id="rq_b">${D.branches.map(b => `<option value="${b.id}" ${b.id === "b4" ? "selected" : ""}>${E(b.name_ar)}</option>`).join("")}</select></div><div><label>من</label><input type="date" id="rq_f" value="${CP.addDays(TD(), 1)}"></div><div><label>إلى</label><input type="date" id="rq_t" value="${D.config.campaignEnd}"></div></div>
+  <div class="grid3"><div><label>نقاط كل مهمة</label><input type="number" id="rq_p" value="8"></div><div style="align-self:end"><button class="btn red block" id="rq_go">📌 تطبيق الخطة</button></div></div>
+  <details style="margin-top:10px"><summary>المهام (${REQ_TASKS.length})</summary>${REQ_TASKS.map((x, i) => `<div class="step"><i>${i + 1}</i><div>${x[0]} ${E(x[1])} <small class="mut">· الإثبات: ${E(x[4])}</small></div></div>`).join("")}</details></div>
   <div class="card"><h2>📅 المهام</h2><div class="tw"><table><tr><th>التاريخ</th><th>النوع</th><th>لمن</th><th>المهمة</th><th>النقاط</th><th>أنجزها</th><th>من</th><th></th></tr>
-  ${L.map(m => { const n = (D.entries || []).filter(e => e.refId === m.id && ["ok", "pending"].includes(e.status)).length; return `<tr><td>${CP.short(m.date)} ${CP.dayName(m.date, "ar")}</td><td>${N(m.main) ? '<span class="tag ok">رئيسية</span>' : "إضافية"}${N(m.mult) > 1 ? " ×" + m.mult : ""}</td><td>${E(scopeName(m.scope))}</td><td style="white-space:normal;text-align:start"><b>${E(m.title_ar)}</b><br><small class="mut">${E(m.goal_ar || "")}</small></td><td>${N(m.pts)}</td><td>${n}</td><td>${m.by === "admin" ? "الإدارة" : "مشرف"}</td><td><button class="btn red sm" data-rmm="${m.id}">حذف</button></td></tr>`; }).join("")}</table></div></div>`;
+  ${L.map(m => { const n = (D.entries || []).filter(e => e.refId === m.id && ["ok", "pending"].includes(e.status)).length; return `<tr><td>${CP.short(m.date)} ${CP.dayName(m.date, "ar")}</td><td>${N(m.main) ? '<span class="tag ok">رئيسية</span>' : N(m.required) ? '<span class="tag red">إلزامية</span>' : "إضافية"}${N(m.mult) > 1 ? " ×" + m.mult : ""}</td><td>${E(scopeName(m.scope))}</td><td style="white-space:normal;text-align:start"><b>${E(m.title_ar)}</b><br><small class="mut">${E(m.goal_ar || "")}</small></td><td>${N(m.pts)}</td><td>${n}</td><td>${m.by === "admin" ? "الإدارة" : "مشرف"}</td><td><button class="btn red sm" data-rmm="${m.id}">حذف</button></td></tr>`; }).join("")}</table></div></div>`;
 }
 
 /* ---------- points ---------- */
@@ -176,6 +181,10 @@ function vFollow() {
   const pr = (role, scopes, d) => { const ts = D.tasks.filter(t => t.role === role && t.date === d); if (!ts.length) return null; let done = 0, tot = 0; ts.forEach(t => scopes.forEach(s => { tot++; if (cm[t.id + "|" + s]) done++; })); return done / tot; };
   const dm = D.missions.filter(m => N(m.main) === 1 && N(m.active) !== 0);
   return `<div class="card"><h2>🎯 من أنجز المهمة الرئيسية؟</h2><div class="tw"><table class="hm"><tr><th>الفرع</th>${dm.map(m => `<th>${CP.short(m.date)}</th>`).join("")}</tr>${D.branches.map(b => `<tr><td><b>${E(b.name_ar)}</b></td>${dm.map(m => { const e = (D.entries || []).find(x => x.refId === m.id && x.branchId === b.id && ["ok", "pending"].includes(x.status)); return `<td>${e ? (e.status === "ok" ? "✅" : "⏳") : m.date < TD() ? "✗" : ""}</td>`; }).join("")}</tr>`).join("")}</table></div></div>
+  ${(() => { const R = (D.missions || []).filter(m => N(m.required) && N(m.active) !== 0 && m.date <= TD()).sort((x, y) => x.date.localeCompare(y.date)); if (!R.length) return "";
+    const by = {}; R.forEach(m => (by[m.scope] = by[m.scope] || []).push(m));
+    return `<div class="card"><h2>🔴 المهام الإلزامية</h2><div class="tw"><table class="hm"><tr><th>الفرع</th><th>المطلوب</th><th>✅</th><th>⏳</th><th>✗ فائتة</th><th>آخر 7 أيام</th></tr>${Object.entries(by).map(([bid, ms]) => { const st = m => { const e = (D.entries || []).find(x => x.refId === m.id && ["ok", "pending"].includes(x.status)); return e ? e.status : m.date < TD() ? "miss" : "today"; }; const s = ms.map(st);
+      return `<tr><td><b>${E(branchName(bid))}</b></td><td>${ms.length}</td><td>${s.filter(x => x === "ok").length}</td><td>${s.filter(x => x === "pending").length}</td><td class="${s.includes("miss") ? "bad" : "good"}">${s.filter(x => x === "miss").length}</td><td>${ms.slice(-7).map(m => ({ ok: "✅", pending: "⏳", miss: "✗", today: "•" })[st(m)]).join(" ")}</td></tr>`; }).join("")}</table></div></div>`; })()}
   <div class="card"><h2>✅ مهام الأدوار</h2><div class="tw"><table class="hm"><tr><th>الدور</th>${days.map(d => `<th>${CP.short(d)}</th>`).join("")}</tr>${roles.map(([r, n, sc]) => `<tr><td><b>${n}</b></td>${days.map(d => { const p = pr(r, sc, d); return `<td>${p === null ? "" : pace(p)}</td>`; }).join("")}</tr>`).join("")}</table></div></div>
   <div class="card"><h2>🔔 تأشير مهام الإدارة</h2>${days.map(d => { const ts = D.tasks.filter(t => t.role === "admin" && t.date === d).sort((a, b) => a.order - b.order); if (!ts.length) return ""; return `<details ${d === TD() ? "open" : ""}><summary>${CP.dayName(d, "ar")} ${CP.short(d)}</summary>${ts.map(t => { const dn = cm[t.id + "|all"]; return `<div class="check ${dn ? "done" : ""}" data-tk="${t.id}" data-d="${dn ? 1 : 0}"><div class="bx">${dn ? "✓" : ""}</div><div class="tx">${E(t.text)}</div></div>`; }).join("")}</details>`; }).join("")}</div>`;
 }
@@ -261,6 +270,17 @@ function bind() {
   const sd = $("#sd"); if (sd) { sd.onchange = () => { salesDate = sd.value; render(); };
     $("#ssave").onclick = async () => { const rows = $$("[data-b]").map(i => ({ date: salesDate, branchId: i.dataset.b, amount: i.value })); const r = await A("saveSales", { rows }); if (r.ok) { toast("تم حفظ الأرقام ✅"); await refresh(); } else toast("⚠️"); };
     $$("[data-vk]").forEach(b => b.onclick = async () => { if (!confirm("إلغاء هذا العقد؟")) return; const r = await A("voidContract", { contractId: b.dataset.vk }); if (r.ok) await refresh(); }); }
+  const rq = $("#rq_go"); if (rq) rq.onclick = async () => {
+    const bid = $("#rq_b").value, f = $("#rq_f").value, to = $("#rq_t").value, pts = N($("#rq_p").value) || 8, days = CP.range(f, to);
+    if (!days.length || days.length > 40) return toast("تحقق من التواريخ");
+    if (!confirm(`إضافة ${days.length} مهمة إلزامية لفرع ${branchName(bid)}؟`)) return;
+    const old = (D.missions || []).filter(m => m.scope === bid && N(m.required) && N(m.active) !== 0 && m.date >= f && m.date <= to);
+    for (const m of old) await A("upsert", { table: "Missions", row: { id: m.id, active: 0 } });
+    rq.disabled = true; let i = 0;
+    for (const d of days) { const x = REQ_TASKS[i % REQ_TASKS.length]; i++;
+      await A("upsert", { table: "Missions", row: { id: "rq_" + bid + "_" + d.replace(/-/g, ""), date: d, scope: bid, main: 0, required: 1, mult: 1, pts, title_ar: x[1], title_en: x[2], title_bn: x[3], goal_ar: "الإثبات: " + x[4], goal_en: "Proof required", goal_bn: "প্রমাণ দিন", steps_ar: "", script: "", by: "admin", active: 1 } });
+      rq.textContent = "جارٍ الإضافة… " + i + " / " + days.length; }
+    toast("تمت إضافة الخطة ✅"); await refresh(); };
   const mg = $("#mm_go"); if (mg) mg.onclick = async () => { const v = id => $(id).value.trim(); if (!v("#mm_t")) return toast("اكتب عنوان المهمة");
     const r = await A("addMission", { date: v("#mm_d"), scope: v("#mm_s"), main: v("#mm_main") === "1", title_ar: v("#mm_t"), title_en: v("#mm_te"), title_bn: v("#mm_tb"), goal_ar: v("#mm_g"), goal_en: v("#mm_ge"), goal_bn: v("#mm_gb"), steps_ar: v("#mm_st"), script: v("#mm_sc"), pts: v("#mm_p"), mult: v("#mm_x") });
     if (r.ok) { toast("أُضيفت ✅"); await refresh(); } else toast("⚠️ " + r.error); };

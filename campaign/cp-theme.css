@@ -221,3 +221,5 @@ html[dir=ltr] body{font-family:Tajawal,"Segoe UI",sans-serif}
 .pin1 input{text-align:center;font-size:26px;font-weight:800;letter-spacing:6px}.pin1 .btn{flex:none}
 .roles .role[data-role=user]{grid-column:1/-1;border-style:dashed}
 .roles{grid-template-columns:repeat(3,1fr)}.role{padding:16px 6px}.role b{font-size:16px}
+.reqc{border:2px solid var(--red);background:linear-gradient(135deg,#fff,var(--redbg))}
+.reqc .miss{margin:8px 0 0;color:var(--red);font-weight:800;font-size:14px}

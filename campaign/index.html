@@ -9,11 +9,11 @@
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=5">
+<link rel="stylesheet" href="cp-theme.css?v=6">
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=5"></script>
+<script src="cp-core.js?v=6"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -24,6 +24,7 @@ const NAME = () => localStorage.getItem("cp-by") || "";
 /* ================= texts: Arabic · English · Bengali ================= */
 const T = {
 ar: { title: "ختامها مسك",
+  req: "مهمتك الإلزامية اليوم", reqTag: "إلزامية", missed: "مهام إلزامية فائتة", missedD: "أنجز مهمة اليوم ولا تتركها تتراكم",
   myPin: "دخول برمزي الشخصي", myPinD: "الإدارة · الإشراف العام · التسويق", enter: "دخول", allTeams: "الإشراف العام",
   gTitle: "راسل العملاء السابقين", gD: "أضف أرقام ضيوفك السابقين، واضغط واتساب لكل واحد. الرسالة جاهزة بالعروض.", gOffers: "عروض ديسمبر", o99: "إقامة شهرية بـ 99 ر.ع (الوادي، عوقد، السعادة)", oCash: "كاش باك 500 بيسة عن كل يوم إقامة", oRef: "500 بيسة للعميل عن كل ضيف يجي من طرفه",
   gPaste: "الصق الأسماء والأرقام (كل سطر: الاسم ثم الرقم)", gAdd: "إضافة", gSentToday: "أرسلت اليوم", gMsgLang: "لغة الرسالة", gClaim: "سجّل نقاط: مراسلة 10 عملاء", gSent: "أُرسلت", gNone: "أضف أرقام العملاء أولاً", gHelp: "القائمة محفوظة على هذا الجهاز فقط", gap: "لتتجاوز", gapPts: "نقطة", first: "فرعك في المركز الأول 👑 حافظ عليه", sub: "نظام الحملة · نسائم صلالة", pickRole: "من أنت؟", pickBranch: "اختر فرعك", pickTeam: "اختر فريقك", pin: "أدخل الرمز", wrong: "الرمز غير صحيح", back: "رجوع", out: "خروج", guide: "الدليل",
@@ -44,6 +45,7 @@ ar: { title: "ختامها مسك",
   team: "الفرق", branches: "الفروع", teamNote: "الفريق يُرتَّب بمتوسط نقاط الفرع (للعدالة)", avg: "متوسط", pend: "بانتظار التحقق",
   err: { proof: "أرفق صورة أو اكتب ملاحظة", photo: "هذه المهمة تحتاج صورة إثبات", cap: "وصلت للحد اليومي لهذه المهمة", done: "أرسلت هذه المهمة من قبل", title: "اكتب عنوان المبادرة", locked: "لا يمكن الإلغاء الآن", amount: "اكتب المبلغ", days: "اكتب عدد الأيام", start: "تاريخ البداية غير صحيح", forbidden: "غير مسموح", pin: "انتهت الجلسة، ادخل من جديد", net: "تعذّر الاتصال، حاول مرة أخرى" } },
 en: { title: "Khitamuha Misk",
+  req: "Your mandatory task today", reqTag: "Mandatory", missed: "missed mandatory tasks", missedD: "Do today's task and don't let them pile up",
   myPin: "Log in with my personal code", myPinD: "Management · General supervisor · Marketing", enter: "Log in", allTeams: "General supervision",
   gTitle: "Message past guests", gD: "Add your past guests' numbers and press WhatsApp for each one. The message with the offers is ready.", gOffers: "December offers", o99: "Monthly stay 99 OMR (Al Wadi, Awqad, Al Saada)", oCash: "500 baisa cashback for every night", oRef: "500 baisa for every guest they refer",
   gPaste: "Paste names and numbers (one per line: name then number)", gAdd: "Add", gSentToday: "Sent today", gMsgLang: "Message language", gClaim: "Claim points: messaged 10 guests", gSent: "Sent", gNone: "Add guest numbers first", gHelp: "The list is saved on this device only", gap: "To pass", gapPts: "pts", first: "Your branch is first 👑 keep it", sub: "Campaign system · Nassayem Salalah", pickRole: "Who are you?", pickBranch: "Choose your branch", pickTeam: "Choose your team", pin: "Enter your code", wrong: "Wrong code", back: "Back", out: "Log out", guide: "Guide",
@@ -64,6 +66,7 @@ en: { title: "Khitamuha Misk",
   team: "Teams", branches: "Branches", teamNote: "Teams are ranked by average points per branch (fair)", avg: "avg", pend: "waiting",
   err: { proof: "Add a photo or a note", photo: "This task needs a photo", cap: "Daily limit reached for this task", done: "Already sent", title: "Write the initiative title", locked: "Can't cancel now", amount: "Enter the amount", days: "Enter the days", start: "Wrong start date", forbidden: "Not allowed", pin: "Session ended, log in again", net: "Connection failed, try again" } },
 bn: { title: "খতামুহা মিস্ক",
+  req: "আজকের বাধ্যতামূলক কাজ", reqTag: "বাধ্যতামূলক", missed: "বাদ পড়া বাধ্যতামূলক কাজ", missedD: "আজকের কাজটি করুন, জমতে দেবেন না",
   myPin: "আমার ব্যক্তিগত কোড দিয়ে প্রবেশ", myPinD: "ব্যবস্থাপনা · সাধারণ সুপারভাইজার · মার্কেটিং", enter: "প্রবেশ", allTeams: "সাধারণ তত্ত্বাবধান",
   gTitle: "পুরনো অতিথিদের মেসেজ", gD: "পুরনো অতিথিদের নম্বর যোগ করুন এবং প্রত্যেকের জন্য হোয়াটসঅ্যাপ চাপুন। অফারসহ বার্তা তৈরি।", gOffers: "ডিসেম্বরের অফার", o99: "মাসিক থাকা ৯৯ রিয়াল (আল-ওয়াদি, আওকাদ, আস-সাআদা)", oCash: "প্রতি রাতে ৫০০ বাইসা ক্যাশব্যাক", oRef: "প্রতিটি রেফার করা অতিথির জন্য ৫০০ বাইসা",
   gPaste: "নাম ও নম্বর পেস্ট করুন (প্রতি লাইনে: নাম তারপর নম্বর)", gAdd: "যোগ করুন", gSentToday: "আজ পাঠানো", gMsgLang: "বার্তার ভাষা", gClaim: "পয়েন্ট নিন: ১০ জনকে মেসেজ", gSent: "পাঠানো", gNone: "আগে নম্বর যোগ করুন", gHelp: "তালিকা শুধু এই ডিভাইসে সেভ থাকে", gap: "এগিয়ে যেতে", gapPts: "পয়েন্ট", first: "আপনার শাখা প্রথম 👑 ধরে রাখুন", sub: "ক্যাম্পেইন সিস্টেম · নাসায়েম সালালাহ", pickRole: "আপনি কে?", pickBranch: "আপনার শাখা বেছে নিন", pickTeam: "আপনার দল বেছে নিন", pin: "কোড দিন", wrong: "ভুল কোড", back: "ফিরে যান", out: "বের হন", guide: "গাইড",
@@ -259,11 +262,11 @@ function missionCard(m, forBranch) {
 function extraCard(m, forBranch) {
   const e = forBranch && myEntries().find(x => x.refId === m.id && !["void", "rejected"].includes(x.status));
   const src = m.by === "admin" ? t("fromAdmin") : t("fromSup");
-  return `<div class="xtask"><div class="xt"><b>${E(L(m, "title"))}</b><small class="mut">${E(L(m, "goal"))} · ${t("from")} ${src}</small></div>
+  return `<div class="xtask"><div class="xt">${N(m.required) ? `<span class="tag red">${t("reqTag")}</span> ` : ""}<b>${E(L(m, "title"))}</b><small class="mut">${E(L(m, "goal"))} · ${t("from")} ${src}</small></div>
   ${forBranch ? (e ? `<span class="tag ${e.status === "ok" ? "ok" : "amb"}">${e.status === "ok" ? "✅" : "⏳"}</span>` : `<button class="btn sm" data-mission="${m.id}">+${N(m.pts)}</button>`) : `<span class="tag">+${N(m.pts)}</span>`}</div>`;
 }
 function bindMissionBtns() {
-  $$("[data-mission]").forEach(b => b.onclick = () => { const m = D.missions.find(x => x.id === b.dataset.mission); openSheet({ kind: "mission", refId: m.id, title: L(m, "title"), pts: N(m.pts) * (N(m.mult) || 1), ic: "🎯" }); });
+  $$("[data-mission]").forEach(b => b.onclick = () => { const m = D.missions.find(x => x.id === b.dataset.mission); openSheet({ kind: "mission", refId: m.id, title: L(m, "title"), pts: N(m.pts) * (N(m.mult) || 1), ic: N(m.required) ? "🔴" : "🎯", hint: N(m.required) && LANG === "ar" ? String(m.goal_ar || "").replace("الإثبات: ", "") : "" }); });
   $$("[data-act]").forEach(b => b.onclick = () => { const a = D.actions.find(x => x.id === b.dataset.act); if (b.classList.contains("off")) return toast(t("full"));
     openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: LANG === "ar" ? a.hint : "", needPhoto: a.proof === "img" }); });
   $$("[data-own]").forEach(b => b.onclick = () => openSheet({ kind: "own", refId: "own", title: t("bigOwn"), pts: (N(D.config.ownPts) || 5) * CP.multOf(D, TD()), ic: "💡", own: true }));
@@ -340,13 +343,20 @@ function salesHero(C, sub) {
   const b = branchOf(S.id), r = C.byId[S.id], rank = C.ranked.findIndex(x => x.id === S.id) + 1, mine = myTeamId();
   return hero(bName(b), sub || `${(CP.THEMES[mine] || {}).ic || ""} ${tName(teamOf(mine))} · ${CP.dayName(TD(), LANG)} ${CP.short(TD())}`, [[t("ptsToday"), Math.round(r.byDay[TD()] || 0)], [t("ptsAll"), Math.round(r.pts)], [t("rank"), rank]], mine);
 }
+function reqCard() {
+  const all = (D.missions || []).filter(m => N(m.required) && N(m.active) !== 0 && m.scope === S.id && m.date <= TD());
+  const done = m => myEntries().some(x => x.refId === m.id && !["void", "rejected"].includes(x.status));
+  const today = all.filter(m => m.date === TD()), missed = all.filter(m => m.date < TD() && !done(m)).length;
+  if (!today.length && !missed) return "";
+  return `<div class="card reqc"><h2>🔴 ${t("req")}</h2>${today.map(m => extraCard(m, true)).join("")}${missed ? `<p class="miss">⚠️ ${missed} ${t("missed")} · ${t("missedD")}</p>` : ""}</div>`;
+}
 function viewToday(C) {
-  const nm = NAME(), m = mainMission(), ex = extraMissions(S.id);
+  const nm = NAME(), m = mainMission(), ex = extraMissions(S.id).filter(x => !N(x.required));
   const fav = ["o1", "o2", "r1", "p2", "g1", "k1"].map(id => D.actions.find(a => a.id === id)).filter(Boolean);
   return salesHero(C) + `<main class="wrap stagger">
   <div class="card hello"><div class="hl">${nm ? `<b>${t("hi")} ${E(nm)} 👋</b>` : `<b>${t("hi")} 👋</b>`}<p>✨ ${E(quote(nm + S.id))}</p></div>
   ${nm ? "" : `<div class="nmrow"><input id="nm" placeholder="${E(t("yourName"))}"><button class="btn sm" id="nmsave">${t("save")}</button></div>`}</div>
-  ${gapCard(C)}<button class="card ownc wa" data-goto="guests"><span>📲</span><div><b>${t("gTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
+  ${reqCard()}${gapCard(C)}<button class="card ownc wa" data-goto="guests"><span>📲</span><div><b>${t("gTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
   <div class="bigs"><button class="big b1" data-goto="pts"><i>⭐</i>${t("bigPts")}</button><button class="big b2" data-goto="sales"><i>💰</i>${t("bigSale")}</button><button class="big b3" data-own><i>💡</i>${t("bigOwn")}</button></div>
   ${missionCard(m, true)}
   ${ex.length ? `<div class="card"><h2>📌 ${t("extra")}</h2>${ex.map(x => extraCard(x, true)).join("")}</div>` : ""}
