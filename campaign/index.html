@@ -9,11 +9,11 @@
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=10">
+<link rel="stylesheet" href="cp-theme.css?v=11">
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=10"></script>
+<script src="cp-core.js?v=11"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -28,6 +28,7 @@ const setName = v => localStorage.setItem(NK(), v);
 /* ================= texts: Arabic · English · Bengali ================= */
 const T = {
 ar: { title: "ختامها مسك",
+  cCat: "نوع العملاء", cMsgType: "نوع الرسالة",
   minNeed: "باقي {n} تواصلات للحد الأدنى اليوم", minDone: "أكملت الحد الأدنى اليوم 👏 واصل", minMore: "الحد الأدنى 10 يومياً، والقائمة مفتوحة: تواصل مع أكثر وخذ نقاطاً أكثر",
   attach: "📎 المطلوب إرفاقه", photoFirst: "أرفق صورة الإثبات أولاً", nCust: "عملائي", cTitle: "عملائي (الضيوف السابقون)", cD: "اضغط واتساب، أرسل الرسالة، ثم سجّل النتيجة وملاحظة قصيرة. كل 10 تواصلات مسجّلة = نقاط تلقائية بدون صور.",
   cToday: "تواصلت اليوم", cNext: "باقي للنقاط التلقائية", cSearch: "بحث بالاسم أو الرقم", f_all: "الكل", f_hi: "أولوية عالية", f_renew: "تأكيد التجديد", f_dec: "ضيوف ديسمبر", f_new: "لم يُتواصل", f_done: "تم التواصل",
@@ -55,6 +56,7 @@ ar: { title: "ختامها مسك",
   team: "الفرق", branches: "الفروع", teamNote: "الفريق يُرتَّب بمتوسط نقاط الفرع (للعدالة)", avg: "متوسط", pend: "بانتظار التحقق",
   err: { proof: "أرفق صورة أو اكتب ملاحظة", photo: "هذه المهمة تحتاج صورة إثبات", cap: "وصلت للحد اليومي لهذه المهمة", done: "أرسلت هذه المهمة من قبل", title: "اكتب عنوان المبادرة", locked: "لا يمكن الإلغاء الآن", amount: "اكتب المبلغ", days: "اكتب عدد الأيام", start: "تاريخ البداية غير صحيح", forbidden: "غير مسموح", pin: "انتهت الجلسة، ادخل من جديد", net: "تعذّر الاتصال، حاول مرة أخرى" } },
 en: { title: "Khitamuha Misk",
+  cCat: "Guest type", cMsgType: "Message type",
   minNeed: "{n} more contacts to reach today's minimum", minDone: "Daily minimum reached 👏 keep going", minMore: "Minimum 10 a day, the list is open: contact more to earn more",
   attach: "📎 What to attach", photoFirst: "Attach the proof photo first", nCust: "My guests", cTitle: "My guests (past guests)", cD: "Press WhatsApp, send the message, then save the result and a short note. Every 10 saved contacts = automatic points, no photos needed.",
   cToday: "Contacted today", cNext: "left for auto points", cSearch: "Search name or number", f_all: "All", f_hi: "High priority", f_renew: "Renewal", f_dec: "Last December", f_new: "Not contacted", f_done: "Contacted",
@@ -82,6 +84,7 @@ en: { title: "Khitamuha Misk",
   team: "Teams", branches: "Branches", teamNote: "Teams are ranked by average points per branch (fair)", avg: "avg", pend: "waiting",
   err: { proof: "Add a photo or a note", photo: "This task needs a photo", cap: "Daily limit reached for this task", done: "Already sent", title: "Write the initiative title", locked: "Can't cancel now", amount: "Enter the amount", days: "Enter the days", start: "Wrong start date", forbidden: "Not allowed", pin: "Session ended, log in again", net: "Connection failed, try again" } },
 bn: { title: "খতামুহা মিস্ক",
+  cCat: "অতিথির ধরন", cMsgType: "বার্তার ধরন",
   minNeed: "আজকের ন্যূনতম পূরণে আরও {n}টি যোগাযোগ", minDone: "আজকের ন্যূনতম পূর্ণ 👏 চালিয়ে যান", minMore: "দৈনিক ন্যূনতম ১০, তালিকা খোলা: বেশি যোগাযোগে বেশি পয়েন্ট",
   attach: "📎 যা সংযুক্ত করবেন", photoFirst: "আগে প্রমাণের ছবি দিন", nCust: "আমার অতিথি", cTitle: "আমার অতিথি (পুরনো অতিথি)", cD: "হোয়াটসঅ্যাপ চাপুন, বার্তা পাঠান, তারপর ফলাফল ও ছোট নোট সেভ করুন। প্রতি ১০টি সেভ করা যোগাযোগ = স্বয়ংক্রিয় পয়েন্ট, ছবি লাগবে না।",
   cToday: "আজ যোগাযোগ", cNext: "স্বয়ংক্রিয় পয়েন্টের জন্য বাকি", cSearch: "নাম বা নম্বর খুঁজুন", f_all: "সব", f_hi: "উচ্চ অগ্রাধিকার", f_renew: "নবায়ন", f_dec: "গত ডিসেম্বর", f_new: "যোগাযোগ হয়নি", f_done: "যোগাযোগ হয়েছে",
@@ -418,7 +421,35 @@ function viewPts(C) {
 }
 
 /* ---- «عملائي»: الضيوف السابقون من قائمة الفرع (من الخادم بعد الرمز) ---- */
-let CUST = null, CF2 = { f: "all", q: "", n: 25 }, OPEN = {}, PICKRES = {};
+let CUST = null, CF2 = { f: "all", st: "all", q: "", n: 25, mt: "auto" }, OPEN = {}, PICKRES = {};
+/** فئات العملاء (من بيانات الملف) */
+const CCATS = [
+  ["all", "كل العملاء", "All guests", "সব অতিথি", c => true],
+  ["renew", "🔔 عقودهم تنتهي (تأكيد التجديد)", "🔔 Contract ending (renewal)", "🔔 চুক্তি শেষ হচ্ছে", c => c.pr === "تأكيد التجديد"],
+  ["now", "🏠 ساكنون الآن", "🏠 Staying now", "🏠 এখন আছেন", c => c.st === "ساكن الآن"],
+  ["dec", "🎄 كانوا معنا في ديسمبر (أعوام سابقة)", "🎄 Stayed in December before", "🎄 আগের ডিসেম্বরে ছিলেন", c => N(c.dec) >= 1],
+  ["season", "📅 يجون عادةً في ديسمبر أو يناير", "📅 Usually come in Dec/Jan", "📅 সাধারণত ডিসেম্বর/জানুয়ারিতে আসেন", c => ["ديسمبر", "يناير"].includes(c.usual)],
+  ["seasonal", "🔁 موسميون (يرجعون بفترات متشابهة)", "🔁 Seasonal (regular returns)", "🔁 মৌসুমি (নিয়মিত ফেরেন)", c => String(c.seg).startsWith("يرجع بفترات")],
+  ["irregular", "↩️ يرجعون على فترات غير منتظمة", "↩️ Return irregularly", "↩️ অনিয়মিতভাবে ফেরেন", c => c.seg === "يرجع على فترات غير منتظمة"],
+  ["stayed", "⏸️ استمروا فترة وانقطعوا", "⏸️ Stayed a while, then stopped", "⏸️ কিছুদিন থেকে বন্ধ করেছেন", c => c.seg === "استمر فترة وانقطع"],
+  ["year", "📆 تكرروا في سنة واحدة وانقطعوا", "📆 Repeated in one year, then stopped", "📆 এক বছরে বারবার, তারপর বন্ধ", c => c.seg === "تكرر في سنة واحدة وانقطع"],
+  ["once", "1️⃣ زيارة واحدة وانقطعوا", "1️⃣ One visit only", "1️⃣ একবার এসেছিলেন", c => c.seg === "زيارة واحدة وانقطع"],
+  ["loyal", "⭐ أوفياء (أكثر من سنة أو 3 زيارات فأكثر)", "⭐ Loyal (2+ years or 3+ visits)", "⭐ বিশ্বস্ত (২+ বছর বা ৩+ ভিজিট)", c => N(c.yr) >= 2 || N(c.n) >= 3],
+  ["old", "🕰️ قدامى (آخر زيارة 2023 أو 2024)", "🕰️ Old guests (last visit 2023–2024)", "🕰️ পুরনো (শেষ ভিজিট ২০২৩–২৪)", c => /202[34]/.test(c.last || "")],
+  ["monthly", "🗓️ كانت إقامتهم شهرية", "🗓️ Monthly stayers", "🗓️ মাসিক থাকতেন", c => c.vt === "شهري"],
+  ["hi", "🎯 أولوية عالية", "🎯 High priority", "🎯 উচ্চ অগ্রাধিকার", c => c.pr === "عالية"]
+];
+const MTYPES = [
+  ["auto", "🤖 تلقائي حسب العميل", "🤖 Automatic", "🤖 স্বয়ংক্রিয়"],
+  ["offers", "🎁 عروض ديسمبر", "🎁 December offers", "🎁 ডিসেম্বরের অফার"],
+  ["renew", "🔔 تجديد العقد", "🔔 Contract renewal", "🔔 চুক্তি নবায়ন"],
+  ["season", "🎄 نفس الموسم من السنوات الماضية", "🎄 Same season as before", "🎄 আগের মতো একই মৌসুম"],
+  ["miss", "💚 اشتقنا لك (منقطع)", "💚 We miss you", "💚 আপনাকে মিস করছি"],
+  ["early", "📅 حجز مبكر لموسمه", "📅 Early booking for his season", "📅 মৌসুমের আগাম বুকিং"],
+  ["monthly", "🏠 عرض الشهري 99 ر.ع", "🏠 Monthly 99 OMR offer", "🏠 মাসিক ৯৯ রিয়াল অফার"],
+  ["referral", "🤝 اطلب توصية (500 بيسة)", "🤝 Ask for a referral", "🤝 সুপারিশ চাওয়া"]
+];
+const LI = () => LANG === "en" ? 2 : LANG === "bn" ? 3 : 1;
 const CK = () => "cp-cust-" + S.id;
 const RES = ["لم يرد", "مهتم", "حجز", "سيجدد", "غير مهتم", "رقم خطأ"];
 async function loadCust(force) {
@@ -431,7 +462,8 @@ const hashS = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>
 const pickV = (arr, h, salt) => arr[(h + salt * 7) % arr.length];
 function firstName(nm) { let s = String(nm || "").split(" - ").pop().trim(); s = s.replace(/^(room|flat|shop)\s*\d+\s*/i, ""); const w = s.split(/\s+/)[0] || ""; return w.length >= 2 && !/\d/.test(w) ? w : ""; }
 /** رسالة واتساب حسب وضع العميل، بصيغ متنوعة حتى لا تتكرر الرسائل */
-function custMsg(c, lang) {
+function custMsg(c, lang, type) {
+  type = type || CF2.mt || "auto";
   const h = hashS(c.id), fn = firstName(c.nm), en = lang ? lang === "en" : /^[A-Za-z]/.test(fn), me = NAME() || "", b = branchOf(S.id) || {};
   if (en) {
     const MO = { "يناير": "January", "فبراير": "February", "مارس": "March", "أبريل": "April", "مايو": "May", "يونيو": "June", "يوليو": "July", "أغسطس": "August", "سبتمبر": "September", "أكتوبر": "October", "نوفمبر": "November", "ديسمبر": "December" };
@@ -441,7 +473,12 @@ function custMsg(c, lang) {
     const g = pickV(["Hello", "Hi", "Good day", "Dear"], h, 0) + (latin(fn) ? " " + fn : (pickV(["Hello", "Hi", "Good day", "Dear"], h, 0) === "Dear" ? " guest" : ""));
     const intro = latin(me) ? `This is ${me} from Nassayem Salalah – ${b.name_en || "our"} branch.` : `This is the ${b.name_en || ""} reception team at Nassayem Salalah.`.replace("the  reception", "the reception");
     let body;
-    if (c.pr === "تأكيد التجديد") body = `Your contract with us ends ${c.fl || "soon"}. Shall we prepare your renewal?`;
+    const EB = { offers: `We have special December offers for you.`, renew: `Your contract with us ends ${c.fl || "soon"}. Shall we prepare your renewal?`,
+      season: `You stayed with us around this time in previous years, and we would love to host you again this season.`, miss: `We miss you! Your last stay with us was ${c.last}, and we would be happy to welcome you back.`,
+      early: `You usually visit Salalah in ${c.usual || "the season"}, so we would like to reserve early for you at the best price.`, monthly: `Looking for a comfortable monthly stay? Our monthly stay is only 99 OMR at Al Wadi, Awqad and Al Saada.`,
+      referral: `Do you know family or friends looking for accommodation in Salalah? You get 500 baisa for every guest who books through you.` };
+    if (type !== "auto" && EB[type]) body = EB[type];
+    else if (c.pr === "تأكيد التجديد") body = `Your contract with us ends ${c.fl || "soon"}. Shall we prepare your renewal?`;
     else if (N(c.dec) >= 1) body = `You stayed with us last December, and we would love to host you again this December.`;
     else if (String(c.seg).startsWith("يرجع بفترات")) body = `Your last visit was ${c.last}. If you are planning to visit Salalah soon, we can reserve early for you.`;
     else body = pickV([`We miss you! Your last stay with us was ${c.last}.`, `It was a pleasure hosting you, and we have special December offers for you.`], h, 2);
@@ -452,7 +489,12 @@ function custMsg(c, lang) {
   const g = pickV(["السلام عليكم", "مرحبا", "هلا والله", "السلام عليكم ورحمة الله"], h, 0) + (fn ? " " + fn : "");
   const intro = pickV([`معك ${me} من نسائم صلالة – فرع ${b.name_ar}.`, `${me} من استقبال ${b.name_ar} – نسائم صلالة.`, `معك ${me}، نسائم صلالة (${b.name_ar}).`], h, 1).replace(/^معك\s+من/, "معك فريق").replace(/^\s+من/, "فريق");
   let body;
-  if (c.pr === "تأكيد التجديد") body = pickV([`عقدك معنا ينتهي ${c.fl || "قريباً"}، وحبيت أتأكد إذا ودّك تجدد معنا.`, `بخصوص عقدك اللي ينتهي ${c.fl || "قريباً"}: هل نجهّز لك التجديد؟`], h, 2);
+  const AB = { offers: `جهّزنا لك عروض ديسمبر الخاصة.`, renew: `عقدك معنا ينتهي ${c.fl || "قريباً"}، وحبيت أتأكد إذا ودّك تجدد معنا.`,
+    season: `كنت معنا في نفس هالفترة من السنوات الماضية، ونتمنى نشوفك هالموسم بعد.`, miss: `اشتقنا لك! آخر إقامة لك عندنا كانت في ${c.last}، ويسعدنا نستقبلك مرة ثانية.`,
+    early: `عادةً تزور صلالة في ${c.usual || "الموسم"}، وحابين نحجز لك بدري بأفضل سعر.`, monthly: `إذا تدوّر سكن شهري مريح، عندنا إقامة شهرية بـ 99 ر.ع فقط في الوادي وعوقد والسعادة.`,
+    referral: `عندك أحد من أهلك أو أصحابك يدوّر سكن في صلالة؟ لك 500 بيسة عن كل عميل يحجز عن طريقك.` };
+  if (type !== "auto" && AB[type]) body = AB[type];
+  else if (c.pr === "تأكيد التجديد") body = pickV([`عقدك معنا ينتهي ${c.fl || "قريباً"}، وحبيت أتأكد إذا ودّك تجدد معنا.`, `بخصوص عقدك اللي ينتهي ${c.fl || "قريباً"}: هل نجهّز لك التجديد؟`], h, 2);
   else if (N(c.dec) >= 1) body = pickV([`كنت معنا في ديسمبر${N(c.dec) > 1 ? " أكثر من سنة" : ""}، ونتمنى نشوفك هالديسمبر بعد.`, `ديسمبر قرّب، وأنت من ضيوفنا في هالوقت من السنة.`], h, 2);
   else if (String(c.seg).startsWith("يرجع بفترات")) body = pickV([`آخر مرة كنت عندنا في ${c.last}، وعادةً تجينا في ${c.usual}.`, `نتذكر زيارتك لنا في ${c.last}، وإذا عندك نية تزور صلالة قريب نحجز لك بدري.`], h, 2);
   else body = pickV([`اشتقنا لك! آخر إقامة لك عندنا كانت في ${c.last}.`, `سعدنا باستضافتك سابقاً، وجهّزنا لك عروض ديسمبر.`, `نتمنى تكون بخير، وحابين نشوفك عندنا مرة ثانية.`], h, 2);
@@ -479,29 +521,34 @@ function viewCust(C) {
   const logs = {}; CUST.logs.forEach(l => logs[l.id] = l);
   const doneToday = CUST.logs.filter(l => l.date === td && l.res).length, nextAt = 10 - doneToday % 10, mn = N(D.config.custMin) || 10;
   const q = CF2.q.trim().toLowerCase();
+  const cat = (CCATS.find(x => x[0] === CF2.f) || CCATS[0])[4];
   let L0 = CUST.customers.filter(c => {
     const lg = logs[c.id];
-    if (CF2.f === "hi" && c.pr !== "عالية") return false; if (CF2.f === "renew" && c.pr !== "تأكيد التجديد") return false;
-    if (CF2.f === "dec" && !(N(c.dec) >= 1)) return false; if (CF2.f === "new" && lg) return false; if (CF2.f === "done" && !lg) return false;
+    if (!cat(c)) return false; if (CF2.st === "new" && lg) return false; if (CF2.st === "done" && !lg) return false;
     if (q && !(String(c.nm).toLowerCase().includes(q) || String(c.ph).includes(q))) return false; return true;
   });
   const idx = new Map(CUST.customers.map((c, i) => [c.id, i]));
   L0.sort((a, b) => (!!logs[a.id] - !!logs[b.id]) || (idx.get(a.id) - idx.get(b.id))); // حسب جدول الأيام، والمُتواصَل معهم في الأسفل
-  const fs = [["all", "f_all"], ["renew", "f_renew"], ["hi", "f_hi"], ["dec", "f_dec"], ["new", "f_new"], ["done", "f_done"]];
+  const cnt = f => CUST.customers.filter(f).length;
   return salesHero(C, t("cTitle")) + `<main class="wrap stagger">
   <div class="card offers"><h2>🎁 ${t("gOffers")}</h2><div class="of"><i>🏠</i>${t("o99")}</div><div class="of"><i>💰</i>${t("oCash")}</div><div class="of"><i>🤝</i>${t("oRef")}</div></div>
   <div class="card"><h2>📲 ${t("cTitle")}</h2><p class="sub">${t("cD")}</p>
   <div class="minbox ${doneToday >= mn ? "ok" : ""}"><b>${doneToday} / ${mn}</b><span>${doneToday >= mn ? t("minDone") : t("minNeed").replace("{n}", mn - doneToday)}</span></div>
   <div class="bar" style="margin:6px 0 4px"><i data-w="${Math.min(100, doneToday / mn * 100)}"></i></div><p class="mut" style="margin:0 0 10px;font-size:13px">${t("minMore")} · ${nextAt} ${t("cNext")}</p>
   <input id="cq" placeholder="🔍 ${E(t("cSearch"))}" value="${E(CF2.q)}">
-  <div class="chips" style="margin-top:8px">${fs.map(f => `<button class="chip ${CF2.f === f[0] ? "on" : ""}" data-cf="${f[0]}">${t(f[1])}</button>`).join("")}</div></div>
+  <div class="grid2" style="margin-top:8px"><div><label>${t("cCat")}</label><select id="ccat">${CCATS.map(x => { const n = cnt(x[4]); return n || x[0] === "all" ? `<option value="${x[0]}" ${CF2.f === x[0] ? "selected" : ""}>${E(x[LI()])} (${n})</option>` : ""; }).join("")}</select></div>
+  <div><label>${t("cMsgType")}</label><select id="cmt">${MTYPES.map(x => `<option value="${x[0]}" ${CF2.mt === x[0] ? "selected" : ""}>${E(x[LI()])}</option>`).join("")}</select></div></div>
+  <div class="chips" style="margin-top:8px">${[["all", "f_all"], ["new", "f_new"], ["done", "f_done"]].map(f => `<button class="chip ${CF2.st === f[0] ? "on" : ""}" data-cst="${f[0]}">${t(f[1])}</button>`).join("")}<span class="mut" style="align-self:center;font-size:13px;margin-inline-start:6px">${L0.length}</span></div>
+  ${CF2.mt !== "auto" ? `<details class="msgp"><summary>👁️ ${t("script")}</summary><div class="script" style="white-space:pre-line">${E(custMsg({ id: "x", nm: "", last: "سبتمبر 2026", usual: "ديسمبر", fl: "15 ديسمبر" }, "ar"))}</div></details>` : ""}</div>
   ${CUST.customers.length ? L0.slice(0, CF2.n).map(c => custView(c, logs[c.id])).join("") + (L0.length > CF2.n ? `<button class="btn sec block" id="cmore">${t("more")} (${L0.length - CF2.n})</button>` : "") : `<div class="card"><p class="mut">${t("noCust")}</p></div>`}
   </main>` + tabs(SALES_TABS);
 }
 function bindCust() {
   if (!CUST || !CUST.t || Date.now() - CUST.t > 5 * 60000) loadCust(true).then(() => { if (TAB === "cust") render(); });
   const qi = $("#cq"); if (qi) { let tm; qi.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { CF2.q = qi.value; CF2.n = 25; render(); const n = $("#cq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 350); }; }
-  $$("[data-cf]").forEach(b => b.onclick = () => { CF2.f = b.dataset.cf; CF2.n = 25; render(); });
+  const sc = $("#ccat"); if (sc) sc.onchange = () => { CF2.f = sc.value; CF2.n = 25; render(); };
+  const mt = $("#cmt"); if (mt) mt.onchange = () => { CF2.mt = mt.value; render(); };
+  $$("[data-cst]").forEach(b => b.onclick = () => { CF2.st = b.dataset.cst; CF2.n = 25; render(); });
   const m = $("#cmore"); if (m) m.onclick = () => { CF2.n += 25; render(); };
   $$("[data-op]").forEach(b => b.onclick = () => { OPEN[b.dataset.op] = !OPEN[b.dataset.op]; render(); });
   $$("[data-wa]").forEach(a => a.addEventListener("click", () => { OPEN[a.dataset.wa] = true; setTimeout(render, 600); }));
