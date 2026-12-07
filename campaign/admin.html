@@ -8,7 +8,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=3">
+<link rel="stylesheet" href="cp-theme.css?v=4">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
@@ -29,7 +29,7 @@
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=3"></script>
+<script src="cp-core.js?v=4"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -94,12 +94,12 @@ function rvCard(e) {
   <small class="mut">${E(b.name_ar || "")} · ${CP.short(e.date)} ${(e.createdAt || "").slice(11, 16)} · ${E(e.by || "")}${e.reviewedBy ? " · راجعه: " + E(e.reviewedBy) : ""}</small>
   ${e.note ? `<p class="rv-n">${E(e.note)}</p>` : ""}${e.reviewNote ? `<p class="mut" style="margin:4px 0">ملاحظة المراجعة: ${E(e.reviewNote)}</p>` : ""}
   ${ph.length ? `<div class="rv-ph">${ph.map(p => `<a href="${CP.proofLink(p)}" target="_blank" rel="noopener"><img loading="lazy" src="${CP.proofUrl(p, 400)}"></a>`).join("")}</div>` : `<p class="mut" style="font-size:12px;margin:4px 0">بلا صورة</p>`}
-  <div class="rv-a"><span class="mut" style="font-size:12px">النقاط</span><input type="number" class="rv-p" min="0" max="100" value="${e.kind === "own" && !N(e.pts) ? "" : N(e.pts)}" placeholder="حدد">
+  <div class="rv-a"><span class="mut" style="font-size:12px">النقاط</span><input type="number" class="rv-p" min="0" max="100" value="${N(e.pts) || (e.kind === "own" ? N(D.config.ownPts) || 5 : 0)}">
   <button class="btn sm" data-rv="ok">✅ اعتماد</button><button class="btn sm red" data-rv="rejected">✗ رفض</button>${e.status !== "pending" ? `<button class="btn sm sec" data-rv="pending">↺</button>` : ""}</div></div>`;
 }
 function vReview() {
   const L = (D.entries || []).filter(e => (RF.st === "all" ? e.status !== "void" : e.status === RF.st) && (!RF.branch || e.branchId === RF.branch) && (!RF.date || e.date === RF.date)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 120);
-  return `<div class="card"><h2>✅ التحقق من الإنجازات</h2><p class="sub">النقاط تُحتسب للفرع فور الإرسال، والرفض يُسقطها. المبادرات الشخصية 💡 حدّد نقاطها (المقترح من 2 إلى ${N(D.config.ownMax) || 10}).</p>
+  return `<div class="card"><h2>✅ التحقق من الإنجازات</h2><p class="sub">النقاط تُحتسب للفرع فور الإرسال، والرفض يُسقطها. كل النقاط محددة مسبقاً (المبادرة الشخصية = ${N(D.config.ownPts) || 5})، ودورك فقط: اعتماد أو رفض. تقدر تعدّل الرقم قبل الاعتماد إذا احتجت.</p>
   <div class="grid3"><div><label>الحالة</label><select id="rf_st">${[["pending", "بانتظار التحقق"], ["ok", "المعتمدة"], ["rejected", "المرفوضة"], ["all", "الكل"]].map(o => `<option value="${o[0]}" ${RF.st === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select></div>
   <div><label>الفرع</label><select id="rf_b"><option value="">الكل</option>${D.branches.map(b => `<option value="${b.id}" ${RF.branch === b.id ? "selected" : ""}>${E(b.name_ar)}</option>`).join("")}</select></div>
   <div><label>التاريخ</label><input type="date" id="rf_d" value="${RF.date}"></div></div>
@@ -206,9 +206,9 @@ function editor(tb) {
 }
 function vSet() {
   const c = D.config, f = (k, l, ty) => `<div><label>${l}</label><input data-cfg="${k}" type="${ty || "text"}" value="${E(c[k])}"></div>`, ta = (k, l) => `<label>${l}</label><textarea data-cfg="${k}" rows="6">${E(c[k] || "")}</textarea>`;
-  return `<div class="card"><h2>⚙️ إعدادات الحملة</h2><div class="grid3">${f("campaignName", "اسم الحملة")}${f("monthTarget", "الهدف الشهري الكلي (ر.ع)", "number")}${f("monthDays", "أيام الشهر", "number")}${f("monthStart", "بداية الشهر", "date")}${f("campaignStart", "بداية المنافسة", "date")}${f("campaignEnd", "نهاية المنافسة", "date")}${f("missionPts", "نقاط المهمة الرئيسية", "number")}${f("ownMax", "أقصى نقاط مقترحة للمبادرة", "number")}</div>
+  return `<div class="card"><h2>⚙️ إعدادات الحملة</h2><div class="grid3">${f("campaignName", "اسم الحملة")}${f("monthTarget", "الهدف الشهري الكلي (ر.ع)", "number")}${f("monthDays", "أيام الشهر", "number")}${f("monthStart", "بداية الشهر", "date")}${f("campaignStart", "بداية المنافسة", "date")}${f("campaignEnd", "نهاية المنافسة", "date")}${f("missionPts", "نقاط المهمة الرئيسية", "number")}${f("ownPts", "نقاط المبادرة الشخصية", "number")}</div>
   <div class="two">${ta("guestMsg_ar", "رسالة العملاء السابقين (عربي) – {name} اسم الضيف، {me} الموظف، {branch} الفرع")}${ta("guestMsg_en", "Past-guest message (English)")}</div>
-  <p><button class="btn" id="cfgsave">💾 حفظ الإعدادات</button></p></div>
+  <p><button class="btn" id="cfgsave">💾 حفظ الإعدادات</button> <button class="btn sec" id="syncActs">🔄 تحديث قائمة النقاط لأحدث نسخة (${CP.seedActions.length} بنداً)</button></p></div>
   ${[["Branches", "🏢 الفروع والرموز والأهداف", "«تابع لفرع» يجمع نقاط الفرع مع الفرع الأم في ترتيب الفريق (مثل عوقد مربع ب)."], ["Teams", "👥 الفرق ورموز المشرفين", ""], ["Actions", "⭐ قائمة النقاط", "غيّر النقاط أو الحد اليومي فتتحدث فوراً. «تلقائي من العقود» تُمنح عند تسجيل حجز جديد."], ["Tasks", "✅ مهام الإشراف والتسويق والإدارة", ""]].map(([tb, h, d]) => `<details class="card" style="padding:12px"><summary style="font-size:17px">${h}</summary><p class="sub">${d}</p>${editor(tb)}</details>`).join("")}`;
 }
 function vExp() {
@@ -252,10 +252,10 @@ function bind() {
       toast("تم حفظ الرموز ✅"); await refresh(); }; }
   const rst = $("#rf_st"); if (rst) { rst.onchange = () => { RF.st = rst.value; render(); }; $("#rf_b").onchange = e => { RF.branch = e.target.value; render(); }; $("#rf_d").onchange = e => { RF.date = e.target.value; render(); };
     $$("[data-rv]").forEach(b => b.onclick = () => { const card = b.closest(".rv"), p = $(".rv-p", card).value, st = b.dataset.rv;
-      if (st === "ok" && p === "") return toast("حدد نقاط المبادرة أولاً"); const note = st === "rejected" ? (prompt("سبب الرفض (يظهر للفرع)") || "") : ""; review([card.dataset.id], st, p, note); });
+      const note = st === "rejected" ? (prompt("سبب الرفض (يظهر للفرع)") || "") : ""; review([card.dataset.id], st, p, note); });
     const sa = $("#selall"); if (sa) sa.onclick = () => $$("[data-sel]").forEach(c => c.checked = true);
-    const bo = $("#bulkok"); if (bo) bo.onclick = () => { const ids = $$("[data-sel]").filter(c => c.checked).map(c => c.dataset.sel).filter(id => { const e = D.entries.find(x => x.id === id); return !(e.kind === "own" && !N(e.pts)); });
-      if (!ids.length) return toast("حدّد إدخالات (المبادرات بلا نقاط تُعتمد واحدة واحدة)"); review(ids, "ok"); };
+    const bo = $("#bulkok"); if (bo) bo.onclick = () => { const ids = $$("[data-sel]").filter(c => c.checked).map(c => c.dataset.sel);
+      if (!ids.length) return toast("حدّد إدخالات أولاً"); review(ids, "ok"); };
     $("#aadd").onclick = async () => { const aid = $("#aa").value, note = $("#an").value.trim(); if (!note) return toast("اكتب العنوان أو الملاحظة");
       const r = await A("submit", { branchId: $("#ab").value, date: $("#ad").value, kind: aid === "own" ? "own" : "action", refId: aid, title: note, note: "أُضيف من الإدارة: " + note });
       if (r.ok) { toast("أُضيف ✅"); await refresh(); } else toast("⚠️ " + r.error); }; }
@@ -277,6 +277,13 @@ function bind() {
     if (tb === "Tasks") Object.assign(row, { date: TD(), role: "sup", kind: "daily", text: "مهمة جديدة", order: 9 });
     const r = await A("upsert", { table: tb, row }); if (r.ok) await refresh(); });
   const xl = $("#xl"); if (xl) xl.onclick = exportXlsx;
+  const sy = $("#syncActs"); if (sy) sy.onclick = async () => {
+    if (!confirm("تحديث قائمة النقاط؟ (النقاط المسجّلة سابقاً لا تتغير)")) return;
+    sy.disabled = true; let n = 0;
+    for (const row of CP.seedActions) { const r = await A("upsert", { table: "Actions", row }); if (r.ok) n++; sy.textContent = "جارٍ التحديث… " + n + " / " + CP.seedActions.length; }
+    if (!N(D.config.ownPts)) await A("setConfig", { values: { ownPts: 5 } });
+    for (const e of (D.entries || []).filter(x => x.kind === "own" && !N(x.pts) && x.status === "pending")) await A("upsert", { table: "Entries", row: { id: e.id, pts: N(D.config.ownPts) || 5 } });
+    toast("تم تحديث " + n + " بنداً ✅"); await refresh(); };
 }
 function exportXlsx() {
   if (!window.XLSX) return toast("مكتبة Excel لم تُحمَّل");

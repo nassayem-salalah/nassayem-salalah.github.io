@@ -9,11 +9,11 @@
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=3">
+<link rel="stylesheet" href="cp-theme.css?v=4">
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=3"></script>
+<script src="cp-core.js?v=4"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -30,7 +30,7 @@ ar: { title: "ختامها مسك",
   hi: "أهلاً", yourName: "اكتب اسمك مرة واحدة ليظهر مع إنجازاتك", save: "حفظ", nToday: "اليوم", nPts: "النقاط", nSales: "العقود", nTarget: "هدفي", nBoard: "الترتيب", nTeam: "الفريق", nReview: "التحقق", nTasks: "المهام", nPoster: "اللوحة",
   ptsToday: "نقاط اليوم", ptsAll: "مجموع النقاط", rank: "ترتيب الفرع", mission: "مهمة اليوم الرئيسية", steps: "الخطوات", script: "الرسالة الجاهزة", copy: "نسخ", copied: "تم النسخ ✅", doubled: "النقاط ×2", goal: "الهدف",
   didIt: "أنجزتها – أرسل الإثبات", doneWait: "أُرسلت ⏳ بانتظار التحقق", doneOk: "معتمدة ✅", extra: "مهام إضافية لليوم", from: "من", fromAdmin: "الإدارة", fromSup: "المشرف",
-  quick: "سجّل بسرعة", bigPts: "سجّل نقاط", bigSale: "سجّل عقد / حجز", bigOwn: "مبادرة من عندي", ownD: "فكرة نفّذتها بنفسك؟ أرسلها مع صورة، والإدارة تحدد نقاطها",
+  quick: "سجّل بسرعة", bigPts: "سجّل نقاط", bigSale: "سجّل عقد / حجز", bigOwn: "مبادرة من عندي", ownD: "أي فكرة نفّذتها وليست في القائمة = 5 نقاط. أرسلها مع صورة",
   cats: { all: "الكل", out: "التواصل", book: "الحجوزات", b2b: "الشركات", mkt: "النشر", guest: "الضيوف", ready: "الجاهزية" },
   pts: "نقطة", left: "متبقٍ اليوم", full: "اكتمل اليوم", proof: "الإثبات", addPhoto: "📷 صورة / لقطة شاشة", note: "ملاحظة (أسماء، أرقام، تفاصيل)", by: "اسم الموظف", send: "إرسال", sending: "جارٍ الإرسال…", cancel: "إلغاء",
   ownTitle: "ما المبادرة؟", ownPh: "مثال: طبعنا إعلانات ووزعناها على المحلات", needPhoto: "هذه المهمة تحتاج صورة", needProof: "أرفق صورة أو اكتب ملاحظة واضحة",
@@ -50,7 +50,7 @@ en: { title: "Khitamuha Misk",
   hi: "Hello", yourName: "Type your name once so it appears on your work", save: "Save", nToday: "Today", nPts: "Points", nSales: "Contracts", nTarget: "My target", nBoard: "Ranking", nTeam: "Team", nReview: "Verify", nTasks: "Tasks", nPoster: "Board",
   ptsToday: "Points today", ptsAll: "Total points", rank: "Branch rank", mission: "Today's main mission", steps: "Steps", script: "Ready message", copy: "Copy", copied: "Copied ✅", doubled: "Points ×2", goal: "Goal",
   didIt: "Done – send proof", doneWait: "Sent ⏳ waiting for check", doneOk: "Approved ✅", extra: "Extra tasks today", from: "from", fromAdmin: "Management", fromSup: "Supervisor",
-  quick: "Quick add", bigPts: "Add points", bigSale: "Add contract / booking", bigOwn: "My own initiative", ownD: "Did something on your own? Send it with a photo and management sets the points",
+  quick: "Quick add", bigPts: "Add points", bigSale: "Add contract / booking", bigOwn: "My own initiative", ownD: "Any idea you did that is not in the list = 5 points. Send it with a photo",
   cats: { all: "All", out: "Outreach", book: "Bookings", b2b: "Companies", mkt: "Posting", guest: "Guests", ready: "Readiness" },
   pts: "pts", left: "left today", full: "Done for today", proof: "Proof", addPhoto: "📷 Photo / screenshot", note: "Note (names, numbers, details)", by: "Employee name", send: "Send", sending: "Sending…", cancel: "Cancel",
   ownTitle: "What was the initiative?", ownPh: "e.g. We printed flyers and handed them to shops", needPhoto: "This task needs a photo", needProof: "Add a photo or write a clear note",
@@ -70,7 +70,7 @@ bn: { title: "খতামুহা মিস্ক",
   hi: "স্বাগতম", yourName: "একবার আপনার নাম লিখুন, এটি আপনার কাজের সাথে দেখাবে", save: "সেভ", nToday: "আজ", nPts: "পয়েন্ট", nSales: "চুক্তি", nTarget: "আমার টার্গেট", nBoard: "র‍্যাঙ্কিং", nTeam: "দল", nReview: "যাচাই", nTasks: "কাজ", nPoster: "বোর্ড",
   ptsToday: "আজকের পয়েন্ট", ptsAll: "মোট পয়েন্ট", rank: "শাখার র‍্যাঙ্ক", mission: "আজকের প্রধান মিশন", steps: "ধাপ", script: "তৈরি বার্তা", copy: "কপি", copied: "কপি হয়েছে ✅", doubled: "পয়েন্ট ×২", goal: "লক্ষ্য",
   didIt: "করেছি – প্রমাণ পাঠান", doneWait: "পাঠানো হয়েছে ⏳ যাচাইয়ের অপেক্ষায়", doneOk: "অনুমোদিত ✅", extra: "আজকের অতিরিক্ত কাজ", from: "থেকে", fromAdmin: "ব্যবস্থাপনা", fromSup: "সুপারভাইজার",
-  quick: "দ্রুত যোগ করুন", bigPts: "পয়েন্ট যোগ করুন", bigSale: "চুক্তি / বুকিং যোগ করুন", bigOwn: "আমার নিজের উদ্যোগ", ownD: "নিজে থেকে কিছু করেছেন? ছবিসহ পাঠান, ব্যবস্থাপনা পয়েন্ট ঠিক করবে",
+  quick: "দ্রুত যোগ করুন", bigPts: "পয়েন্ট যোগ করুন", bigSale: "চুক্তি / বুকিং যোগ করুন", bigOwn: "আমার নিজের উদ্যোগ", ownD: "তালিকায় নেই এমন যেকোনো উদ্যোগ = ৫ পয়েন্ট। ছবিসহ পাঠান",
   cats: { all: "সব", out: "যোগাযোগ", book: "বুকিং", b2b: "কোম্পানি", mkt: "পোস্ট", guest: "অতিথি", ready: "প্রস্তুতি" },
   pts: "পয়েন্ট", left: "আজ বাকি", full: "আজকের সীমা পূর্ণ", proof: "প্রমাণ", addPhoto: "📷 ছবি / স্ক্রিনশট", note: "নোট (নাম, নম্বর, বিবরণ)", by: "কর্মীর নাম", send: "পাঠান", sending: "পাঠানো হচ্ছে…", cancel: "বাতিল",
   ownTitle: "উদ্যোগটি কী ছিল?", ownPh: "যেমন: লিফলেট ছাপিয়ে দোকানে বিতরণ করেছি", needPhoto: "এই কাজের জন্য ছবি দরকার", needProof: "ছবি দিন বা পরিষ্কার নোট লিখুন",
@@ -205,7 +205,7 @@ let SHEET = null;
 function openSheet(o) { // o: {kind, refId, title, pts, ic, hint, needPhoto, own}
   SHEET = Object.assign({ files: [] }, o);
   const box = document.createElement("div"); box.className = "modal"; box.id = "sheet";
-  box.innerHTML = `<div class="box sheet"><div class="sh-h"><span class="sh-ic">${o.ic || "⭐"}</span><div><b>${E(o.title)}</b><small>${o.own ? t("ownD") : `+${E(o.pts)} ${t("pts")}`}</small></div></div>
+  box.innerHTML = `<div class="box sheet"><div class="sh-h"><span class="sh-ic">${o.ic || "⭐"}</span><div><b>${E(o.title)}</b><small>+${E(o.pts)} ${t("pts")}${o.own ? " · " + t("ownD") : ""}</small></div></div>
   ${o.own ? `<label>${t("ownTitle")}</label><input id="s_title" maxlength="140" placeholder="${E(t("ownPh"))}">` : ""}
   <label>${t("proof")} ${o.hint ? `<small class="mut">· ${E(o.hint)}</small>` : ""}</label>
   <div class="ph" id="ph"><label class="phadd">${t("addPhoto")}<input type="file" accept="image/*" multiple id="s_file" hidden></label></div>
@@ -266,7 +266,7 @@ function bindMissionBtns() {
   $$("[data-mission]").forEach(b => b.onclick = () => { const m = D.missions.find(x => x.id === b.dataset.mission); openSheet({ kind: "mission", refId: m.id, title: L(m, "title"), pts: N(m.pts) * (N(m.mult) || 1), ic: "🎯" }); });
   $$("[data-act]").forEach(b => b.onclick = () => { const a = D.actions.find(x => x.id === b.dataset.act); if (b.classList.contains("off")) return toast(t("full"));
     openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: LANG === "ar" ? a.hint : "", needPhoto: a.proof === "img" }); });
-  $$("[data-own]").forEach(b => b.onclick = () => openSheet({ kind: "own", refId: "own", title: t("bigOwn"), pts: 0, ic: "💡", own: true }));
+  $$("[data-own]").forEach(b => b.onclick = () => openSheet({ kind: "own", refId: "own", title: t("bigOwn"), pts: (N(D.config.ownPts) || 5) * CP.multOf(D, TD()), ic: "💡", own: true }));
 }
 function usedToday(aid) { return myEntries().filter(e => e.date === TD() && e.refId === aid && !["void", "rejected"].includes(e.status)).length; }
 function actCard(a) {
@@ -302,7 +302,7 @@ function logList(days) {
     const nm = e.kind === "own" ? "💡 " + e.title : a ? a.ic + " " + actName(a) + (e.kind === "contract" ? " · " + (e.title.split("·")[1] || "") : "") : m ? "🎯 " + L(m, "title") : e.title;
     const v = e.status === "void" || e.status === "rejected";
     return `<div class="lb"><div class="nm"><b style="${v ? "opacity:.5;text-decoration:line-through" : ""}">${E(nm)}</b><small class="mut">${CP.short(e.date)} · ${E(e.by || "")}${e.reviewNote ? " · " + E(e.reviewNote) : ""}</small></div>
-    <div style="text-align:center"><div class="pt">${e.kind === "own" && e.status === "pending" && !N(e.pts) ? "?" : Math.round(N(e.pts))}</div>${stTag(e.status)}${e.status === "pending" && e.date === TD() && e.kind !== "contract" ? `<br><button class="btn sec sm" data-void="${e.id}" style="margin-top:4px">${t("undo")}</button>` : ""}</div></div>`; }).join("") : `<p class="mut">${t("noLog")}</p>`}</div>`;
+    <div style="text-align:center"><div class="pt">${Math.round(N(e.pts) || (e.kind === "own" ? N(D.config.ownPts) || 5 : 0))}</div>${stTag(e.status)}${e.status === "pending" && e.date === TD() && e.kind !== "contract" ? `<br><button class="btn sec sm" data-void="${e.id}" style="margin-top:4px">${t("undo")}</button>` : ""}</div></div>`; }).join("") : `<p class="mut">${t("noLog")}</p>`}</div>`;
 }
 function bindLog() { $$("[data-void]").forEach(b => b.onclick = async () => { if (!confirm(t("undo") + "?")) return; const r = await CP.api("void", auth({ entryId: b.dataset.void })).catch(() => ({ ok: false })); if (r.ok) await load(); else toast(errMsg(r)); }); }
 
@@ -313,23 +313,23 @@ function openGuide() {
   const G = {
     ar: [["ما المطلوب منك؟", "سجّل كل عمل تقوم به في النظام مع صورة أو ملاحظة. كل عمل له نقاط، والنقاط تجمع لفرعك وفريقك. الإدارة تتحقق من الإثبات وتعتمده أو ترفضه."],
          ["المهمة الرئيسية", "كل يوم مهمة رئيسية للجميع. نفّذها واضغط «أنجزتها» وأرفق الإثبات لتأخذ نقاطها. قد تصلك مهام إضافية من الإدارة أو المشرف."],
-         ["المبادرة الشخصية", "عملت شيئاً مفيداً من نفسك (مثل طباعة إعلانات وتوزيعها)؟ اضغط «مبادرة من عندي»، اكتب ما فعلت وأرفق صورة، والإدارة تقرر النقاط."],
+         ["المبادرة الشخصية", "عملت شيئاً مفيداً من نفسك وليس في قائمة النقاط؟ اضغط «مبادرة من عندي»، اكتب ما فعلت وأرفق صورة، وتأخذ 5 نقاط."],
          ["تسجيل العقود", "سجّل كل عقد في «العقود». المبلغ يُوزّع على أيام الإقامة: الشهري 30 يوماً، الأسبوعي 7 أيام. مثال: عقد شهري 300 ر.ع اليوم = 10 ر.ع يومياً تبدأ من اليوم. الحجز الجديد يعطي نقاطاً تلقائياً. العقد القائم من قبل يُسجّل مرة واحدة فقط ولا يعطي نقاطاً."],
          ["القواعد", "لا إثبات = لا نقاط · لكل مهمة حدّ يومي · الإدخال الخاطئ ألغِه في نفس اليوم · أي إدخال غير صحيح يُرفض وتسقط نقاطه."]],
     en: [["What do you do?", "Record every task you do in the system with a photo or a note. Each task has points for your branch and team. Management checks the proof and approves or rejects it."],
          ["Main mission", "Every day has a main mission for everyone. Do it, press \"Done\" and attach proof to earn its points. You may also get extra tasks from management or your supervisor."],
-         ["Own initiative", "Did something useful on your own (e.g. printed flyers and handed them out)? Press \"My own initiative\", describe it, add a photo, and management sets the points."],
+         ["Own initiative", "Did something useful on your own (e.g. printed flyers and handed them out)? Press \"My own initiative\", describe it, add a photo, and get 5 points."],
          ["Contracts", "Add every contract under \"Contracts\". The amount is spread over the stay: monthly = 30 days, weekly = 7 days. Example: a 300 OMR monthly contract today = 10 OMR per day from today. New bookings earn points automatically. Existing older contracts are recorded once, without points."],
          ["Rules", "No proof = no points · each task has a daily limit · cancel a wrong entry the same day · any false entry is rejected and loses its points."]],
     bn: [["আপনার কাজ কী?", "আপনি যা করেন তা ছবি বা নোটসহ সিস্টেমে লিখুন। প্রতিটি কাজের পয়েন্ট আছে যা আপনার শাখা ও দলে যোগ হয়। ব্যবস্থাপনা প্রমাণ যাচাই করে অনুমোদন বা বাতিল করে।"],
          ["প্রধান মিশন", "প্রতিদিন সবার জন্য একটি প্রধান মিশন। কাজটি করে \"করেছি\" চাপুন এবং প্রমাণ দিন। ব্যবস্থাপনা বা সুপারভাইজার অতিরিক্ত কাজও দিতে পারেন।"],
-         ["নিজের উদ্যোগ", "নিজে থেকে ভালো কিছু করেছেন (যেমন লিফলেট ছাপিয়ে বিতরণ)? \"আমার নিজের উদ্যোগ\" চাপুন, লিখুন ও ছবি দিন, ব্যবস্থাপনা পয়েন্ট ঠিক করবে।"],
+         ["নিজের উদ্যোগ", "নিজে থেকে ভালো কিছু করেছেন (যেমন লিফলেট ছাপিয়ে বিতরণ)? \"আমার নিজের উদ্যোগ\" চাপুন, লিখুন ও ছবি দিন, ৫ পয়েন্ট পাবেন।"],
          ["চুক্তি", "প্রতিটি চুক্তি \"চুক্তি\" অংশে লিখুন। টাকা থাকার দিনগুলোতে ভাগ হয়: মাসিক ৩০ দিন, সাপ্তাহিক ৭ দিন। উদাহরণ: আজ ৩০০ রিয়ালের মাসিক চুক্তি = আজ থেকে প্রতিদিন ১০ রিয়াল। নতুন বুকিং নিজে থেকেই পয়েন্ট পায়। আগের চলমান চুক্তি একবার লিখুন, পয়েন্ট নেই।"],
          ["নিয়ম", "প্রমাণ নেই = পয়েন্ট নেই · প্রতিটি কাজের দৈনিক সীমা আছে · ভুল এন্ট্রি একই দিনে বাতিল করুন · ভুয়া এন্ট্রি বাতিল হবে।"]]
   }[LANG];
   const box = document.createElement("div"); box.className = "modal"; box.id = "gm";
   box.innerHTML = `<div class="box"><h2>📖 ${t("guide")}</h2>${G.map((g, i) => `<details ${i === 0 ? "open" : ""}><summary>${E(g[0])}</summary><p>${E(g[1])}</p></details>`).join("")}
-  <details><summary>⭐ ${t("nPts")}</summary><div class="tw"><table><tr><th></th><th>${t("pts")}</th><th>/day</th></tr>${auto}${rows}</table></div></details>
+  <details><summary>⭐ ${t("nPts")}</summary><div class="tw"><table><tr><th></th><th>${t("pts")}</th><th>/day</th></tr>${auto}${rows}<tr><td>💡 ${t("bigOwn")}</td><td><b>${N(D.config.ownPts) || 5}</b></td><td>∞</td></tr></table></div></details>
   <button class="btn block" id="gx" style="margin-top:8px">✓</button></div>`;
   document.body.appendChild(box); box.onclick = e => { if (e.target === box || e.target.id === "gx") box.remove(); };
 }
@@ -510,7 +510,7 @@ function reviewCard(e, canPts) {
   <small class="mut">${E(bName(b))} · ${CP.short(e.date)} ${(e.createdAt || "").slice(11, 16)} · ${E(e.by || "")}</small>
   ${e.kind === "contract" ? `<div class="mut">${E(e.title)}</div>` : ""}${e.note ? `<p class="rv-n">${E(e.note)}</p>` : ""}
   ${ph.length ? `<div class="rv-ph">${ph.map(p => `<a href="${CP.proofLink(p)}" target="_blank" rel="noopener"><img loading="lazy" src="${CP.proofUrl(p, 400)}"></a>`).join("")}</div>` : ""}
-  <div class="rv-a">${canPts || e.kind === "own" ? `<input type="number" class="rv-p" min="0" max="100" value="${e.kind === "own" && !N(e.pts) ? "" : N(e.pts)}" placeholder="${t("pts")}">` : `<b class="pt">${Math.round(N(e.pts))}</b>`}
+  <div class="rv-a"><b class="pt">${Math.round(N(e.pts) || (e.kind === "own" ? N(D.config.ownPts) || 5 : 0))}</b>
   <button class="btn sm" data-rv="ok">✅</button><button class="btn sm red" data-rv="rejected">✗</button></div></div>`;
 }
 function viewReview() {
