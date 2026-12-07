@@ -9,17 +9,21 @@
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=8">
+<link rel="stylesheet" href="cp-theme.css?v=9">
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=8"></script>
+<script src="cp-core.js?v=9"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
 let LANG = localStorage.getItem("cp-lang") || "ar", D = null, S = null, MINE = null, TAB = "", STEP = "roles", PICK = null, CAT = "all", timer;
 try { S = JSON.parse(localStorage.getItem("cp-sess3")); } catch (e) {}
-const NAME = () => localStorage.getItem("cp-by") || "";
+/** اسم الموظف: محفوظ لكل فرع/دخول على حدة، وإن لم يُكتب يُؤخذ من اسم موظف الفرع في الإدارة */
+const NK = () => S ? "cp-by-" + S.role + "-" + S.id : "cp-by";
+const STAFF0 = { b6: "عبدالقادر سمنه" }; // افتراضي إلى أن تُكتب الأسماء في «رموز الشباب»
+const NAME = () => localStorage.getItem(NK()) || (S && S.role === "sales" && D && ((D.branches || []).find(b => b.id === S.id) || {}).staff) || (S && S.role === "sales" && STAFF0[S.id]) || (S && S.name) || "";
+const setName = v => localStorage.setItem(NK(), v);
 
 /* ================= texts: Arabic · English · Bengali ================= */
 const T = {
@@ -219,7 +223,7 @@ function viewLanding() {
 async function doLogin(pin) {
   const r = await CP.api("login", { role: PICK.role, id: PICK.id, pin }).catch(() => ({ ok: false }));
   if (r.ok) {
-    if (r.name) localStorage.setItem("cp-by", r.name);
+
     if (r.role === "admin") { sessionStorage.setItem("cp-admin", pin); location.href = "admin.html"; return; }
     S = { role: r.role, id: r.id, pin, name: r.name || "" }; localStorage.setItem("cp-sess3", JSON.stringify(S)); TAB = S.role === "sup" ? "team" : "today"; await load();
   } else { const b = $("#pinf"); b.classList.add("shake"); $("#perr").textContent = t("wrong"); setTimeout(() => { b.classList.remove("shake"); $("#pin1").value = ""; $("#pin1").focus(); }, 450); }
@@ -258,7 +262,7 @@ async function sendSheet() {
   const note = $("#s_note").value.trim(), by = $("#s_by").value.trim(), title = $("#s_title") ? $("#s_title").value.trim() : "";
   if (SHEET.own && !title) return toast(T[LANG].err.title);
   if (!SHEET.files.length) return toast(t("photoFirst"));
-  if (by) localStorage.setItem("cp-by", by);
+  if (by) setName(by);
   const b = $("#s_go"); b.disabled = true; b.textContent = t("sending");
   const r = await CP.api("submit", auth({ branchId: S.id, kind: SHEET.kind, refId: SHEET.refId, title, note, by, files: SHEET.files })).catch(() => ({ ok: false }));
   if (r.ok) { const p = N(SHEET.pts), k = SHEET.kind; closeSheet(); toast(t("sent")); if (p >= 10 || k === "mission") CP.confetti(document.body); await load(); }
@@ -388,7 +392,7 @@ function viewToday(C) {
   const nm = NAME(), m = mainMission(), ex = extraMissions(S.id).filter(x => !N(x.required));
   const fav = ["o1", "o2", "r1", "p2", "g1", "k1"].map(id => D.actions.find(a => a.id === id)).filter(Boolean);
   return salesHero(C) + `<main class="wrap stagger">
-  <div class="card hello"><div class="hl">${nm ? `<b>${t("hi")} ${E(nm)} 👋</b>` : `<b>${t("hi")} 👋</b>`}<p>✨ ${E(quote(nm + S.id))}</p></div>
+  <div class="card hello"><div class="hl">${nm ? `<b>${t("hi")} ${E(nm)} 👋 <button class="pill sm" id="nmed" title="✏️">✏️</button></b>` : `<b>${t("hi")} 👋</b>`}<p>✨ ${E(quote(nm + S.id))}</p></div>
   ${nm ? "" : `<div class="nmrow"><input id="nm" placeholder="${E(t("yourName"))}"><button class="btn sm" id="nmsave">${t("save")}</button></div>`}</div>
   ${reqCard()}${minCard()}${gapCard(C)}<button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
   <div class="bigs"><button class="big b1" data-goto="pts"><i>⭐</i>${t("bigPts")}</button><button class="big b2" data-goto="sales"><i>💰</i>${t("bigSale")}</button><button class="big b3" data-own><i>💡</i>${t("bigOwn")}</button></div>
@@ -400,7 +404,8 @@ function viewToday(C) {
 function bindToday() {
   bindMissionBtns();
   $$("[data-goto]").forEach(b => b.onclick = () => { TAB = b.dataset.goto; render(); window.scrollTo({ top: 0 }); });
-  const s = $("#nmsave"); if (s) s.onclick = () => { const v = $("#nm").value.trim(); if (v) { localStorage.setItem("cp-by", v); render(); } };
+  const ed = $("#nmed"); if (ed) ed.onclick = () => { const v = prompt(t("yourName"), NAME()); if (v && v.trim()) { setName(v.trim()); render(); } };
+  const s = $("#nmsave"); if (s) s.onclick = () => { const v = $("#nm").value.trim(); if (v) { setName(v); render(); } };
 }
 function viewPts(C) {
   const cats = Object.keys(T.ar.cats), list = acts().filter(a => CAT === "all" || a.cat === CAT);

@@ -8,7 +8,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=8">
+<link rel="stylesheet" href="cp-theme.css?v=9">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
@@ -29,7 +29,7 @@
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=8"></script>
+<script src="cp-core.js?v=9"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -239,11 +239,11 @@ function vPins() {
   <td><input data-u="pin" inputmode="numeric" maxlength="8" value="${E(u.pin)}" placeholder="اكتب الرمز"${warn(u.pin)}></td><td><input type="checkbox" data-u="active" ${N(u.active) !== 0 || u.active === "" ? "checked" : ""} style="width:auto"></td>
   <td style="white-space:nowrap">${u.pin ? `<button class="btn sec sm" data-cp="${E(pinMsg(u.name, how[u.role] || "", u.pin))}">📋 رسالة</button> ` : ""}<button class="btn red sm" data-udel="${u.id}">✕</button></td></tr>`).join("")}</table></div>
   <p><button class="btn sec" id="uadd">+ شخص</button> <button class="btn" id="usave">💾 حفظ الرموز الشخصية</button></p></div>
-  <div class="two"><div class="card"><h2>🏢 رموز الفروع (الاستقبال)</h2><p class="sub">يدخل الموظف: «المبيعات» ← فرعه ← الرمز. ريسبشن فرعي الفريق مسؤولون عن فريقهم.</p><div class="tw"><table class="ed"><tr><th>الفرع</th><th>الرمز</th><th></th></tr>
-  ${D.branches.slice().sort((a, b) => a.order - b.order).map(b => `<tr><td><b>${E(b.name_ar)}</b></td><td><input data-bp="${b.id}" inputmode="numeric" maxlength="8" value="${E(b.pin)}"${warn(b.pin)}></td><td><button class="btn sec sm" data-cp="${E(pinMsg("فريق فرع " + b.name_ar, "«المبيعات» ← " + b.name_ar, b.pin, "Sales → " + (b.name_en || "") + " → code " + b.pin))}">📋</button></td></tr>`).join("")}</table></div></div>
+  <div class="two"><div class="card"><h2>🏢 رموز الفروع (الاستقبال)</h2><p class="sub">يدخل الموظف: «المبيعات» ← فرعه ← الرمز. ريسبشن فرعي الفريق مسؤولون عن فريقهم.</p><div class="tw"><table class="ed"><tr><th>الفرع</th><th>موظف الاستقبال</th><th>الرمز</th><th></th></tr>
+  ${D.branches.slice().sort((a, b) => a.order - b.order).map(b => `<tr><td><b>${E(b.name_ar)}</b></td><td><input data-bs="${b.id}" value="${E(b.staff || "")}" placeholder="اسم الموظف" style="min-width:150px"></td><td><input data-bp="${b.id}" inputmode="numeric" maxlength="8" value="${E(b.pin)}"${warn(b.pin)}></td><td><button class="btn sec sm" data-cp="${E(pinMsg("فريق فرع " + b.name_ar, "«المبيعات» ← " + b.name_ar, b.pin, "Sales → " + (b.name_en || "") + " → code " + b.pin))}">📋</button></td></tr>`).join("")}</table></div></div>
   <div class="card">
   <h2>🔐 الرموز العامة</h2><div class="grid2"><div><label>رمز الإدارة العام</label><input data-gp="adminPin" value="${E(D.config.adminPin)}"></div><div><label>رمز التسويق العام</label><input data-gp="mktPin" value="${E(D.config.mktPin)}"></div></div></div></div>
-  <p><button class="btn" id="psave">💾 حفظ رموز الفروع والعامة</button></p>`;
+  <p><button class="btn" id="psave">💾 حفظ أسماء ورموز الفروع والرموز العامة</button></p>`;
 }
 
 /* ---------- sales: official numbers + contracts ---------- */
@@ -374,7 +374,7 @@ function bind() {
     $("#uadd").onclick = async () => { await A("upsert", { table: "Users", row: { id: "", name: "اسم", role: "sup", scope: "all", pin: "", active: 1, order: (D.users || []).length + 1 } }); await refresh(); };
     $$("[data-udel]").forEach(b => b.onclick = async () => { if (!confirm("حذف هذا الشخص؟")) return; await A("remove", { table: "Users", rowId: b.dataset.udel }); await refresh(); });
     $("#psave").onclick = async () => { const bad = $$("[data-bp],[data-gp]").some(i => !/^\d{4,8}$/.test(i.value.trim())); if (bad) return toast("كل رمز من 4 إلى 8 أرقام");
-      for (const i of $$("[data-bp]")) await A("upsert", { table: "Branches", row: { id: i.dataset.bp, pin: i.value.trim() } });
+      for (const i of $$("[data-bp]")) await A("upsert", { table: "Branches", row: { id: i.dataset.bp, pin: i.value.trim(), staff: ($(`[data-bs="${i.dataset.bp}"]`) || {}).value || "" } });
       for (const i of $$("[data-tp]")) await A("upsert", { table: "Teams", row: { id: i.dataset.tp, pin: i.value.trim() } });
       const values = {}; $$("[data-gp]").forEach(i => values[i.dataset.gp] = i.value.trim()); await A("setConfig", { values });
       if (values.adminPin !== PIN && !(D.users || []).some(u => u.pin === PIN)) { PIN = values.adminPin; sessionStorage.setItem("cp-admin", PIN); }
