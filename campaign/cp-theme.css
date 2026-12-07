@@ -220,3 +220,4 @@ html[dir=ltr] body{font-family:Tajawal,"Segoe UI",sans-serif}
 .pin1{display:flex;gap:8px;justify-content:center;direction:ltr;margin:14px auto;max-width:300px}
 .pin1 input{text-align:center;font-size:26px;font-weight:800;letter-spacing:6px}.pin1 .btn{flex:none}
 .roles .role[data-role=user]{grid-column:1/-1;border-style:dashed}
+.roles{grid-template-columns:repeat(3,1fr)}.role{padding:16px 6px}.role b{font-size:16px}

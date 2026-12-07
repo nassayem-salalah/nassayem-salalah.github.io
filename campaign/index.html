@@ -9,11 +9,11 @@
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=4">
+<link rel="stylesheet" href="cp-theme.css?v=5">
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=4"></script>
+<script src="cp-core.js?v=5"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -167,8 +167,8 @@ function viewLanding() {
   let body = "";
   if (STEP === "roles") {
     body = `<div class="card"><h2>${t("pickRole")}</h2><p class="sub">${E(D.config.campaignName || "")}</p><div class="roles stagger">` +
-      Object.entries(CP.ROLES).filter(([k]) => k !== "admin").map(([k, r]) => `<button class="role" data-role="${k}"><i>${r.ic}</i><b>${E(r[LANG] || r.ar)}</b></button>`).join("") +
-      `<button class="role" data-role="user"><i>🔑</i><b>${t("myPin")}</b><span>${t("myPinD")}</span></button></div></div>`;
+      ["sales", "sup", "mkt"].map(k => { const r = CP.ROLES[k]; return `<button class="role" data-role="${k}"><i>${r.ic}</i><b>${E(r[LANG] || r.ar)}</b></button>`; }).join("") +
+      `</div><p class="c" style="margin:14px 0 0"><a href="admin.html" class="mut" style="font-size:13px">🏛️ ${E(CP.ROLES.admin[LANG] || CP.ROLES.admin.ar)}</a></p></div>`;
   } else if (STEP === "pick") {
     const isB = PICK.role === "sales";
     const items = isB ? D.branches.filter(b => N(b.active) !== 0 || b.active === "").sort((a, b) => a.order - b.order) : D.teams.slice().sort((a, b) => a.order - b.order);
@@ -183,7 +183,7 @@ function viewLanding() {
   bindShell();
   $$("[data-role]").forEach(b => b.onclick = () => {
     const r = b.dataset.role;
-    PICK = { role: r }; if (r === "user") { PICK.id = ""; PICK.label = "🔑 " + t("myPin"); STEP = "pin"; } else if (r === "mkt") { PICK.id = "all"; PICK.label = CP.ROLES.mkt[LANG] || CP.ROLES.mkt.ar; STEP = "pin"; } else STEP = "pick"; render();
+    PICK = { role: r === "sup" ? "user" : r }; if (r === "sup") { PICK.id = ""; PICK.label = CP.ROLES.sup[LANG] || CP.ROLES.sup.ar; STEP = "pin"; } else if (r === "user") { PICK.id = ""; PICK.label = "🔑 " + t("myPin"); STEP = "pin"; } else if (r === "mkt") { PICK.id = "all"; PICK.label = CP.ROLES.mkt[LANG] || CP.ROLES.mkt.ar; STEP = "pin"; } else STEP = "pick"; render();
   });
   $$(".pk").forEach(b => b.onclick = () => { PICK.id = b.dataset.id; PICK.label = b.querySelector("b").textContent; STEP = "pin"; render(); });
   const bk = $("#bk"); if (bk) bk.onclick = () => { STEP = STEP === "pin" && !["mkt", "user"].includes(PICK.role) ? "pick" : "roles"; render(); };

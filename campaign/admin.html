@@ -8,7 +8,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=4">
+<link rel="stylesheet" href="cp-theme.css?v=5">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
@@ -29,7 +29,7 @@
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=4"></script>
+<script src="cp-core.js?v=5"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -115,21 +115,20 @@ const LINK = () => location.href.replace(/admin\.html.*$/, "");
 const pinMsg = (who, how, pin, extra) => `السلام عليكم ${who}\nنظام حملة «ختامها مسك» – نسائم صلالة\n\nالرابط: ${LINK()}\nطريقة الدخول: ${how}\nالرمز: ${pin}${extra ? "\n" + extra : ""}\n\nالرمز خاص بك، لا تشاركه.`;
 function vPins() {
   const U = (D.users || []).slice().sort((a, b) => N(a.order) - N(b.order)), role = { admin: "الإدارة", sup: "الإشراف العام", mkt: "التسويق" };
-  const how = { admin: "اختر «دخول برمزي الشخصي» (يفتح لوحة الإدارة مباشرة)", sup: "اختر «دخول برمزي الشخصي»", mkt: "اختر «دخول برمزي الشخصي»" };
+  const how = { admin: "رابط الإدارة: " + LINK() + "admin.html", sup: "اختر «الإشراف»", mkt: "اختر «التسويق»" };
   const dup = {}; [].concat(U.map(u => u.pin), D.branches.map(b => b.pin), D.teams.map(t => t.pin), [D.config.adminPin, D.config.mktPin]).filter(Boolean).forEach(p => dup[p] = (dup[p] || 0) + 1);
   const warn = p => p && dup[p] > 1 ? ' style="border-color:var(--red)" title="مكرر"' : "";
-  return `<div class="card"><h2>🔑 الرموز الشخصية</h2><p class="sub">اكتب لكل شخص نفس رمزه في نظام الإشراف (4 إلى 8 أرقام). يدخل من الرابط العام ← «دخول برمزي الشخصي». الإدارة تفتح لوحة الإدارة مباشرة، والإشراف العام يرى كل الفروع ويعتمد، والتسويق يرى لوحة النشر.</p>
+  return `<div class="card"><h2>🔑 الرموز الشخصية</h2><p class="sub">اكتب لكل شخص نفس رمزه في نظام الإشراف (4 إلى 8 أرقام). الإشراف يدخل من الرابط العام ← «الإشراف»، والتسويق ← «التسويق»، والإدارة من رابط الإدارة. الإشراف يرى كل الفروع ويعتمد ويضيف مهاماً.</p>
   <div class="tw"><table class="ed"><tr><th>الاسم</th><th>الدور</th><th>الرمز</th><th>فعّال</th><th></th></tr>
   ${U.map(u => `<tr data-uid="${u.id}"><td><input data-u="name" class="w" value="${E(u.name)}"></td><td><select data-u="role">${Object.entries(role).map(([k, v]) => `<option value="${k}" ${u.role === k ? "selected" : ""}>${v}</option>`).join("")}</select></td>
   <td><input data-u="pin" inputmode="numeric" maxlength="8" value="${E(u.pin)}" placeholder="اكتب الرمز"${warn(u.pin)}></td><td><input type="checkbox" data-u="active" ${N(u.active) !== 0 || u.active === "" ? "checked" : ""} style="width:auto"></td>
   <td style="white-space:nowrap">${u.pin ? `<button class="btn sec sm" data-cp="${E(pinMsg(u.name, how[u.role] || "", u.pin))}">📋 رسالة</button> ` : ""}<button class="btn red sm" data-udel="${u.id}">✕</button></td></tr>`).join("")}</table></div>
   <p><button class="btn sec" id="uadd">+ شخص</button> <button class="btn" id="usave">💾 حفظ الرموز الشخصية</button></p></div>
-  <div class="two"><div class="card"><h2>🏢 رموز الفروع (الاستقبال)</h2><p class="sub">يدخل الموظف: «الاستقبال والمبيعات» ← فرعه ← الرمز</p><div class="tw"><table class="ed"><tr><th>الفرع</th><th>الرمز</th><th></th></tr>
-  ${D.branches.slice().sort((a, b) => a.order - b.order).map(b => `<tr><td><b>${E(b.name_ar)}</b></td><td><input data-bp="${b.id}" inputmode="numeric" maxlength="8" value="${E(b.pin)}"${warn(b.pin)}></td><td><button class="btn sec sm" data-cp="${E(pinMsg("فريق فرع " + b.name_ar, "«الاستقبال والمبيعات» ← " + b.name_ar, b.pin, "Reception & Sales → " + (b.name_en || "") + " → code " + b.pin))}">📋</button></td></tr>`).join("")}</table></div></div>
-  <div class="card"><h2>👥 رموز مشرفي الفرق</h2><p class="sub">يدخل: «مشرف الفريق» ← الفريق ← الرمز</p><div class="tw"><table class="ed"><tr><th>الفريق</th><th>الرمز</th><th></th></tr>
-  ${D.teams.map(x => `<tr><td><b>${E(x.name)}</b></td><td><input data-tp="${x.id}" inputmode="numeric" maxlength="8" value="${E(x.pin)}"${warn(x.pin)}></td><td><button class="btn sec sm" data-cp="${E(pinMsg("مشرف فريق " + x.name, "«مشرف الفريق» ← " + x.name, x.pin))}">📋</button></td></tr>`).join("")}</table></div>
-  <h2 style="margin-top:14px">🔐 الرموز العامة</h2><div class="grid2"><div><label>رمز الإدارة العام</label><input data-gp="adminPin" value="${E(D.config.adminPin)}"></div><div><label>رمز التسويق العام</label><input data-gp="mktPin" value="${E(D.config.mktPin)}"></div></div></div></div>
-  <p><button class="btn" id="psave">💾 حفظ رموز الفروع والفرق والعامة</button></p>`;
+  <div class="two"><div class="card"><h2>🏢 رموز الفروع (الاستقبال)</h2><p class="sub">يدخل الموظف: «المبيعات» ← فرعه ← الرمز. ريسبشن فرعي الفريق مسؤولون عن فريقهم.</p><div class="tw"><table class="ed"><tr><th>الفرع</th><th>الرمز</th><th></th></tr>
+  ${D.branches.slice().sort((a, b) => a.order - b.order).map(b => `<tr><td><b>${E(b.name_ar)}</b></td><td><input data-bp="${b.id}" inputmode="numeric" maxlength="8" value="${E(b.pin)}"${warn(b.pin)}></td><td><button class="btn sec sm" data-cp="${E(pinMsg("فريق فرع " + b.name_ar, "«المبيعات» ← " + b.name_ar, b.pin, "Sales → " + (b.name_en || "") + " → code " + b.pin))}">📋</button></td></tr>`).join("")}</table></div></div>
+  <div class="card">
+  <h2>🔐 الرموز العامة</h2><div class="grid2"><div><label>رمز الإدارة العام</label><input data-gp="adminPin" value="${E(D.config.adminPin)}"></div><div><label>رمز التسويق العام</label><input data-gp="mktPin" value="${E(D.config.mktPin)}"></div></div></div></div>
+  <p><button class="btn" id="psave">💾 حفظ رموز الفروع والعامة</button></p>`;
 }
 
 /* ---------- sales: official numbers + contracts ---------- */
@@ -244,7 +243,7 @@ function bind() {
       for (const row of rows) await A("upsert", { table: "Users", row }); toast("تم حفظ الرموز ✅"); await refresh(); };
     $("#uadd").onclick = async () => { await A("upsert", { table: "Users", row: { id: "", name: "اسم", role: "sup", scope: "all", pin: "", active: 1, order: (D.users || []).length + 1 } }); await refresh(); };
     $$("[data-udel]").forEach(b => b.onclick = async () => { if (!confirm("حذف هذا الشخص؟")) return; await A("remove", { table: "Users", rowId: b.dataset.udel }); await refresh(); });
-    $("#psave").onclick = async () => { const bad = $$("[data-bp],[data-tp],[data-gp]").some(i => !/^\d{4,8}$/.test(i.value.trim())); if (bad) return toast("كل رمز من 4 إلى 8 أرقام");
+    $("#psave").onclick = async () => { const bad = $$("[data-bp],[data-gp]").some(i => !/^\d{4,8}$/.test(i.value.trim())); if (bad) return toast("كل رمز من 4 إلى 8 أرقام");
       for (const i of $$("[data-bp]")) await A("upsert", { table: "Branches", row: { id: i.dataset.bp, pin: i.value.trim() } });
       for (const i of $$("[data-tp]")) await A("upsert", { table: "Teams", row: { id: i.dataset.tp, pin: i.value.trim() } });
       const values = {}; $$("[data-gp]").forEach(i => values[i.dataset.gp] = i.value.trim()); await A("setConfig", { values });
