@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#155e5c">
+<title>ختامها مسك · نظام الحملة – نسائم صلالة</title>
+<meta property="og:title" content="ختامها مسك · نظام الحملة"><meta property="og:image" content="https://nassayem-salalah.github.io/logo.png">
+<link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cp-theme.css">
+</head>
+<body class="th-none">
+<div id="app"></div>
+<script src="cp-core.js"></script>
+<script>
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const E = CP.esc, F = CP.fmt, N = CP.num;
+let LANG = localStorage.getItem("cp-lang") || "ar", D = null, S = null, TAB = "", STEP = "roles", PICK = null, QTY = {}, busy = false, timer;
+try { S = JSON.parse(sessionStorage.getItem("cp-sess")); } catch (e) {}
+
+/* ---------------- texts (AR + BN for the sales screens) ---------------- */
+const T = {
+  ar: { title: "ختامها مسك", sub: "نظام الحملة · نسائم صلالة", pickRole: "اختر دورك", pickBranch: "اختر فرعك", pickTeam: "اختر فريقك", pin: "أدخل الرمز السري (4 أرقام)", wrong: "الرمز غير صحيح", back: "رجوع", out: "خروج",
+    nToday: "اليوم", nAdd: "تسجيل", nTarget: "هدفي", nBoard: "الترتيب", nGuide: "الدليل", nTeam: "الفريق", nReview: "اعتماد", nTasks: "المهام", nPoster: "اللوحة",
+    ptsToday: "نقاط اليوم", ptsAll: "مجموع النقاط", rank: "الترتيب", mission: "مهمة اليوم", steps: "الخطوات", script: "الرسالة الجاهزة", copy: "نسخ", copied: "تم النسخ", doubled: "نقاط مضاعفة ×2", goal: "الهدف",
+    tasksToday: "مهام اليوم", daily: "تقرير الإنجاز اليومي", inq: "استفسارات جديدة", book: "حجوزات مؤكدة", fastQ: "رددنا على كل الاستفسارات خلال 10 دقائق (نقاط إضافية)", saveRep: "حفظ التقرير", saved: "تم الحفظ ✅",
+    addH: "سجّل إنجازك", addD: "اضغط + لكل إنجاز تم، ثم أرسل. ما لا يُوثَّق لا يُحتسب.", initH: "مبادرات جانبية (نقاط إضافية)", by: "اسم الموظف", note: "ملاحظة (اختياري)", send: "إرسال", sendPts: "نقاط", logH: "سجلّ اليوم", void: "إلغاء", restore: "استعادة", nothing: "لا يوجد شيء بعد", pick1: "اختر إنجازاً واحداً على الأقل", sent: "تم تسجيل الإنجاز 🎉",
+    tTarget: "هدف الشهر", tDone: "المحقق", tLeft: "المتبقي", tDaily: "المطلوب يومياً من الآن", tOrig: "الهدف اليومي الأصلي", tLast: "مبيعات آخر يوم", tGap: "عجز عن المسار", tReq: "المطلوب حتى اليوم",
+    lvl_crit: "تحتاج دفعة قوية", lvl_near: "قريب من المسار", lvl_top: "فوق المسار 🔥", asOf: "آخر تحديث للمبيعات", noSales: "لم تُسجَّل مبيعات بعد",
+    team: "الفرق", branches: "الفروع", teamNote: "الفريق يُرتَّب بمتوسط نقاط الفرع (لضمان العدالة)", avg: "المتوسط", total: "المجموع" },
+  bn: { title: "খতামুহা মিস্ক", sub: "ক্যাম্পেইন সিস্টেম · নাসায়েম সালালাহ", pickRole: "আপনার ভূমিকা বেছে নিন", pickBranch: "আপনার শাখা বেছে নিন", pickTeam: "আপনার দল বেছে নিন", pin: "পিন দিন (৪ সংখ্যা)", wrong: "পিন ভুল", back: "পিছনে", out: "বের হন",
+    nToday: "আজ", nAdd: "যোগ করুন", nTarget: "আমার টার্গেট", nBoard: "র‍্যাঙ্কিং", nGuide: "গাইড", nTeam: "দল", nReview: "অনুমোদন", nTasks: "কাজ", nPoster: "বোর্ড",
+    ptsToday: "আজকের পয়েন্ট", ptsAll: "মোট পয়েন্ট", rank: "র‍্যাঙ্ক", mission: "আজকের মিশন", steps: "ধাপ", script: "তৈরি বার্তা", copy: "কপি", copied: "কপি হয়েছে", doubled: "পয়েন্ট দ্বিগুণ ×২", goal: "লক্ষ্য",
+    tasksToday: "আজকের কাজ", daily: "দৈনিক অর্জন রিপোর্ট", inq: "নতুন জিজ্ঞাসা", book: "নিশ্চিত বুকিং", fastQ: "১০ মিনিটের মধ্যে সব জিজ্ঞাসার উত্তর দিয়েছি (বাড়তি পয়েন্ট)", saveRep: "রিপোর্ট সেভ", saved: "সেভ হয়েছে ✅",
+    addH: "আপনার অর্জন লিখুন", addD: "প্রতিটি অর্জনের জন্য + চাপুন, তারপর পাঠান। যা লেখা হয় না তা গণনা হয় না।", initH: "অতিরিক্ত উদ্যোগ (বাড়তি পয়েন্ট)", by: "কর্মীর নাম", note: "নোট (ঐচ্ছিক)", send: "পাঠান", sendPts: "পয়েন্ট", logH: "আজকের লগ", void: "বাতিল", restore: "ফেরত", nothing: "এখনো কিছু নেই", pick1: "অন্তত একটি অর্জন বেছে নিন", sent: "অর্জন রেকর্ড হয়েছে 🎉",
+    tTarget: "মাসের টার্গেট", tDone: "অর্জিত", tLeft: "বাকি", tDaily: "এখন থেকে দৈনিক প্রয়োজন", tOrig: "মূল দৈনিক টার্গেট", tLast: "শেষ দিনের বিক্রি", tGap: "ট্র্যাক থেকে ঘাটতি", tReq: "আজ পর্যন্ত প্রয়োজন",
+    lvl_crit: "জোরালো প্রচেষ্টা দরকার", lvl_near: "ট্র্যাকের কাছাকাছি", lvl_top: "ট্র্যাকের উপরে 🔥", asOf: "বিক্রির সর্বশেষ আপডেট", noSales: "এখনো বিক্রি রেকর্ড হয়নি",
+    team: "দল", branches: "শাখা", teamNote: "দলের র‍্যাঙ্ক শাখাপ্রতি গড় পয়েন্টে (ন্যায্যতার জন্য)", avg: "গড়", total: "মোট" }
+};
+const t = k => (T[LANG] && T[LANG][k]) || T.ar[k] || k;
+const L2 = (o, a, b) => LANG === "bn" && o[b] ? o[b] : o[a];
+const bn = b => L2(b, "name_ar", "name_bn");
+const toast = m => { const x = document.createElement("div"); x.className = "toast"; x.textContent = m; document.body.appendChild(x); setTimeout(() => x.remove(), 2200); };
+const dirFix = () => { document.documentElement.lang = LANG; document.documentElement.dir = "rtl"; };
+
+/* ---------------- data ---------------- */
+async function load(silent) {
+  const r = await CP.api("board").catch(() => null);
+  if (r && r.ok) { D = r; if (!silent) render(); else render(true); }
+}
+const checkMap = () => { const m = {}; (D.checks || []).forEach(c => m[c.id] = N(c.done)); return m; };
+const missionNow = () => { const td = CP.today(); return D.missions.find(m => m.date === td) || D.missions.find(m => m.date > td) || D.missions[D.missions.length - 1]; };
+const branchOf = id => D.branches.find(b => b.id === id);
+const teamOf = id => D.teams.find(x => x.id === id);
+const myTeamId = () => S ? (S.role === "sales" ? (branchOf(S.id) || {}).teamId : S.role === "sup" ? S.id : "") : "";
+const actName = a => L2(a, "ar", "bn");
+
+/* ---------------- shell ---------------- */
+function hero(title, subtitle, badges, teamId) {
+  const th = CP.THEMES[teamId] || CP.THEMES.none;
+  document.body.className = th.cls;
+  const bd = (badges || []).map(b => `<div class="badge2"><b data-cu="${E(b[1])}">${E(b[1])}</b><span>${E(b[0])}</span></div>`).join("");
+  return `<header class="hero"><div class="hero-bg"></div>${CP.art(teamId)}<div class="wrap"><div class="row"><div class="logo"><img src="../logo.png" alt=""></div><div><h1>${E(title)}</h1><small>${E(subtitle)}</small></div>
+  <div class="tools"><button class="pill" id="lang">${LANG === "ar" ? "বাংলা" : "العربية"}</button>${S ? `<button class="pill" id="out">${t("out")}</button>` : ""}</div></div>
+  ${bd ? `<div class="heroinfo">${bd}</div>` : ""}</div></header>`;
+}
+function bindShell() {
+  const l = $("#lang"); if (l) l.onclick = () => { LANG = LANG === "ar" ? "bn" : "ar"; localStorage.setItem("cp-lang", LANG); dirFix(); render(); };
+  const o = $("#out"); if (o) o.onclick = () => { sessionStorage.removeItem("cp-sess"); S = null; TAB = ""; STEP = "roles"; PICK = null; render(); };
+  $$("[data-cu]").forEach(el => { const v = el.dataset.cu; if (/^-?[\d.]+$/.test(v)) { el.dataset.v = 0; CP.countUp(el, v, 800); } });
+  $$("[data-w]").forEach(el => setTimeout(() => el.style.width = el.dataset.w + "%", 60));
+}
+function tabs(list) {
+  return `<nav class="tabs"><div class="in">${list.map(x => `<button data-tab="${x[0]}" class="${TAB === x[0] ? "on" : ""}"><i>${x[1]}</i>${t(x[2])}</button>`).join("")}</div></nav>`;
+}
+function bindTabs() { $$("[data-tab]").forEach(b => b.onclick = () => { TAB = b.dataset.tab; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }); }
+
+/* ---------------- landing / login ---------------- */
+function viewLanding() {
+  document.body.className = "th-none";
+  let h = hero(t("title"), t("sub"), null, "none"), body = "";
+  if (STEP === "roles") {
+    body = `<div class="card"><h2>${t("pickRole")}</h2><p class="sub">${CP.THEMES.none.name} · ${D.config.campaignName || ""}</p><div class="roles stagger">` +
+      Object.entries(CP.ROLES).map(([k, r]) => `<button class="role" data-role="${k}"><i>${r.ic}</i><b>${L2(r, "ar", "bn")}</b><span>${r.d}</span></button>`).join("") + `</div></div>`;
+  } else if (STEP === "pick") {
+    const isB = PICK.role === "sales";
+    const items = isB ? D.branches.filter(b => b.active !== false && b.active !== 0).sort((a, b) => a.order - b.order) : D.teams.slice().sort((a, b) => a.order - b.order);
+    body = `<div class="card"><h2>${isB ? t("pickBranch") : t("pickTeam")}</h2><p class="sub"> </p><div class="pick stagger">` + items.map(x => {
+      const tid = isB ? x.teamId : x.id, th = CP.THEMES[tid] || CP.THEMES.none;
+      return `<button class="pk" data-id="${x.id}"><span class="dot">${th.ic}</span><b>${E(isB ? bn(x) : x.name)}</b><span>${E(isB ? (teamOf(x.teamId) || {}).name || "" : x.tag)}</span></button>`;
+    }).join("") + `</div><p><button class="btn sec sm" id="bk">${t("back")}</button></p></div>`;
+  } else if (STEP === "pin") {
+    body = `<div class="card c"><h2>${E(PICK.label || L2(CP.ROLES[PICK.role], "ar", "bn"))}</h2><p class="sub">${t("pin")}</p><div class="pin" id="pin">${[0, 1, 2, 3].map(() => `<input inputmode="numeric" maxlength="1" type="password" autocomplete="off">`).join("")}</div><div id="perr" class="bad"></div><p><button class="btn sec sm" id="bk">${t("back")}</button></p></div>`;
+  }
+  $("#app").innerHTML = h + `<main class="wrap">${body}</main>`;
+  bindShell();
+  $$("[data-role]").forEach(b => b.onclick = () => {
+    const r = b.dataset.role;
+    if (r === "admin") { location.href = "admin.html"; return; }
+    PICK = { role: r }; if (r === "mkt") { PICK.id = "all"; PICK.label = L2(CP.ROLES.mkt, "ar", "bn"); STEP = "pin"; } else STEP = "pick"; render();
+  });
+  $$(".pk").forEach(b => b.onclick = () => { PICK.id = b.dataset.id; PICK.label = b.querySelector("b").textContent; STEP = "pin"; render(); });
+  const bk = $("#bk"); if (bk) bk.onclick = () => { STEP = STEP === "pin" && PICK.role !== "mkt" ? "pick" : "roles"; render(); };
+  const pins = $$("#pin input");
+  if (pins.length) {
+    pins[0].focus();
+    pins.forEach((el, i) => {
+      el.oninput = () => { el.value = el.value.replace(/\D/g, "").slice(-1); if (el.value && i < 3) pins[i + 1].focus(); if (pins.every(p => p.value)) doLogin(pins.map(p => p.value).join("")); };
+      el.onkeydown = e => { if (e.key === "Backspace" && !el.value && i > 0) pins[i - 1].focus(); };
+    });
+  }
+}
+async function doLogin(pin) {
+  const r = await CP.api("login", { role: PICK.role, id: PICK.id, pin }).catch(() => ({ ok: false }));
+  if (r.ok) { S = { role: PICK.role, id: PICK.id, pin }; sessionStorage.setItem("cp-sess", JSON.stringify(S)); TAB = S.role === "sup" ? "team" : S.role === "mkt" ? "today" : "today"; render(); }
+  else { const b = $("#pin"); b.classList.add("shake"); $("#perr").textContent = t("wrong"); setTimeout(() => { $$("#pin input").forEach(i => i.value = ""); b.classList.remove("shake"); $("#pin input").focus(); }, 450); }
+}
+
+/* ---------------- shared widgets ---------------- */
+function missionCard(m, opts) {
+  opts = opts || {};
+  const td = CP.today(), tag = m.date === td ? "" : (m.date > td ? `<span class="tag amb">${CP.dayName(m.date, LANG)} ${CP.short(m.date)}</span>` : `<span class="tag">${CP.short(m.date)}</span>`);
+  const steps = String(m.steps || "").split("|").filter(Boolean);
+  return `<div class="card mission"><div class="dayline"><span class="tag ok">${t("mission")}</span><b>${CP.dayName(m.date, LANG)} ${CP.short(m.date)}</b> ${N(m.mult) > 1 ? `<span class="x2">${t("doubled")}</span>` : ""} ${tag}</div>
+  <h2>${E(L2(m, "name_ar", "name_bn"))}</h2><p class="sub">${t("goal")}: ${E(m.goal)}</p>
+  ${steps.map((s, i) => `<div class="step"><i>${i + 1}</i><div>${E(s)}</div></div>`).join("")}
+  ${m.script ? `<div class="script"><small class="mut">${t("script")}</small><div id="scr">${E(m.script)}</div><button class="btn sec sm" id="cpy" style="margin-top:6px">📋 ${t("copy")}</button></div>` : ""}
+  <p class="mut" style="margin:10px 0 0;font-size:13px">⭐ ${E(m.ptsNote || "")}</p></div>`;
+}
+function bindMission() { const c = $("#cpy"); if (c) c.onclick = () => { navigator.clipboard && navigator.clipboard.writeText($("#scr").textContent); toast(t("copied")); }; }
+function taskList(role, scope, date, kinds, title) {
+  const cm = checkMap();
+  const L = D.tasks.filter(x => x.role === role && kinds.includes(x.kind) && (x.kind === "side" ? true : x.date === date)).sort((a, b) => N(a.order) - N(b.order));
+  if (!L.length) return "";
+  const done = L.filter(x => cm[x.id + "|" + scope]).length;
+  return `<div class="card"><h2>${title}</h2><p class="sub">أُنجز ${done} من ${L.length}</p><div class="bar" style="margin-bottom:10px"><i data-w="${L.length ? done / L.length * 100 : 0}"></i></div>` +
+    L.map(x => { const d = cm[x.id + "|" + scope]; return `<div class="check ${d ? "done" : ""}" data-task="${x.id}" data-done="${d ? 1 : 0}"><div class="bx">${d ? "✓" : ""}</div><div class="tx">${E(x.text)}</div>${x.kind === "main" ? '<span class="tag amb">★</span>' : ""}</div>`; }).join("") + `</div>`;
+}
+function bindTasks(scope) {
+  $$("[data-task]").forEach(el => el.onclick = async () => {
+    const nd = el.dataset.done === "1" ? 0 : 1; el.classList.toggle("done", !!nd); el.dataset.done = nd; el.querySelector(".bx").textContent = nd ? "✓" : "";
+    const r = await CP.api("check", { role: S.role, id: S.id, pin: S.pin, taskId: el.dataset.task, done: nd, by: S.role }).catch(() => ({ ok: false }));
+    if (!r.ok) { toast("⚠️"); return; } if (nd) toast("👏"); await load(true);
+  });
+}
+function teamBars(C, mineTeam) {
+  const mx = Math.max(1, ...C.teams.map(x => x.avg));
+  return C.teams.map((x, i) => { const th = CP.THEMES[x.id] || CP.THEMES.none;
+    return `<div class="lb ${x.id === mineTeam ? "me" : ""}"><div class="n">${i + 1}</div><div class="nm"><b>${th.ic} ${E(x.team.name)}</b><div class="bar"><i data-w="${x.avg / mx * 100}"></i></div></div><div class="pt"><span data-cu="${Math.round(x.avg)}">0</span><small class="mut"> ${t("avg")}</small></div></div>`; }).join("");
+}
+function podium(C) {
+  const o = C.teams.slice(0, 3), ord = [o[1], o[0], o[2]].filter(Boolean), cls = { 0: "r2", 1: "r1", 2: "r3" };
+  return `<div class="podium">${ord.map((x, i) => { const rk = o.indexOf(x) + 1, th = CP.THEMES[x.id] || CP.THEMES.none; return `<div class="pod ${cls[i]}">${rk === 1 ? '<div class="crown">👑</div>' : ""}<div class="rk">${th.ic}</div><b>${E(x.team.name)}</b><div class="v" data-cu="${Math.round(x.avg)}">0</div><small>${t("avg")}</small></div>`; }).join("")}</div>`;
+}
+function branchBoard(C, meId) {
+  return C.ranked.map((r, i) => `<div class="lb ${r.id === meId ? "me" : ""}"><div class="n">${i + 1}</div><div class="nm"><b>${E(bn(r.name))}</b><small class="mut">${(CP.THEMES[r.name.teamId] || {}).ic || ""} ${E((teamOf(r.name.teamId) || {}).name || "")}</small></div><div class="pt" data-cu="${Math.round(r.pts)}">0</div></div>`).join("");
+}
+function viewBoard(C, meId) {
+  return `<div class="card"><h2>🏆 ${t("team")}</h2><p class="sub">${t("teamNote")}</p>${podium(C)}${teamBars(C, myTeamId())}</div><div class="card"><h2>🏅 ${t("branches")}</h2><p class="sub"> </p>${branchBoard(C, meId)}</div>`;
+}
+
+/* ---------------- guide ---------------- */
+function viewGuide() {
+  const acts = D.actions.filter(a => a.active !== false && a.active !== 0).sort((a, b) => N(b.pts) - N(a.pts));
+  const rows = acts.map(a => `<tr><td>${a.ic} ${E(actName(a))}</td><td><b>${a.pts}</b></td></tr>`).join("");
+  const wk = D.missions.map(m => `<details><summary>${CP.dayName(m.date, LANG)} ${CP.short(m.date)} · ${E(L2(m, "name_ar", "name_bn"))} ${N(m.mult) > 1 ? "×2" : ""}</summary><p>${E(m.goal)}</p>${String(m.steps).split("|").map((s, i) => `<div class="step"><i>${i + 1}</i><div>${E(s)}</div></div>`).join("")}<div class="script">${E(m.script)}</div><p class="mut">⭐ ${E(m.ptsNote)}</p></details>`).join("");
+  return `<div class="card"><h2>📖 ${t("nGuide")}</h2><p class="sub">دليل سريع: كل ما تحتاجه في صفحة واحدة</p>
+  <details open><summary>1) ما هي الحملة؟</summary><p>«ختامها مسك» حملة ديسمبر. الهدف الشهري ${F(D.config.monthTarget)} ر.ع. في الأسبوع الثاني («${E(D.config.campaignName)}») تتنافس ثلاثة فرق على النقاط عبر مهمة مختلفة كل يوم.</p></details>
+  <details><summary>2) كيف تُحتسب النقاط؟</summary><div class="tw"><table><tr><th>الإنجاز</th><th>النقاط</th></tr>${rows}<tr><td>⚡ الرد على كل الاستفسارات خلال 10 دقائق (يومياً)</td><td><b>${D.config.fastBonus}</b></td></tr></table></div><p>يوم الحسم (13/12) كل النقاط مضاعفة. الإدخال الخاطئ يُلغى في اليوم نفسه، وللإشراف إلغاء أي إدخال غير صحيح.</p></details>
+  <details><summary>3) إيقاع اليوم</summary><p><b>9:00</b> إحاطة صباحية بمهمة اليوم · <b>12:00</b> تقرير الإنجاز الأول · <b>8:00 مساءً</b> التحديث النهائي. سجّل في النظام أولاً بأول، والتقرير ثلاثة أرقام فقط: استفسارات جديدة، حجوزات مؤكدة، ورد خلال 10 دقائق.</p></details>
+  <details><summary>4) الفرق وكيف تتحد</summary><p>ثلاثة فرق: لبان صلالة (الحصيلة والحي التجاري)، ضباب الخريف (الوادي وصلالة الوسطى وعوقد)، نسيم الخريف (السعادة والسعادة نستو). لكل فريق منسق، واجتماع تنسيقي 10 دقائق بعد الإحاطة، وإحالة داخلية تمنح الفرع المُحيل 5 نقاط. الترتيب بمتوسط نقاط الفرع.</p></details>
+  <details><summary>5) القواعد الذهبية</summary><ol><li>الرد خلال 10 دقائق</li><li>الرسالة الصوتية أولاً</li><li>اختم كل محادثة بسؤال حجز</li><li>لكل استفسار متابعة بعد ساعتين ثم صباح اليوم التالي</li><li>ما لا يُوثَّق لا يُحتسب</li></ol></details>
+  <details><summary>6) مهام الأسبوع</summary>${wk}</details>
+  <details><summary>7) أسئلة شائعة</summary><p><b>نسيت الرمز؟</b> اطلبه من الإشراف أو الإدارة.<br><b>أخطأت في الإدخال؟</b> اضغط «إلغاء» من سجل اليوم.<br><b>متى يظهر الترتيب؟</b> فور الإرسال، ويتحدث كل دقيقة.</p></details></div>`;
+}
+
+/* ---------------- sales views ---------------- */
+function viewToday(C) {
+  const b = branchOf(S.id), r = C.byId[S.id], m = missionNow(), td = CP.today();
+  const rank = C.ranked.findIndex(x => x.id === S.id) + 1;
+  const mine = myTeamId();
+  const taskDate = m.date;
+  return hero(bn(b), `${(CP.THEMES[mine] || {}).ic || ""} ${(teamOf(mine) || {}).name || ""} · ${CP.dayName(td, LANG)} ${CP.short(td)}`, [[t("ptsToday"), Math.round(r.byDay[td] || 0)], [t("ptsAll"), Math.round(r.pts)], [t("rank"), rank]], mine) +
+    `<main class="wrap stagger">${missionCard(m)}${taskList("sales", S.id, taskDate, ["main", "daily"], "✅ " + t("tasksToday"))}<div class="card"><h2>🏆 ${t("team")}</h2><p class="sub">${t("teamNote")}</p>${teamBars(C, mine)}</div></main>` + tabs(SALES_TABS);
+}
+const SALES_TABS = [["today", "🌅", "nToday"], ["add", "➕", "nAdd"], ["target", "🎯", "nTarget"], ["board", "🏆", "nBoard"], ["guide", "📖", "nGuide"]];
+
+function viewAdd(C) {
+  const b = branchOf(S.id), td = CP.today(), mult = CP.multOf(D, td), mine = myTeamId();
+  const daily = (D.daily || []).find(x => x.id === td + "|" + S.id) || {};
+  const acts = D.actions.filter(a => a.active !== false && a.active !== 0).sort((a, b) => N(a.order) - N(b.order));
+  const row = a => `<div class="act"><div class="ic">${a.ic}</div><div class="t"><b>${E(actName(a))}</b><span>${a.pts * mult} ${t("sendPts")}${mult > 1 ? " (×2)" : ""}</span></div><div class="step2"><button data-m="${a.id}">−</button><output id="q_${a.id}">${QTY[a.id] || 0}</output><button class="plus" data-p="${a.id}">+</button></div></div>`;
+  const log = (D.entries || []).filter(e => e.branchId === S.id && e.date === td).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  const aById = {}; D.actions.forEach(a => aById[a.id] = a);
+  return hero(bn(b), t("addH"), [[t("ptsToday"), Math.round(C.byId[S.id].byDay[td] || 0)]], mine) + `<main class="wrap stagger">
+  <div class="card"><h2>📝 ${t("daily")}</h2><p class="sub">12:00 · 8:00</p><div class="grid2"><div><label>${t("inq")}</label><input id="d_inq" type="number" min="0" inputmode="numeric" value="${N(daily.inquiries)}"></div><div><label>${t("book")}</label><input id="d_bk" type="number" min="0" inputmode="numeric" value="${N(daily.bookings)}"></div></div>
+  <label class="check ${N(daily.fast) ? "done" : ""}" id="d_fast" style="margin-top:12px;cursor:pointer"><div class="bx">${N(daily.fast) ? "✓" : ""}</div><div class="tx">⚡ ${t("fastQ")} <b>+${N(D.config.fastBonus) * mult}</b></div></label>
+  <button class="btn block" id="d_save" style="margin-top:6px">${t("saveRep")}</button></div>
+  <div class="card"><h2>${t("addH")}</h2><p class="sub">${t("addD")}</p><label>${t("by")}</label><input id="by" value="${E(localStorage.getItem("cp-by") || "")}" placeholder="…">
+  <div style="margin-top:6px">${acts.filter(a => a.group !== "side").map(row).join("")}</div><h3 style="margin:14px 0 2px;font-size:16px">✨ ${t("initH")}</h3>${acts.filter(a => a.group === "side").map(row).join("")}
+  <label>${t("note")}</label><input id="note" maxlength="200"></div>
+  <div class="card"><h2>🧾 ${t("logH")}</h2>${log.length ? log.map(e => { const a = aById[e.actionId] || {}, v = e.status === "void"; return `<div class="lb"><div class="n">${a.ic || ""}</div><div class="nm"><b style="${v ? "text-decoration:line-through;opacity:.5" : ""}">${E(actName(a))} × ${e.qty}</b><small class="mut">${(e.createdAt || "").slice(11, 16)}</small></div><div class="pt">${v ? 0 : e.qty * a.pts * mult}</div><button class="btn sec sm" data-void="${e.id}" data-st="${v ? "ok" : "void"}">${v ? t("restore") : t("void")}</button></div>`; }).join("") : `<p class="mut c">${t("nothing")}</p>`}</div></main>
+  <div class="wrap sticky"><div class="sendbar"><span>${t("sendPts")}</span><b id="tot">0</b><button class="btn" id="send">${t("send")}</button></div></div>` + tabs(SALES_TABS);
+}
+function bindAdd() {
+  const td = CP.today(), mult = CP.multOf(D, td), pts = {}; D.actions.forEach(a => pts[a.id] = N(a.pts));
+  const tot = () => { $("#tot").textContent = Object.entries(QTY).reduce((s, [k, q]) => s + q * (pts[k] || 0) * mult, 0); };
+  const bump = id => { const o = $("#q_" + id); o.textContent = QTY[id] || 0; o.classList.remove("bump"); void o.offsetWidth; o.classList.add("bump"); tot(); };
+  $$("[data-p]").forEach(b => b.onclick = () => { QTY[b.dataset.p] = (QTY[b.dataset.p] || 0) + 1; bump(b.dataset.p); });
+  $$("[data-m]").forEach(b => b.onclick = () => { QTY[b.dataset.m] = Math.max(0, (QTY[b.dataset.m] || 0) - 1); bump(b.dataset.m); });
+  tot();
+  let fast = $("#d_fast").classList.contains("done");
+  $("#d_fast").onclick = e => { e.preventDefault(); fast = !fast; $("#d_fast").classList.toggle("done", fast); $("#d_fast .bx").textContent = fast ? "✓" : ""; };
+  $("#d_save").onclick = async () => {
+    const r = await CP.api("saveDaily", { role: S.role, id: S.id, pin: S.pin, branchId: S.id, date: td, inquiries: $("#d_inq").value, bookings: $("#d_bk").value, fast, by: $("#by").value }).catch(() => ({ ok: false }));
+    if (r.ok) { toast(t("saved")); await load(true); } else toast("⚠️");
+  };
+  $("#send").onclick = async () => {
+    const items = Object.entries(QTY).filter(([, q]) => q > 0).map(([actionId, qty]) => ({ actionId, qty, note: $("#note").value }));
+    if (!items.length) return toast(t("pick1"));
+    localStorage.setItem("cp-by", $("#by").value);
+    const total = Object.entries(QTY).reduce((s, [k, q]) => s + q * (pts[k] || 0) * mult, 0);
+    $("#send").disabled = true;
+    const r = await CP.api("addEntries", { role: S.role, id: S.id, pin: S.pin, branchId: S.id, date: td, by: $("#by").value, items }).catch(() => ({ ok: false }));
+    if (r.ok) { QTY = {}; toast(t("sent")); if (total >= 20) CP.confetti(document.body); await load(); } else { toast("⚠️"); $("#send").disabled = false; }
+  };
+  $$("[data-void]").forEach(b => b.onclick = async () => { const r = await CP.api("setEntry", { role: S.role, id: S.id, pin: S.pin, entryId: b.dataset.void, status: b.dataset.st, today: td }).catch(() => ({ ok: false })); if (r.ok) await load(); else toast("⚠️"); });
+}
+
+/* ---- my target / how to succeed ---- */
+function coach(row, SS, C) {
+  const lvl = !SS.dn || row.vsReq < .8 ? "crit" : row.vsReq < 1 ? "near" : "top";
+  const plans = {
+    crit: ["خطة الإنقاذ", "الفرق عن المسار كبير، لكنه يُغلق بالانضباط اليومي:", ["كل يوم قبل الظهر: 10 اتصالات بضيوف سابقين وعرض خيارين واختم بسؤال الحجز", "ردّ على كل استفسار خلال 10 دقائق، ومتابعة بعد ساعتين وصباح اليوم التالي", "اعرض الباقة الأسبوعية/الشهرية لكل من يسأل عن 3 ليالٍ فأكثر", "اطلب من المشرف مراجعة الشاغر والأسعار كل صباح الساعة 10", "حوّل أي طلب لا تملك له وحدة إلى فرع من فريقك (5 نقاط)"]],
+    near: ["خطة اللحاق", "أنت قريب من المسار، دفعة صغيرة تضعك فوقه:", ["أضف حجزاً واحداً إضافياً كل يوم فوق المعتاد", "اتصل بكل من استفسر ولم يحجز خلال 48 ساعة", "اعرض تمديد الإقامة على كل ضيف ستنتهي إقامته قريباً", "انشر حالة واتساب بالشقق المتاحة صباحاً ومساءً", "اطلب تقييم Google من الضيوف الراضين"]],
+    top: ["خطة التفوق", "أداؤك فوق المسار. حافظ عليه وارفع الفارق:", ["وسّع الفارق: ركّز على الإقامات الطويلة (20 نقطة) والتوصيات (15 نقطة)", "ساند فرعاً من فريقك: استقبل منه الطلبات التي لا يملك لها وحدة", "شارك أفضل ممارسة لديك في اجتماع الفريق التنسيقي", "جهّز قائمتك من الآن ليوم الحسم، فنقاطه مضاعفة", "وثّق كل شيء، فالتفوق في الترتيب يحسمه التوثيق"]]
+  }[lvl];
+  return { lvl, plans };
+}
+function ring(p, col) { const R = 54, Cc = 2 * Math.PI * R, off = Cc * (1 - Math.min(1, p)); return `<svg viewBox="0 0 140 140" width="150" height="150"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--soft)" stroke-width="13"/><circle cx="70" cy="70" r="${R}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${Cc}" stroke-dashoffset="${Cc}" transform="rotate(-90 70 70)" style="transition:stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)" data-off="${off}" class="rg"/><text x="70" y="78" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)">${Math.round(p * 100)}%</text></svg>`; }
+function viewTarget(C) {
+  const SS = CP.salesStats(D), row = SS.rows.find(x => x.id === S.id), b = branchOf(S.id), mine = myTeamId();
+  const cm = coach(row, SS, C), col = cm.lvl === "top" ? "var(--ok)" : cm.lvl === "near" ? "var(--amb)" : "var(--red)", gap = Math.max(0, row.req - row.cum), tk = N(D.config.avgTicket);
+  const noSales = !(D.sales || []).length;
+  return hero(bn(b), `${t("tTarget")} ${F(b.monthly)} ر.ع`, [[t("tLeft"), Math.round(row.rem)], [t("tDaily"), Math.round(row.daily)]], mine) + `<main class="wrap stagger">
+  <div class="card c"><div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">${ring(row.pct, col)}<div style="text-align:start"><span class="tag ${cm.lvl === "top" ? "ok" : cm.lvl === "near" ? "amb" : "red"}">${t("lvl_" + cm.lvl)}</span><div style="font-size:30px;font-weight:800;margin-top:6px" data-cu="${Math.round(row.cum)}">0</div><div class="mut">${t("tDone")} (ر.ع)</div></div></div>
+  <p class="mut" style="font-size:12.5px;margin:8px 0 0">${t("asOf")}: ${noSales ? t("noSales") : CP.short(SS.date)}</p></div>
+  <div class="kpis"><div class="kpi"><small>${t("tDaily")}</small><b style="color:var(--p)">${F(row.daily)}</b><span class="mut">ر.ع / ${SS.left} يوم</span></div><div class="kpi"><small>${t("tOrig")}</small><b>${F(row.dailyTarget)}</b><span class="mut">ر.ع</span></div><div class="kpi"><small>${t("tReq")}</small><b>${F(row.req)}</b><span class="mut">ر.ع</span></div><div class="kpi"><small>${t("tGap")}</small><b class="${gap > 0 ? "bad" : "good"}">${F(gap)}</b><span class="mut">ر.ع</span></div><div class="kpi"><small>${t("tLast")}</small><b>${F(row.today)}</b><span class="mut">ر.ع</span></div>${tk > 0 ? `<div class="kpi"><small>حجوزات يومية لازمة</small><b>${Math.ceil(row.daily / tk)}</b><span class="mut">تقدير</span></div>` : ""}</div>
+  <div class="card"><h2>🚀 ${cm.plans[0]}</h2><p class="sub">${cm.plans[1]}</p>${cm.plans[2].map((s, i) => `<div class="step"><i>${i + 1}</i><div>${E(s)}</div></div>`).join("")}</div>
+  <div class="card"><h2>🏅 كيف تتفوق على الفروع الأخرى؟</h2><p class="sub">النقاط تذهب لمن يوثّق وينفّذ أكثر</p>
+  <div class="step"><i>1</i><div>ابدأ بمهمة اليوم: أعلى نقاط، وتُدفع نقاطها مرة واحدة لمن يوثّقها</div></div>
+  <div class="step"><i>2</i><div>أضمن ${N(D.config.fastBonus)} نقاط يومياً بالرد على كل الاستفسارات خلال 10 دقائق</div></div>
+  <div class="step"><i>3</i><div>الإقامة الطويلة (20) والتوصية (15) تساوي 10 حجوزات عادية تقريباً</div></div>
+  <div class="step"><i>4</i><div>يوم الحسم 13/12 كل النقاط ×2: احجز استفساراتك المتأخرة له</div></div>
+  <div class="step"><i>5</i><div>ساند فريقك وستربح معه: التكريم الجماعي للفريق المتميز</div></div></div>
+  ${taskList("sales", S.id, "", ["side"], "✨ مهام جانبية ومبادرات")}</main>` + tabs(SALES_TABS);
+}
+
+/* ---------------- supervisor views ---------------- */
+const SUP_TABS = [["team", "👥", "nTeam"], ["review", "✅", "nReview"], ["tasks", "📝", "nTasks"], ["board", "🏆", "nBoard"], ["guide", "📖", "nGuide"]];
+const MKT_TABS = [["today", "🌅", "nToday"], ["poster", "🖼️", "nPoster"], ["tasks", "📝", "nTasks"], ["board", "🏆", "nBoard"], ["guide", "📖", "nGuide"]];
+function viewTeam(C) {
+  const tm = teamOf(S.id), tr = C.teams.find(x => x.id === S.id), td = CP.today(), SS = CP.salesStats(D);
+  const brs = D.branches.filter(b => b.teamId === S.id);
+  const rows = brs.map(b => { const r = C.byId[b.id], s = SS.rows.find(x => x.id === b.id), rep = (D.daily || []).some(x => x.date === td && x.branchId === b.id);
+    return `<tr><td><b>${E(b.name_ar)}</b></td><td>${Math.round(r.byDay[td] || 0)}</td><td><b>${Math.round(r.pts)}</b></td><td><span class="tag ${rep ? "ok" : "red"}">${rep ? "✓" : "✗"}</span></td><td class="${s.vsReq >= 1 ? "good" : s.vsReq < .8 ? "bad" : ""}">${CP.pct(s.vsReq)}</td><td>${F(s.daily)}</td></tr>`; }).join("");
+  const rank = C.teams.findIndex(x => x.id === S.id) + 1;
+  return hero(tm.name, tm.tag, [["متوسط الفرع", Math.round(tr.avg)], ["مجموع الفريق", Math.round(tr.total)], ["ترتيب الفريق", rank]], S.id) + `<main class="wrap stagger">
+  <div class="card"><h2>👥 فروع الفريق</h2><p class="sub">النقاط، تقرير اليوم، وتقدّم المبيعات مقابل المسار</p><div class="tw"><table><tr><th>الفرع</th><th>اليوم</th><th>المجموع</th><th>تقرير اليوم</th><th>المسار</th><th>المطلوب/يوم</th></tr>${rows}</table></div></div>
+  ${missionCard(missionNow())}
+  <div class="card"><h2>🤝 اجتماع التنسيق (10 دقائق)</h2><div class="step"><i>1</i><div>ما الذي نجح بالأمس في كل فرع؟</div></div><div class="step"><i>2</i><div>من يحتاج دعماً أو إحالة داخلية اليوم؟</div></div><div class="step"><i>3</i><div>من سينفّذ ماذا قبل الظهر؟ ثم ارفع التقرير الموحد.</div></div></div></main>` + tabs(SUP_TABS);
+}
+function viewReview(C) {
+  const td = CP.today(), y = CP.addDays(td, -1), brs = D.branches.filter(b => b.teamId === S.id).map(b => b.id);
+  const aById = {}; D.actions.forEach(a => aById[a.id] = a);
+  const list = (D.entries || []).filter(e => brs.includes(e.branchId) && (e.date === td || e.date === y)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  const rep = D.branches.filter(b => brs.includes(b.id)).map(b => { const d = (D.daily || []).find(x => x.id === td + "|" + b.id); return `<div class="lb"><div class="n">${d ? "✓" : "!"}</div><div class="nm"><b>${E(b.name_ar)}</b><small class="mut">${d ? `استفسارات ${N(d.inquiries)} · حجوزات ${N(d.bookings)} · ${N(d.fast) ? "رد سريع ⚡" : "بدون رد سريع"}` : "لم يرفع التقرير بعد"}</small></div></div>`; }).join("");
+  return hero("اعتماد الإنجازات", "راجع إدخالات فروعك وألغِ أي إدخال غير صحيح", [["إدخالات اليوم", list.filter(e => e.date === td).length]], S.id) + `<main class="wrap stagger"><div class="card"><h2>📋 تقارير اليوم</h2><p class="sub">12:00 و8:00</p>${rep}</div>
+  <div class="card"><h2>🧾 الإدخالات (اليوم وأمس)</h2><p class="sub">الإلغاء يخصم النقاط فوراً، والاستعادة تعيدها</p>${list.length ? list.map(e => { const a = aById[e.actionId] || {}, b = branchOf(e.branchId) || {}, v = e.status === "void", mu = CP.multOf(D, e.date); return `<div class="lb"><div class="n">${a.ic || ""}</div><div class="nm"><b style="${v ? "text-decoration:line-through;opacity:.5" : ""}">${E(b.name_ar)} · ${E(a.ar)} × ${e.qty}</b><small class="mut">${CP.short(e.date)} ${(e.createdAt || "").slice(11, 16)} · ${E(e.by || "")}</small></div><div class="pt">${v ? 0 : e.qty * N(a.pts) * mu}</div><button class="btn sec sm" data-void="${e.id}" data-st="${v ? "ok" : "void"}">${v ? "استعادة" : "إلغاء"}</button></div>`; }).join("") : `<p class="mut c">لا توجد إدخالات</p>`}</div></main>` + tabs(SUP_TABS);
+}
+function weekPlan(role, scope) {
+  const cm = checkMap(), td = CP.today();
+  return `<div class="card"><h2>🗓️ خطة الأسبوع</h2><p class="sub">المهمة الرئيسية لدورك في كل يوم</p>` + D.missions.map(m => {
+    const k = D.tasks.find(x => x.role === role && x.date === m.date && x.kind === "main"); if (!k) return "";
+    const d = cm[k.id + "|" + scope];
+    return `<div class="check ${d ? "done" : ""}" style="${m.date === td ? "border-color:var(--p2)" : ""}" data-task="${k.id}" data-done="${d ? 1 : 0}"><div class="bx">${d ? "✓" : ""}</div><div class="tx"><b>${CP.dayName(m.date, LANG)} ${CP.short(m.date)}</b><br>${E(k.text)}</div></div>`;
+  }).join("") + `</div>`;
+}
+function viewSupTasks() {
+  const m = missionNow();
+  return hero("مهام الإشراف", "قائمة اليوم والأسبوع", [], S.id) + `<main class="wrap stagger">${taskList("sup", S.id, m.date, ["main", "daily"], "✅ مهام " + CP.dayName(m.date, LANG))}${weekPlan("sup", S.id)}${taskList("sup", S.id, "", ["side"], "✨ مبادرات جانبية")}</main>` + tabs(SUP_TABS);
+}
+
+/* ---------------- marketing views ---------------- */
+function viewMktToday(C) {
+  const m = missionNow();
+  return hero("التسويق", "مادة اليوم قبل 8:30 صباحاً", [["ترتيب الفريق الأول", Math.round(C.teams[0].avg)]], "none") + `<main class="wrap stagger">${missionCard(m)}${taskList("mkt", "all", m.date, ["main", "daily"], "✅ مهام " + CP.dayName(m.date, LANG))}</main>` + tabs(MKT_TABS);
+}
+function waText(C) {
+  const td = CP.today(), medals = ["🥇", "🥈", "🥉"];
+  return `🏆 ترتيب «${D.config.campaignName}» – ختامها مسك\n${CP.dayName(td, "ar")} ${CP.short(td)}\n\n` + C.teams.map((x, i) => `${medals[i] || ""} ${x.team.name}: ${Math.round(x.avg)} نقطة (متوسط الفرع)`).join("\n") + `\n\nأفضل الفروع:\n` + C.ranked.slice(0, 3).map((r, i) => `${i + 1}. ${r.name.name_ar} – ${Math.round(r.pts)}`).join("\n") + `\n\nالمهمة التالية: ${(missionNow().name_ar)}\nما لا يُوثَّق لا يُحتسب 💪`;
+}
+function viewPoster(C) {
+  const td = CP.today(), th = CP.THEMES[C.teams[0].id];
+  return hero("لوحة الترتيب", "جاهزة للنشر: التقط صورة للبطاقة أو انسخ النص", [], C.teams[0].id) + `<main class="wrap stagger"><div class="card c" id="poster" style="background:linear-gradient(160deg,var(--hero1),var(--hero2));color:#fff;border:0;position:relative;overflow:hidden"><div style="font-size:13px;opacity:.9">ختامها مسك · ${E(D.config.campaignName)}</div><h2 style="font-size:26px;margin:4px 0 10px">${th.ic} ${CP.dayName(td, "ar")} ${CP.short(td)}</h2>
+  ${C.teams.map((x, i) => `<div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,${i === 0 ? ".28" : ".16"});border-radius:16px;padding:10px 14px;margin:8px 0"><span style="font-size:26px">${["🥇", "🥈", "🥉"][i]}</span><b style="flex:1;text-align:start;font-size:18px">${(CP.THEMES[x.id] || {}).ic} ${E(x.team.name)}</b><b style="font-size:24px">${Math.round(x.avg)}</b></div>`).join("")}
+  <p style="margin:10px 0 0;opacity:.9;font-size:13px">متوسط نقاط الفرع · المهمة التالية: ${E(missionNow().name_ar)}</p></div>
+  <div class="card"><h2>نص واتساب</h2><textarea id="wa" rows="9" readonly>${E(waText(C))}</textarea><button class="btn block" id="wacp" style="margin-top:8px">📋 نسخ النص</button></div></main>` + tabs(MKT_TABS);
+}
+function viewMktTasks() {
+  const m = missionNow();
+  return hero("مهام التسويق", "أسبوع الحسم", [], "none") + `<main class="wrap stagger">${weekPlan("mkt", "all")}${taskList("mkt", "all", "", ["side"], "✨ مبادرات جانبية")}</main>` + tabs(MKT_TABS);
+}
+
+/* ---------------- render ---------------- */
+function render(soft) {
+  if (!D) { $("#app").innerHTML = hero(t("title"), t("sub"), null, "none") + `<main class="wrap"><div class="skel"></div><div class="skel"></div></main>`; bindShell(); return; }
+  if (soft && (TAB === "add" || STEP !== "roles" || !S)) return;
+  dirFix();
+  if (!S) return viewLanding();
+  const C = CP.calc(D); let h = "", post = () => {};
+  const role = S.role;
+  if (role === "sales") {
+    if (TAB === "target") { h = viewTarget(C); post = () => { bindTasks(); $$(".rg").forEach(c => setTimeout(() => c.style.strokeDashoffset = c.dataset.off, 80)); }; }
+    else if (TAB === "add") { h = viewAdd(C); post = bindAdd; }
+    else if (TAB === "board") h = hero(bn(branchOf(S.id)), t("nBoard"), [], myTeamId()) + `<main class="wrap stagger">${viewBoard(C, S.id)}</main>` + tabs(SALES_TABS);
+    else if (TAB === "guide") h = hero(bn(branchOf(S.id)), t("nGuide"), [], myTeamId()) + `<main class="wrap stagger">${viewGuide()}</main>` + tabs(SALES_TABS);
+    else { TAB = "today"; h = viewToday(C); post = () => { bindMission(); bindTasks(); }; }
+  } else if (role === "sup") {
+    if (TAB === "review") { h = viewReview(C); post = () => $$("[data-void]").forEach(b => b.onclick = async () => { const r = await CP.api("setEntry", { role: S.role, id: S.id, pin: S.pin, entryId: b.dataset.void, status: b.dataset.st, today: CP.today() }).catch(() => ({ ok: false })); if (r.ok) await load(); else toast("⚠️"); }); }
+    else if (TAB === "tasks") { h = viewSupTasks(); post = bindTasks; }
+    else if (TAB === "board") h = hero((teamOf(S.id) || {}).name, t("nBoard"), [], S.id) + `<main class="wrap stagger">${viewBoard(C, "")}</main>` + tabs(SUP_TABS);
+    else if (TAB === "guide") h = hero((teamOf(S.id) || {}).name, t("nGuide"), [], S.id) + `<main class="wrap stagger">${viewGuide()}</main>` + tabs(SUP_TABS);
+    else { TAB = "team"; h = viewTeam(C); post = bindMission; }
+  } else if (role === "mkt") {
+    if (TAB === "poster") { h = viewPoster(C); post = () => { $("#wacp").onclick = () => { navigator.clipboard && navigator.clipboard.writeText($("#wa").value); toast(t("copied")); }; }; }
+    else if (TAB === "tasks") { h = viewMktTasks(); post = bindTasks; }
+    else if (TAB === "board") h = hero("التسويق", t("nBoard"), [], "none") + `<main class="wrap stagger">${viewBoard(C, "")}</main>` + tabs(MKT_TABS);
+    else if (TAB === "guide") h = hero("التسويق", t("nGuide"), [], "none") + `<main class="wrap stagger">${viewGuide()}</main>` + tabs(MKT_TABS);
+    else { TAB = "today"; h = viewMktToday(C); post = () => { bindMission(); bindTasks(); }; }
+  }
+  $("#app").innerHTML = h; bindShell(); bindTabs(); post();
+}
+render();
+load().then(() => { if (CP.demo) { const b = document.createElement("div"); b.style.cssText = "background:#f2b544;color:#2a1a00;text-align:center;font-size:12px;font-weight:800;padding:3px 8px"; b.textContent = "وضع تجريبي: البيانات على هذا الجهاز فقط حتى يتم ربط Google Sheet"; document.body.insertBefore(b, document.body.firstChild); } });
+timer = setInterval(() => load(true), 60000);
+</script>
+</body>
+</html>
