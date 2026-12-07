@@ -243,3 +243,4 @@ html[dir=ltr] body{font-family:Tajawal,"Segoe UI",sans-serif}
 tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 .minbox{display:flex;align-items:center;gap:10px;background:var(--ambbg);border-radius:14px;padding:10px 12px}.minbox b{font-size:24px;color:var(--amb)}.minbox span{font-weight:800}
 .minbox.ok{background:var(--okbg)}.minbox.ok b{color:var(--ok)}
+.wa-btn.en{background:#128c7e}.cu-b .wa-btn{font-size:13px;padding:10px 6px}

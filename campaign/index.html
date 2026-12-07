@@ -9,11 +9,11 @@
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=9">
+<link rel="stylesheet" href="cp-theme.css?v=10">
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=9"></script>
+<script src="cp-core.js?v=10"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -431,11 +431,15 @@ const hashS = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>
 const pickV = (arr, h, salt) => arr[(h + salt * 7) % arr.length];
 function firstName(nm) { let s = String(nm || "").split(" - ").pop().trim(); s = s.replace(/^(room|flat|shop)\s*\d+\s*/i, ""); const w = s.split(/\s+/)[0] || ""; return w.length >= 2 && !/\d/.test(w) ? w : ""; }
 /** رسالة واتساب حسب وضع العميل، بصيغ متنوعة حتى لا تتكرر الرسائل */
-function custMsg(c) {
-  const h = hashS(c.id), fn = firstName(c.nm), en = /^[A-Za-z]/.test(fn), me = NAME() || "", b = branchOf(S.id) || {};
+function custMsg(c, lang) {
+  const h = hashS(c.id), fn = firstName(c.nm), en = lang ? lang === "en" : /^[A-Za-z]/.test(fn), me = NAME() || "", b = branchOf(S.id) || {};
   if (en) {
-    const g = pickV(["Hello", "Hi", "Good day", "Dear"], h, 0) + (fn ? " " + fn : "");
-    const intro = `This is ${me ? me + " from " : ""}Nassayem Salalah – ${b.name_en || b.name_ar}.`;
+    const MO = { "يناير": "January", "فبراير": "February", "مارس": "March", "أبريل": "April", "مايو": "May", "يونيو": "June", "يوليو": "July", "أغسطس": "August", "سبتمبر": "September", "أكتوبر": "October", "نوفمبر": "November", "ديسمبر": "December" };
+    const tr = s => String(s || "").replace(/[\u0600-\u06FF]+/g, w => MO[w] || "").replace(/\s+/g, " ").trim();
+    c = Object.assign({}, c, { fl: tr(c.fl), last: tr(c.last), usual: tr(c.usual) });
+    const latin = s => /^[A-Za-z][A-Za-z .'-]*$/.test(s || "");
+    const g = pickV(["Hello", "Hi", "Good day", "Dear"], h, 0) + (latin(fn) ? " " + fn : (pickV(["Hello", "Hi", "Good day", "Dear"], h, 0) === "Dear" ? " guest" : ""));
+    const intro = latin(me) ? `This is ${me} from Nassayem Salalah – ${b.name_en || "our"} branch.` : `This is the ${b.name_en || ""} reception team at Nassayem Salalah.`.replace("the  reception", "the reception");
     let body;
     if (c.pr === "تأكيد التجديد") body = `Your contract with us ends ${c.fl || "soon"}. Shall we prepare your renewal?`;
     else if (N(c.dec) >= 1) body = `You stayed with us last December, and we would love to host you again this December.`;
@@ -458,13 +462,14 @@ function custMsg(c) {
 }
 function custView(c, lg) {
   const open = OPEN[c.id], pr = c.pr || "", tag = pr === "تأكيد التجديد" ? "red" : pr === "عالية" ? "amb" : "";
-  const wa = c.wa ? `whatsapp://send?phone=${encodeURIComponent(c.wa)}&text=${encodeURIComponent(custMsg(c))}` : "";
+  const wa = l => c.wa ? `whatsapp://send?phone=${encodeURIComponent(c.wa)}&text=${encodeURIComponent(custMsg(c, l))}` : "";
+  const act = String(c.act || "").replace(/\s*\([^)]*7\s*ليال[^)]*\)/g, "").replace(/عرض العودة/g, "عروض ديسمبر");
   return `<div class="cu ${lg ? "logged" : ""}" data-cid="${E(c.id)}"><div class="cu-h"><div class="nm"><b>${E(c.nm || "—")}</b><small class="mut" dir="ltr">${E(c.ph || "")}</small></div>
   <div class="cu-tags">${pr ? `<span class="tag ${tag}">${E(t("pr")[pr] || pr)}</span>` : ""}${N(c.dec) >= 1 ? `<span class="tag">🎄</span>` : ""}</div></div>
   <div class="cu-i mut">${t("lastV")}: <b>${E(c.last || "—")}</b> · ${t("usualM")}: <b>${E(c.usual || "—")}</b> · ${N(c.n)} ${t("visits")}</div>
-  ${c.act && LANG === "ar" ? `<div class="cu-a">💡 ${E(c.act)}</div>` : ""}
+  ${act && LANG === "ar" ? `<div class="cu-a">💡 ${E(act)}</div>` : ""}
   ${lg ? `<div class="cu-l">✓ ${E(t("res")[lg.res] || lg.res)} · ${CP.short(lg.date)}${lg.note ? " · " + E(lg.note) : ""}</div>` : ""}
-  <div class="cu-b">${wa ? `<a class="wa-btn" href="${wa}" data-wa="${E(c.id)}">💬 WhatsApp</a>` : ""}<a class="btn sec sm" href="tel:${E(c.wa ? "+" + c.wa : c.ph)}" data-wa="${E(c.id)}">📞 ${t("call")}</a><button class="btn sm ${open ? "" : "sec"}" data-op="${E(c.id)}">📝</button></div>
+  <div class="cu-b">${c.wa ? `<a class="wa-btn" href="${wa("ar")}" data-wa="${E(c.id)}">💬 واتساب عربي</a><a class="wa-btn en" href="${wa("en")}" data-wa="${E(c.id)}">💬 English</a>` : ""}<a class="btn sec sm" href="tel:${E(c.wa ? "+" + c.wa : c.ph)}" data-wa="${E(c.id)}">📞 ${t("call")}</a><button class="btn sm ${open ? "" : "sec"}" data-op="${E(c.id)}">📝</button></div>
   ${open ? `<div class="cu-r"><div class="chips">${RES.map(x => `<button class="chip ${PICKRES[c.id] === x ? "on" : ""}" data-res="${E(x)}" data-for="${E(c.id)}">${E(t("res")[x])}</button>`).join("")}</div>
   <input class="cu-n" data-note="${E(c.id)}" placeholder="${E(t("resNote"))}" value="${E((lg && lg.date === TD() && lg.note) || "")}"><button class="btn block" data-save="${E(c.id)}" style="margin-top:6px">${t("saveRes")}</button></div>` : ""}</div>`;
 }
