@@ -24,8 +24,9 @@ const NAME = () => localStorage.getItem("cp-by") || "";
 /* ================= texts: Arabic · English · Bengali ================= */
 const T = {
 ar: { title: "ختامها مسك",
+  myPin: "دخول برمزي الشخصي", myPinD: "الإدارة · الإشراف العام · التسويق", enter: "دخول", allTeams: "الإشراف العام",
   gTitle: "راسل العملاء السابقين", gD: "أضف أرقام ضيوفك السابقين، واضغط واتساب لكل واحد. الرسالة جاهزة بالعروض.", gOffers: "عروض ديسمبر", o99: "إقامة شهرية بـ 99 ر.ع (الوادي، عوقد، السعادة)", oCash: "كاش باك 500 بيسة عن كل يوم إقامة", oRef: "500 بيسة للعميل عن كل ضيف يجي من طرفه",
-  gPaste: "الصق الأسماء والأرقام (كل سطر: الاسم ثم الرقم)", gAdd: "إضافة", gSentToday: "أرسلت اليوم", gMsgLang: "لغة الرسالة", gClaim: "سجّل نقاط: مراسلة 10 عملاء", gSent: "أُرسلت", gNone: "أضف أرقام العملاء أولاً", gHelp: "القائمة محفوظة على هذا الجهاز فقط", gap: "لتتجاوز", gapPts: "نقطة", first: "فرعك في المركز الأول 👑 حافظ عليه", sub: "نظام الحملة · نسائم صلالة", pickRole: "من أنت؟", pickBranch: "اختر فرعك", pickTeam: "اختر فريقك", pin: "أدخل الرمز (4 أرقام)", wrong: "الرمز غير صحيح", back: "رجوع", out: "خروج", guide: "الدليل",
+  gPaste: "الصق الأسماء والأرقام (كل سطر: الاسم ثم الرقم)", gAdd: "إضافة", gSentToday: "أرسلت اليوم", gMsgLang: "لغة الرسالة", gClaim: "سجّل نقاط: مراسلة 10 عملاء", gSent: "أُرسلت", gNone: "أضف أرقام العملاء أولاً", gHelp: "القائمة محفوظة على هذا الجهاز فقط", gap: "لتتجاوز", gapPts: "نقطة", first: "فرعك في المركز الأول 👑 حافظ عليه", sub: "نظام الحملة · نسائم صلالة", pickRole: "من أنت؟", pickBranch: "اختر فرعك", pickTeam: "اختر فريقك", pin: "أدخل الرمز", wrong: "الرمز غير صحيح", back: "رجوع", out: "خروج", guide: "الدليل",
   hi: "أهلاً", yourName: "اكتب اسمك مرة واحدة ليظهر مع إنجازاتك", save: "حفظ", nToday: "اليوم", nPts: "النقاط", nSales: "العقود", nTarget: "هدفي", nBoard: "الترتيب", nTeam: "الفريق", nReview: "التحقق", nTasks: "المهام", nPoster: "اللوحة",
   ptsToday: "نقاط اليوم", ptsAll: "مجموع النقاط", rank: "ترتيب الفرع", mission: "مهمة اليوم الرئيسية", steps: "الخطوات", script: "الرسالة الجاهزة", copy: "نسخ", copied: "تم النسخ ✅", doubled: "النقاط ×2", goal: "الهدف",
   didIt: "أنجزتها – أرسل الإثبات", doneWait: "أُرسلت ⏳ بانتظار التحقق", doneOk: "معتمدة ✅", extra: "مهام إضافية لليوم", from: "من", fromAdmin: "الإدارة", fromSup: "المشرف",
@@ -43,8 +44,9 @@ ar: { title: "ختامها مسك",
   team: "الفرق", branches: "الفروع", teamNote: "الفريق يُرتَّب بمتوسط نقاط الفرع (للعدالة)", avg: "متوسط", pend: "بانتظار التحقق",
   err: { proof: "أرفق صورة أو اكتب ملاحظة", photo: "هذه المهمة تحتاج صورة إثبات", cap: "وصلت للحد اليومي لهذه المهمة", done: "أرسلت هذه المهمة من قبل", title: "اكتب عنوان المبادرة", locked: "لا يمكن الإلغاء الآن", amount: "اكتب المبلغ", days: "اكتب عدد الأيام", start: "تاريخ البداية غير صحيح", forbidden: "غير مسموح", pin: "انتهت الجلسة، ادخل من جديد", net: "تعذّر الاتصال، حاول مرة أخرى" } },
 en: { title: "Khitamuha Misk",
+  myPin: "Log in with my personal code", myPinD: "Management · General supervisor · Marketing", enter: "Log in", allTeams: "General supervision",
   gTitle: "Message past guests", gD: "Add your past guests' numbers and press WhatsApp for each one. The message with the offers is ready.", gOffers: "December offers", o99: "Monthly stay 99 OMR (Al Wadi, Awqad, Al Saada)", oCash: "500 baisa cashback for every night", oRef: "500 baisa for every guest they refer",
-  gPaste: "Paste names and numbers (one per line: name then number)", gAdd: "Add", gSentToday: "Sent today", gMsgLang: "Message language", gClaim: "Claim points: messaged 10 guests", gSent: "Sent", gNone: "Add guest numbers first", gHelp: "The list is saved on this device only", gap: "To pass", gapPts: "pts", first: "Your branch is first 👑 keep it", sub: "Campaign system · Nassayem Salalah", pickRole: "Who are you?", pickBranch: "Choose your branch", pickTeam: "Choose your team", pin: "Enter your 4-digit code", wrong: "Wrong code", back: "Back", out: "Log out", guide: "Guide",
+  gPaste: "Paste names and numbers (one per line: name then number)", gAdd: "Add", gSentToday: "Sent today", gMsgLang: "Message language", gClaim: "Claim points: messaged 10 guests", gSent: "Sent", gNone: "Add guest numbers first", gHelp: "The list is saved on this device only", gap: "To pass", gapPts: "pts", first: "Your branch is first 👑 keep it", sub: "Campaign system · Nassayem Salalah", pickRole: "Who are you?", pickBranch: "Choose your branch", pickTeam: "Choose your team", pin: "Enter your code", wrong: "Wrong code", back: "Back", out: "Log out", guide: "Guide",
   hi: "Hello", yourName: "Type your name once so it appears on your work", save: "Save", nToday: "Today", nPts: "Points", nSales: "Contracts", nTarget: "My target", nBoard: "Ranking", nTeam: "Team", nReview: "Verify", nTasks: "Tasks", nPoster: "Board",
   ptsToday: "Points today", ptsAll: "Total points", rank: "Branch rank", mission: "Today's main mission", steps: "Steps", script: "Ready message", copy: "Copy", copied: "Copied ✅", doubled: "Points ×2", goal: "Goal",
   didIt: "Done – send proof", doneWait: "Sent ⏳ waiting for check", doneOk: "Approved ✅", extra: "Extra tasks today", from: "from", fromAdmin: "Management", fromSup: "Supervisor",
@@ -62,8 +64,9 @@ en: { title: "Khitamuha Misk",
   team: "Teams", branches: "Branches", teamNote: "Teams are ranked by average points per branch (fair)", avg: "avg", pend: "waiting",
   err: { proof: "Add a photo or a note", photo: "This task needs a photo", cap: "Daily limit reached for this task", done: "Already sent", title: "Write the initiative title", locked: "Can't cancel now", amount: "Enter the amount", days: "Enter the days", start: "Wrong start date", forbidden: "Not allowed", pin: "Session ended, log in again", net: "Connection failed, try again" } },
 bn: { title: "খতামুহা মিস্ক",
+  myPin: "আমার ব্যক্তিগত কোড দিয়ে প্রবেশ", myPinD: "ব্যবস্থাপনা · সাধারণ সুপারভাইজার · মার্কেটিং", enter: "প্রবেশ", allTeams: "সাধারণ তত্ত্বাবধান",
   gTitle: "পুরনো অতিথিদের মেসেজ", gD: "পুরনো অতিথিদের নম্বর যোগ করুন এবং প্রত্যেকের জন্য হোয়াটসঅ্যাপ চাপুন। অফারসহ বার্তা তৈরি।", gOffers: "ডিসেম্বরের অফার", o99: "মাসিক থাকা ৯৯ রিয়াল (আল-ওয়াদি, আওকাদ, আস-সাআদা)", oCash: "প্রতি রাতে ৫০০ বাইসা ক্যাশব্যাক", oRef: "প্রতিটি রেফার করা অতিথির জন্য ৫০০ বাইসা",
-  gPaste: "নাম ও নম্বর পেস্ট করুন (প্রতি লাইনে: নাম তারপর নম্বর)", gAdd: "যোগ করুন", gSentToday: "আজ পাঠানো", gMsgLang: "বার্তার ভাষা", gClaim: "পয়েন্ট নিন: ১০ জনকে মেসেজ", gSent: "পাঠানো", gNone: "আগে নম্বর যোগ করুন", gHelp: "তালিকা শুধু এই ডিভাইসে সেভ থাকে", gap: "এগিয়ে যেতে", gapPts: "পয়েন্ট", first: "আপনার শাখা প্রথম 👑 ধরে রাখুন", sub: "ক্যাম্পেইন সিস্টেম · নাসায়েম সালালাহ", pickRole: "আপনি কে?", pickBranch: "আপনার শাখা বেছে নিন", pickTeam: "আপনার দল বেছে নিন", pin: "৪ সংখ্যার কোড দিন", wrong: "ভুল কোড", back: "ফিরে যান", out: "বের হন", guide: "গাইড",
+  gPaste: "নাম ও নম্বর পেস্ট করুন (প্রতি লাইনে: নাম তারপর নম্বর)", gAdd: "যোগ করুন", gSentToday: "আজ পাঠানো", gMsgLang: "বার্তার ভাষা", gClaim: "পয়েন্ট নিন: ১০ জনকে মেসেজ", gSent: "পাঠানো", gNone: "আগে নম্বর যোগ করুন", gHelp: "তালিকা শুধু এই ডিভাইসে সেভ থাকে", gap: "এগিয়ে যেতে", gapPts: "পয়েন্ট", first: "আপনার শাখা প্রথম 👑 ধরে রাখুন", sub: "ক্যাম্পেইন সিস্টেম · নাসায়েম সালালাহ", pickRole: "আপনি কে?", pickBranch: "আপনার শাখা বেছে নিন", pickTeam: "আপনার দল বেছে নিন", pin: "কোড দিন", wrong: "ভুল কোড", back: "ফিরে যান", out: "বের হন", guide: "গাইড",
   hi: "স্বাগতম", yourName: "একবার আপনার নাম লিখুন, এটি আপনার কাজের সাথে দেখাবে", save: "সেভ", nToday: "আজ", nPts: "পয়েন্ট", nSales: "চুক্তি", nTarget: "আমার টার্গেট", nBoard: "র‍্যাঙ্কিং", nTeam: "দল", nReview: "যাচাই", nTasks: "কাজ", nPoster: "বোর্ড",
   ptsToday: "আজকের পয়েন্ট", ptsAll: "মোট পয়েন্ট", rank: "শাখার র‍্যাঙ্ক", mission: "আজকের প্রধান মিশন", steps: "ধাপ", script: "তৈরি বার্তা", copy: "কপি", copied: "কপি হয়েছে ✅", doubled: "পয়েন্ট ×২", goal: "লক্ষ্য",
   didIt: "করেছি – প্রমাণ পাঠান", doneWait: "পাঠানো হয়েছে ⏳ যাচাইয়ের অপেক্ষায়", doneOk: "অনুমোদিত ✅", extra: "আজকের অতিরিক্ত কাজ", from: "থেকে", fromAdmin: "ব্যবস্থাপনা", fromSup: "সুপারভাইজার",
@@ -164,7 +167,8 @@ function viewLanding() {
   let body = "";
   if (STEP === "roles") {
     body = `<div class="card"><h2>${t("pickRole")}</h2><p class="sub">${E(D.config.campaignName || "")}</p><div class="roles stagger">` +
-      Object.entries(CP.ROLES).map(([k, r]) => `<button class="role" data-role="${k}"><i>${r.ic}</i><b>${E(r[LANG] || r.ar)}</b></button>`).join("") + `</div></div>`;
+      Object.entries(CP.ROLES).filter(([k]) => k !== "admin").map(([k, r]) => `<button class="role" data-role="${k}"><i>${r.ic}</i><b>${E(r[LANG] || r.ar)}</b></button>`).join("") +
+      `<button class="role" data-role="user"><i>🔑</i><b>${t("myPin")}</b><span>${t("myPinD")}</span></button></div></div>`;
   } else if (STEP === "pick") {
     const isB = PICK.role === "sales";
     const items = isB ? D.branches.filter(b => N(b.active) !== 0 || b.active === "").sort((a, b) => a.order - b.order) : D.teams.slice().sort((a, b) => a.order - b.order);
@@ -173,30 +177,27 @@ function viewLanding() {
       return `<button class="pk" data-id="${x.id}"><span class="dot">${th.ic}</span><b>${E(isB ? bName(x) : tName(x))}</b><span>${E(isB ? tName(teamOf(x.teamId)) : x.tag)}</span></button>`;
     }).join("") + `</div><p><button class="btn sec sm" id="bk">${t("back")}</button></p></div>`;
   } else if (STEP === "pin") {
-    body = `<div class="card c"><h2>${E(PICK.label)}</h2><p class="sub">${t("pin")}</p><div class="pin" id="pin">${[0, 1, 2, 3].map(() => `<input inputmode="numeric" maxlength="1" type="password" autocomplete="off">`).join("")}</div><div id="perr" class="bad"></div><p><button class="btn sec sm" id="bk">${t("back")}</button></p></div>`;
+    body = `<div class="card c"><h2>${E(PICK.label)}</h2><p class="sub">${t("pin")}</p><form id="pinf" class="pin1"><input id="pin1" inputmode="numeric" type="password" autocomplete="off" maxlength="8" placeholder="••••"><button class="btn">${t("enter")}</button></form><div id="perr" class="bad"></div><p><button type="button" class="btn sec sm" id="bk">${t("back")}</button></p></div>`;
   }
   $("#app").innerHTML = hero(t("title"), t("sub"), null, "none") + `<main class="wrap">${body}</main>`;
   bindShell();
   $$("[data-role]").forEach(b => b.onclick = () => {
     const r = b.dataset.role;
-    if (r === "admin") { location.href = "admin.html"; return; }
-    PICK = { role: r }; if (r === "mkt") { PICK.id = "all"; PICK.label = CP.ROLES.mkt[LANG] || CP.ROLES.mkt.ar; STEP = "pin"; } else STEP = "pick"; render();
+    PICK = { role: r }; if (r === "user") { PICK.id = ""; PICK.label = "🔑 " + t("myPin"); STEP = "pin"; } else if (r === "mkt") { PICK.id = "all"; PICK.label = CP.ROLES.mkt[LANG] || CP.ROLES.mkt.ar; STEP = "pin"; } else STEP = "pick"; render();
   });
   $$(".pk").forEach(b => b.onclick = () => { PICK.id = b.dataset.id; PICK.label = b.querySelector("b").textContent; STEP = "pin"; render(); });
-  const bk = $("#bk"); if (bk) bk.onclick = () => { STEP = STEP === "pin" && PICK.role !== "mkt" ? "pick" : "roles"; render(); };
-  const pins = $$("#pin input");
-  if (pins.length) {
-    pins[0].focus();
-    pins.forEach((el, i) => {
-      el.oninput = () => { el.value = el.value.replace(/\D/g, "").slice(-1); if (el.value && i < 3) pins[i + 1].focus(); if (pins.every(p => p.value)) doLogin(pins.map(p => p.value).join("")); };
-      el.onkeydown = e => { if (e.key === "Backspace" && !el.value && i > 0) pins[i - 1].focus(); };
-    });
-  }
+  const bk = $("#bk"); if (bk) bk.onclick = () => { STEP = STEP === "pin" && !["mkt", "user"].includes(PICK.role) ? "pick" : "roles"; render(); };
+  const pf = $("#pinf");
+  if (pf) { const pi = $("#pin1"); pi.focus(); pi.oninput = () => { pi.value = pi.value.replace(/\D/g, ""); };
+    pf.onsubmit = e => { e.preventDefault(); if (pi.value.length >= 4) doLogin(pi.value); }; }
 }
 async function doLogin(pin) {
   const r = await CP.api("login", { role: PICK.role, id: PICK.id, pin }).catch(() => ({ ok: false }));
-  if (r.ok) { S = { role: PICK.role, id: PICK.id, pin }; localStorage.setItem("cp-sess3", JSON.stringify(S)); TAB = S.role === "sup" ? "team" : "today"; await load(); }
-  else { const b = $("#pin"); b.classList.add("shake"); $("#perr").textContent = t("wrong"); setTimeout(() => { $$("#pin input").forEach(i => i.value = ""); b.classList.remove("shake"); $("#pin input").focus(); }, 450); }
+  if (r.ok) {
+    if (r.name) localStorage.setItem("cp-by", r.name);
+    if (r.role === "admin") { sessionStorage.setItem("cp-admin", pin); location.href = "admin.html"; return; }
+    S = { role: r.role, id: r.id, pin, name: r.name || "" }; localStorage.setItem("cp-sess3", JSON.stringify(S)); TAB = S.role === "sup" ? "team" : "today"; await load();
+  } else { const b = $("#pinf"); b.classList.add("shake"); $("#perr").textContent = t("wrong"); setTimeout(() => { b.classList.remove("shake"); $("#pin1").value = ""; $("#pin1").focus(); }, 450); }
 }
 
 /* ================= submit sheet (proof + note) ================= */
@@ -476,13 +477,16 @@ function viewTarget(C) {
 
 /* ================= SUPERVISOR ================= */
 const SUP_TABS = [["team", "👥", "nTeam"], ["review", "✅", "nReview"], ["tasks", "📝", "nTasks"], ["board", "🏆", "nBoard"]];
+const supBranches = () => D.branches.filter(b => S.id === "all" || b.teamId === S.id);
+const supTitle = () => S.id === "all" ? t("allTeams") : tName(teamOf(S.id));
 function viewTeam(C) {
-  const tm = teamOf(S.id), tr = C.teams.find(x => x.id === S.id), td = TD(), SS = CP.salesStats(D), brs = D.branches.filter(b => b.teamId === S.id);
+  const all = S.id === "all", tr = all ? { avg: C.total / Math.max(1, C.units.length), total: C.total } : C.teams.find(x => x.id === S.id), td = TD(), SS = CP.salesStats(D), brs = supBranches();
   const rows = brs.map(b => { const r = C.byId[b.id], s = SS.rows.find(x => x.id === b.id);
     return `<tr><td><b>${E(bName(b))}</b></td><td>${Math.round(r.byDay[td] || 0)}</td><td><b>${Math.round(r.pts)}</b></td><td>${r.pendCount ? `<span class="tag amb">${r.pendCount}</span>` : "—"}</td><td class="${s.vsReq >= 1 ? "good" : s.vsReq < .8 ? "bad" : ""}">${CP.pct(s.vsReq)}</td><td>${F(s.today, 1)}</td><td>${F(s.daily)}</td></tr>`; }).join("");
-  const rank = C.teams.findIndex(x => x.id === S.id) + 1;
-  return hero(tName(tm), `${t("hi")} ${NAME() || ""} · ✨ ${quote(S.id)}`, [[t("avg"), Math.round(tr.avg)], [t("ptsAll"), Math.round(tr.total)], [t("rank"), rank]], S.id) + `<main class="wrap stagger">
+  const rank = all ? C.teams.length : C.teams.findIndex(x => x.id === S.id) + 1;
+  return hero(supTitle(), `${t("hi")} ${NAME() || ""} · ✨ ${quote(S.id)}`, all ? [[t("ptsAll"), Math.round(tr.total)], [t("pend"), C.branches.reduce((s, b) => s + b.pendCount, 0)]] : [[t("avg"), Math.round(tr.avg)], [t("ptsAll"), Math.round(tr.total)], [t("rank"), rank]], all ? "none" : S.id) + `<main class="wrap stagger">
   <div class="card"><h2>👥 ${t("branches")}</h2><div class="tw"><table><tr><th></th><th>${t("ptsToday")}</th><th>${t("ptsAll")}</th><th>⏳</th><th>${t("tPace")}</th><th>${t("todayRev")}</th><th>${t("tDaily")}</th></tr>${rows}</table></div></div>
+  ${all ? `<div class="card"><h2>🏆 ${t("team")}</h2>${teamBars(C, "")}</div>` : ""}
   ${missionCard(mainMission(), false)}
   ${supChecklist()}</main>` + tabs(SUP_TABS);
 }
@@ -510,10 +514,10 @@ function reviewCard(e, canPts) {
   <button class="btn sm" data-rv="ok">✅</button><button class="btn sm red" data-rv="rejected">✗</button></div></div>`;
 }
 function viewReview() {
-  const brs = D.branches.filter(b => b.teamId === S.id).map(b => b.id);
+  const brs = supBranches().map(b => b.id);
   const L0 = ((MINE && MINE.entries) || []).filter(e => brs.includes(e.branchId) && e.status === "pending").sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   const done = ((MINE && MINE.entries) || []).filter(e => brs.includes(e.branchId) && ["ok", "rejected"].includes(e.status)).sort((a, b) => (b.reviewedAt || "").localeCompare(a.reviewedAt || "")).slice(0, 15);
-  return hero(t("nReview"), `⏳ ${L0.length}`, [], S.id) + `<main class="wrap stagger"><div class="card"><h2>⏳ ${t("pend")}</h2>${L0.length ? L0.map(e => reviewCard(e, false)).join("") : `<p class="mut">${t("none")}</p>`}</div>
+  return hero(t("nReview"), `⏳ ${L0.length}`, [], S.id === "all" ? "none" : S.id) + `<main class="wrap stagger"><div class="card"><h2>⏳ ${t("pend")}</h2>${L0.length ? L0.map(e => reviewCard(e, false)).join("") : `<p class="mut">${t("none")}</p>`}</div>
   <div class="card"><h2>🧾 ${t("log")}</h2>${done.map(e => reviewCard(e, false)).join("") || `<p class="mut">${t("none")}</p>`}</div></main>` + tabs(SUP_TABS);
 }
 function bindReview() {
@@ -526,15 +530,15 @@ function bindReview() {
   });
 }
 function viewSupTasks() {
-  const brs = D.branches.filter(b => b.teamId === S.id);
+  const brs = supBranches();
   const mine = (D.missions || []).filter(m => N(m.active) !== 0 && m.date >= TD() && (m.by === "sup:" + S.id)).sort((a, b) => a.date.localeCompare(b.date));
-  return hero(t("nTasks"), tName(teamOf(S.id)), [], S.id) + `<main class="wrap stagger">
+  return hero(t("nTasks"), supTitle(), [], S.id === "all" ? "none" : S.id) + `<main class="wrap stagger">
   <div class="card"><h2>➕ ${t("extra")}</h2><p class="sub">مهمة إضافية لفريقك أو لفرع منه، تظهر لهم في «اليوم» وتعطي نقاطاً عند الإنجاز</p>
-  <div class="grid2"><div><label>التاريخ</label><input type="date" id="m_date" value="${TD()}"></div><div><label>لمن؟</label><select id="m_scope"><option value="${S.id}">كل الفريق</option>${brs.map(b => `<option value="${b.id}">${E(b.name_ar)}</option>`).join("")}</select></div></div>
+  <div class="grid2"><div><label>التاريخ</label><input type="date" id="m_date" value="${TD()}"></div><div><label>لمن؟</label><select id="m_scope">${S.id === "all" ? `<option value="all">الجميع</option>${D.teams.map(x => `<option value="${x.id}">فريق ${E(x.name)}</option>`).join("")}` : `<option value="${S.id}">كل الفريق</option>`}${brs.map(b => `<option value="${b.id}">${E(b.name_ar)}</option>`).join("")}</select></div></div>
   <label>المهمة</label><input id="m_title" maxlength="120" placeholder="مثال: تصوير كل الشقق الشاغرة ونشرها"><label>التفاصيل (اختياري)</label><input id="m_goal" maxlength="300">
   <div class="grid2"><div><label>النقاط</label><input id="m_pts" type="number" min="0" max="20" value="5"></div><div><label>English (optional)</label><input id="m_en" maxlength="120"></div></div>
   <button class="btn block" id="m_go" style="margin-top:10px">إضافة المهمة</button></div>
-  <div class="card"><h2>📌 مهامي المضافة</h2>${mine.length ? mine.map(m => `<div class="xtask"><div class="xt"><b>${E(m.title_ar)}</b><small class="mut">${CP.short(m.date)} · ${E(m.scope === S.id ? "كل الفريق" : (branchOf(m.scope) || {}).name_ar || "")} · +${N(m.pts)}</small></div><button class="btn sec sm" data-rmm="${m.id}">حذف</button></div>`).join("") : `<p class="mut">${t("none")}</p>`}</div></main>` + tabs(SUP_TABS);
+  <div class="card"><h2>📌 مهامي المضافة</h2>${mine.length ? mine.map(m => `<div class="xtask"><div class="xt"><b>${E(m.title_ar)}</b><small class="mut">${CP.short(m.date)} · ${E(m.scope === "all" ? "الجميع" : m.scope === S.id ? "كل الفريق" : (teamOf(m.scope) || {}).name || (branchOf(m.scope) || {}).name_ar || "")} · +${N(m.pts)}</small></div><button class="btn sec sm" data-rmm="${m.id}">حذف</button></div>`).join("") : `<p class="mut">${t("none")}</p>`}</div></main>` + tabs(SUP_TABS);
 }
 function bindSupTasks() {
   $("#m_go").onclick = async () => {
@@ -583,7 +587,7 @@ function render(soft) {
   } else if (S.role === "sup") {
     if (TAB === "review") { h = viewReview(); post = bindReview; }
     else if (TAB === "tasks") { h = viewSupTasks(); post = bindSupTasks; }
-    else if (TAB === "board") h = hero(tName(teamOf(S.id)), t("nBoard"), [], S.id) + `<main class="wrap stagger">${viewBoard(C, "")}</main>` + tabs(SUP_TABS);
+    else if (TAB === "board") h = hero(supTitle(), t("nBoard"), [], S.id === "all" ? "none" : S.id) + `<main class="wrap stagger">${viewBoard(C, "")}</main>` + tabs(SUP_TABS);
     else { TAB = "team"; h = viewTeam(C); post = bindChecks; }
   } else if (S.role === "mkt") {
     if (TAB === "poster") h = viewPoster(C);

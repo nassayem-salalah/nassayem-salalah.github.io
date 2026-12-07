@@ -38,15 +38,15 @@ let D = null, PIN = sessionStorage.getItem("cp-admin") || "", TAB = "over", sale
 const toast = m => { const x = document.createElement("div"); x.className = "toast"; x.textContent = m; document.body.appendChild(x); setTimeout(() => x.remove(), 2400); };
 const A = (action, data) => CP.api(action, Object.assign({ role: "admin", id: "all", pin: PIN, by: "الإدارة" }, data || {}));
 const TD = () => (D && D.today) || CP.today();
-const TABS = [["over", "📊 نظرة عامة"], ["review", "✅ التحقق"], ["sales", "💰 المبيعات والعقود"], ["missions", "🎯 المهام اليومية"], ["rank", "🏆 النقاط"], ["follow", "📋 المتابعة"], ["set", "⚙️ الإعدادات"], ["exp", "⬇️ تصدير"], ["help", "📖 دليل المدير"]];
+const TABS = [["over", "📊 نظرة عامة"], ["review", "✅ التحقق"], ["pins", "🔑 رموز الشباب"], ["sales", "💰 المبيعات والعقود"], ["missions", "🎯 المهام اليومية"], ["rank", "🏆 النقاط"], ["follow", "📋 المتابعة"], ["set", "⚙️ الإعدادات"], ["exp", "⬇️ تصدير"], ["help", "📖 دليل المدير"]];
 
 function hero(sub) {
   return `<header class="hero"><div class="hero-bg"></div>${CP.art("none")}<div class="wrap wide"><div class="row"><div class="logo"><img src="../logo.png" alt=""></div><div><h1>لوحة إدارة الحملة · ختامها مسك</h1><small>${sub || "نسائم صلالة"}</small></div><div class="tools"><button class="pill" id="rf">⟳ تحديث</button>${PIN ? '<button class="pill" id="out">خروج</button>' : ""}</div></div></div></header>`;
 }
 function login(err) {
-  $("#app").innerHTML = hero("الإدارة") + `<main class="wrap"><div class="card c"><h2>🏛️ دخول الإدارة</h2><p class="sub">أدخل الرمز السري</p><div class="pin" id="pin">${[0, 1, 2, 3].map(() => '<input inputmode="numeric" maxlength="1" type="password">').join("")}</div><div class="bad">${err ? "الرمز غير صحيح" : ""}</div><p><a href="index.html" class="btn sec sm" style="text-decoration:none;display:inline-block">رجوع</a></p></div></main>`;
-  const ps = $$("#pin input"); ps[0].focus();
-  ps.forEach((el, i) => { el.oninput = () => { el.value = el.value.replace(/\D/g, "").slice(-1); if (el.value && i < ps.length - 1) ps[i + 1].focus(); if (ps.every(p => p.value)) { PIN = ps.map(p => p.value).join(""); start(); } }; el.onkeydown = e => { if (e.key === "Backspace" && !el.value && i) ps[i - 1].focus(); }; });
+  $("#app").innerHTML = hero("الإدارة") + `<main class="wrap"><div class="card c"><h2>🏛️ دخول الإدارة</h2><p class="sub">رمز الإدارة أو رمزك الشخصي</p><form class="pin1" id="pinf"><input id="pin1" inputmode="numeric" type="password" maxlength="8" placeholder="••••" autocomplete="off"><button class="btn">دخول</button></form><div class="bad">${err ? "الرمز غير صحيح" : ""}</div><p><a href="index.html" class="btn sec sm" style="text-decoration:none;display:inline-block">رجوع</a></p></div></main>`;
+  const pi = $("#pin1"); pi.focus(); pi.oninput = () => pi.value = pi.value.replace(/\D/g, "");
+  $("#pinf").onsubmit = e => { e.preventDefault(); if (pi.value.length >= 4) { PIN = pi.value; start(); } };
 }
 async function start() {
   const r = await A("admin").catch(() => ({ ok: false }));
@@ -110,6 +110,28 @@ function vReview() {
   <div><label>التاريخ</label><input type="date" id="ad" value="${TD()}"></div></div><label>العنوان / الملاحظة</label><input id="an" placeholder="مثال: وزّع إعلانات ورقية حول الفرع"><p><button class="btn" id="aadd" style="margin-top:8px">إضافة</button></p></div>`;
 }
 
+/* ---------- staff PINs ---------- */
+const LINK = () => location.href.replace(/admin\.html.*$/, "");
+const pinMsg = (who, how, pin, extra) => `السلام عليكم ${who}\nنظام حملة «ختامها مسك» – نسائم صلالة\n\nالرابط: ${LINK()}\nطريقة الدخول: ${how}\nالرمز: ${pin}${extra ? "\n" + extra : ""}\n\nالرمز خاص بك، لا تشاركه.`;
+function vPins() {
+  const U = (D.users || []).slice().sort((a, b) => N(a.order) - N(b.order)), role = { admin: "الإدارة", sup: "الإشراف العام", mkt: "التسويق" };
+  const how = { admin: "اختر «دخول برمزي الشخصي» (يفتح لوحة الإدارة مباشرة)", sup: "اختر «دخول برمزي الشخصي»", mkt: "اختر «دخول برمزي الشخصي»" };
+  const dup = {}; [].concat(U.map(u => u.pin), D.branches.map(b => b.pin), D.teams.map(t => t.pin), [D.config.adminPin, D.config.mktPin]).filter(Boolean).forEach(p => dup[p] = (dup[p] || 0) + 1);
+  const warn = p => p && dup[p] > 1 ? ' style="border-color:var(--red)" title="مكرر"' : "";
+  return `<div class="card"><h2>🔑 الرموز الشخصية</h2><p class="sub">اكتب لكل شخص نفس رمزه في نظام الإشراف (4 إلى 8 أرقام). يدخل من الرابط العام ← «دخول برمزي الشخصي». الإدارة تفتح لوحة الإدارة مباشرة، والإشراف العام يرى كل الفروع ويعتمد، والتسويق يرى لوحة النشر.</p>
+  <div class="tw"><table class="ed"><tr><th>الاسم</th><th>الدور</th><th>الرمز</th><th>فعّال</th><th></th></tr>
+  ${U.map(u => `<tr data-uid="${u.id}"><td><input data-u="name" class="w" value="${E(u.name)}"></td><td><select data-u="role">${Object.entries(role).map(([k, v]) => `<option value="${k}" ${u.role === k ? "selected" : ""}>${v}</option>`).join("")}</select></td>
+  <td><input data-u="pin" inputmode="numeric" maxlength="8" value="${E(u.pin)}" placeholder="اكتب الرمز"${warn(u.pin)}></td><td><input type="checkbox" data-u="active" ${N(u.active) !== 0 || u.active === "" ? "checked" : ""} style="width:auto"></td>
+  <td style="white-space:nowrap">${u.pin ? `<button class="btn sec sm" data-cp="${E(pinMsg(u.name, how[u.role] || "", u.pin))}">📋 رسالة</button> ` : ""}<button class="btn red sm" data-udel="${u.id}">✕</button></td></tr>`).join("")}</table></div>
+  <p><button class="btn sec" id="uadd">+ شخص</button> <button class="btn" id="usave">💾 حفظ الرموز الشخصية</button></p></div>
+  <div class="two"><div class="card"><h2>🏢 رموز الفروع (الاستقبال)</h2><p class="sub">يدخل الموظف: «الاستقبال والمبيعات» ← فرعه ← الرمز</p><div class="tw"><table class="ed"><tr><th>الفرع</th><th>الرمز</th><th></th></tr>
+  ${D.branches.slice().sort((a, b) => a.order - b.order).map(b => `<tr><td><b>${E(b.name_ar)}</b></td><td><input data-bp="${b.id}" inputmode="numeric" maxlength="8" value="${E(b.pin)}"${warn(b.pin)}></td><td><button class="btn sec sm" data-cp="${E(pinMsg("فريق فرع " + b.name_ar, "«الاستقبال والمبيعات» ← " + b.name_ar, b.pin, "Reception & Sales → " + (b.name_en || "") + " → code " + b.pin))}">📋</button></td></tr>`).join("")}</table></div></div>
+  <div class="card"><h2>👥 رموز مشرفي الفرق</h2><p class="sub">يدخل: «مشرف الفريق» ← الفريق ← الرمز</p><div class="tw"><table class="ed"><tr><th>الفريق</th><th>الرمز</th><th></th></tr>
+  ${D.teams.map(x => `<tr><td><b>${E(x.name)}</b></td><td><input data-tp="${x.id}" inputmode="numeric" maxlength="8" value="${E(x.pin)}"${warn(x.pin)}></td><td><button class="btn sec sm" data-cp="${E(pinMsg("مشرف فريق " + x.name, "«مشرف الفريق» ← " + x.name, x.pin))}">📋</button></td></tr>`).join("")}</table></div>
+  <h2 style="margin-top:14px">🔐 الرموز العامة</h2><div class="grid2"><div><label>رمز الإدارة العام</label><input data-gp="adminPin" value="${E(D.config.adminPin)}"></div><div><label>رمز التسويق العام</label><input data-gp="mktPin" value="${E(D.config.mktPin)}"></div></div></div></div>
+  <p><button class="btn" id="psave">💾 حفظ رموز الفروع والفرق والعامة</button></p>`;
+}
+
 /* ---------- sales: official numbers + contracts ---------- */
 function vSales(SS) {
   const dd = salesDate, cur = {}; (D.sales || []).filter(s => s.date === dd).forEach(s => cur[s.branchId] = s.amount);
@@ -161,8 +183,8 @@ function vFollow() {
 
 /* ---------- settings ---------- */
 const TBL = {
-  Branches: [["order", "#", "num"], ["name_ar", "الاسم", "text", 1], ["name_en", "English", "text"], ["name_bn", "বাংলা", "text"], ["teamId", "الفريق", "team"], ["parent", "تابع لفرع", "parent"], ["monthly", "الهدف الشهري", "num"], ["pin", "الرمز", "text"], ["active", "فعّال", "bool"]],
-  Teams: [["order", "#", "num"], ["name", "الاسم", "text", 1], ["name_en", "English", "text"], ["name_bn", "বাংলা", "text"], ["tag", "الشعار", "text"], ["pin", "رمز المشرف", "text"]],
+  Branches: [["order", "#", "num"], ["name_ar", "الاسم", "text", 1], ["name_en", "English", "text"], ["name_bn", "বাংলা", "text"], ["teamId", "الفريق", "team"], ["parent", "تابع لفرع", "parent"], ["monthly", "الهدف الشهري", "num"], ["active", "فعّال", "bool"]],
+  Teams: [["order", "#", "num"], ["name", "الاسم", "text", 1], ["name_en", "English", "text"], ["name_bn", "বাংলা", "text"], ["tag", "الشعار", "text"]],
   Actions: [["order", "#", "num"], ["ic", "أيقونة", "text"], ["ar", "الاسم", "text", 1], ["en", "English", "text", 1], ["bn", "বাংলা", "text", 1], ["pts", "النقاط", "num"], ["cap", "حد يومي", "num"], ["cat", "الفئة", "cat"], ["proof", "الإثبات", "proof"], ["hint", "ما الإثبات المطلوب؟", "text", 1], ["active", "فعّال", "bool"]],
   Tasks: [["date", "التاريخ", "date"], ["role", "الدور", "role"], ["kind", "النوع", "kind"], ["text", "المهمة", "text", 1], ["order", "#", "num"]]
 };
@@ -184,7 +206,7 @@ function editor(tb) {
 }
 function vSet() {
   const c = D.config, f = (k, l, ty) => `<div><label>${l}</label><input data-cfg="${k}" type="${ty || "text"}" value="${E(c[k])}"></div>`, ta = (k, l) => `<label>${l}</label><textarea data-cfg="${k}" rows="6">${E(c[k] || "")}</textarea>`;
-  return `<div class="card"><h2>⚙️ إعدادات الحملة</h2><div class="grid3">${f("campaignName", "اسم الحملة")}${f("monthTarget", "الهدف الشهري الكلي (ر.ع)", "number")}${f("monthDays", "أيام الشهر", "number")}${f("monthStart", "بداية الشهر", "date")}${f("campaignStart", "بداية المنافسة", "date")}${f("campaignEnd", "نهاية المنافسة", "date")}${f("missionPts", "نقاط المهمة الرئيسية", "number")}${f("ownMax", "أقصى نقاط مقترحة للمبادرة", "number")}${f("adminPin", "رمز الإدارة")}${f("mktPin", "رمز التسويق")}</div>
+  return `<div class="card"><h2>⚙️ إعدادات الحملة</h2><div class="grid3">${f("campaignName", "اسم الحملة")}${f("monthTarget", "الهدف الشهري الكلي (ر.ع)", "number")}${f("monthDays", "أيام الشهر", "number")}${f("monthStart", "بداية الشهر", "date")}${f("campaignStart", "بداية المنافسة", "date")}${f("campaignEnd", "نهاية المنافسة", "date")}${f("missionPts", "نقاط المهمة الرئيسية", "number")}${f("ownMax", "أقصى نقاط مقترحة للمبادرة", "number")}</div>
   <div class="two">${ta("guestMsg_ar", "رسالة العملاء السابقين (عربي) – {name} اسم الضيف، {me} الموظف، {branch} الفرع")}${ta("guestMsg_en", "Past-guest message (English)")}</div>
   <p><button class="btn" id="cfgsave">💾 حفظ الإعدادات</button></p></div>
   ${[["Branches", "🏢 الفروع والرموز والأهداف", "«تابع لفرع» يجمع نقاط الفرع مع الفرع الأم في ترتيب الفريق (مثل عوقد مربع ب)."], ["Teams", "👥 الفرق ورموز المشرفين", ""], ["Actions", "⭐ قائمة النقاط", "غيّر النقاط أو الحد اليومي فتتحدث فوراً. «تلقائي من العقود» تُمنح عند تسجيل حجز جديد."], ["Tasks", "✅ مهام الإشراف والتسويق والإدارة", ""]].map(([tb, h, d]) => `<details class="card" style="padding:12px"><summary style="font-size:17px">${h}</summary><p class="sub">${d}</p>${editor(tb)}</details>`).join("")}`;
@@ -198,7 +220,7 @@ function vHelp() {
   <details open><summary>1) الفكرة باختصار</summary><p>الموظف يسجّل كل عمل يقوم به مع صورة أو ملاحظة، فيأخذ نقاطه فوراً. أنت تتحقق من «التحقق» وتعتمد أو ترفض. والمبيعات تأتي من مصدرين: عقود يسجّلها الفرع (تُوزّع على أيامها، الشهري 30 يوماً)، والأرقام الرسمية من تقرير النظام التي تدخلها الإدارة فتحلّ محل العقود لذلك اليوم.</p></details>
   <details><summary>2) روتينك اليومي (10 دقائق)</summary><ol><li>صباحاً: «المبيعات والعقود» ← أدخل أرقام أمس من تقرير الإيرادات.</li><li>«التحقق»: راجع الصور، حدّد «تحديد الكل» ثم «اعتماد المحدد»، وارفض المشكوك فيه مع السبب.</li><li>«المهام اليومية»: تأكد أن مهمة الغد الرئيسية موجودة، وأضف مهاماً لفرع متأخر.</li><li>انشر لوحة الترتيب في المجموعة (من واجهة التسويق).</li></ol></details>
   <details><summary>3) كيف تُحسب الأرقام؟</summary><p>المحقق = مجموع إيراد الأيام (رسمي إن وُجد، وإلا نصيب العقود). المسار = المحقق حتى أمس ÷ (الهدف ÷ ${D.config.monthDays} × عدد الأيام حتى أمس). المضمون = نصيب الأيام القادمة من العقود المسجّلة. المطلوب يومياً = (الهدف − المحقق − المضمون) ÷ الأيام المتبقية. النقاط: المعتمد + بانتظار التحقق، والمرفوض لا يُحتسب. الفريق يُرتّب بمتوسط نقاط الفرع.</p></details>
-  <details><summary>4) الروابط والرموز</summary><p>رابط الجميع: <b dir="ltr">${E(url)}</b><br>رابط الإدارة: <b dir="ltr">${E(url)}admin.html</b><br>الرموز في «الإعدادات» ← الفروع والفرق.</p></details>
+  <details><summary>4) الروابط والرموز</summary><p>رابط الجميع: <b dir="ltr">${E(url)}</b><br>رابط الإدارة: <b dir="ltr">${E(url)}admin.html</b><br>كل الرموز في تبويب «🔑 رموز الشباب»، ولكل شخص زر 📋 ينسخ له رسالة جاهزة فيها الرابط وطريقة الدخول ورمزه.</p></details>
   <details><summary>5) العقود القائمة</summary><p>العقود الشهرية التي بدأت قبل 7/12 وما زالت سارية: اطلب من كل فرع تسجيلها مرة واحدة كـ«عقد قائم من قبل» بتاريخ بدايتها الحقيقي (بلا نقاط)، حتى يظهر إيرادها اليومي إلى أن تدخل الأرقام الرسمية.</p></details></div>`;
 }
 
@@ -206,7 +228,7 @@ function vHelp() {
 function render() {
   if (!D) return login();
   const C = CP.calc(D), SS = CP.salesStats(D, TD()), pend = pending().length;
-  const body = { over: () => vOver(C, SS), review: vReview, sales: () => vSales(SS), missions: vMissions, rank: () => vRank(C), follow: vFollow, set: vSet, exp: vExp, help: vHelp }[TAB]();
+  const body = { over: () => vOver(C, SS), review: vReview, pins: vPins, sales: () => vSales(SS), missions: vMissions, rank: () => vRank(C), follow: vFollow, set: vSet, exp: vExp, help: vHelp }[TAB]();
   $("#app").innerHTML = hero(CP.dayName(TD(), "ar") + " " + CP.short(TD())) + `<div class="nav"><div class="in">${TABS.map(x => `<button data-t="${x[0]}" class="${TAB === x[0] ? "on" : ""}">${x[1]}${x[0] === "review" && pend ? `<span class="dot">${pend}</span>` : ""}</button>`).join("")}</div></div><main class="wrap wide">${body}</main>`;
   $("#rf").onclick = refresh; const o = $("#out"); if (o) o.onclick = () => { sessionStorage.removeItem("cp-admin"); PIN = ""; D = null; render(); };
   $$("[data-t]").forEach(b => b.onclick = () => { TAB = b.dataset.t; render(); });
@@ -215,6 +237,19 @@ function render() {
 }
 async function review(ids, status, pts, note) { const r = await A("review", { ids, status, pts, reviewNote: note }); if (r.ok) { toast(status === "ok" ? "تم الاعتماد ✅" : status === "rejected" ? "تم الرفض" : "أُعيدت للانتظار"); await refresh(); } else toast("⚠️ " + (r.error || "")); }
 function bind() {
+  $$("[data-cp]").forEach(b => b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(b.dataset.cp); toast("نُسخت الرسالة ✅"); });
+  const us = $("#usave"); if (us) {
+    us.onclick = async () => { const rows = $$("[data-uid]").map(tr => { const o = { id: tr.dataset.uid }; $$("[data-u]", tr).forEach(i => o[i.dataset.u] = i.type === "checkbox" ? (i.checked ? 1 : 0) : i.value.trim()); o.scope = "all"; return o; });
+      if (rows.some(r => r.pin && !/^\d{4,8}$/.test(r.pin))) return toast("الرمز من 4 إلى 8 أرقام");
+      for (const row of rows) await A("upsert", { table: "Users", row }); toast("تم حفظ الرموز ✅"); await refresh(); };
+    $("#uadd").onclick = async () => { await A("upsert", { table: "Users", row: { id: "", name: "اسم", role: "sup", scope: "all", pin: "", active: 1, order: (D.users || []).length + 1 } }); await refresh(); };
+    $$("[data-udel]").forEach(b => b.onclick = async () => { if (!confirm("حذف هذا الشخص؟")) return; await A("remove", { table: "Users", rowId: b.dataset.udel }); await refresh(); });
+    $("#psave").onclick = async () => { const bad = $$("[data-bp],[data-tp],[data-gp]").some(i => !/^\d{4,8}$/.test(i.value.trim())); if (bad) return toast("كل رمز من 4 إلى 8 أرقام");
+      for (const i of $$("[data-bp]")) await A("upsert", { table: "Branches", row: { id: i.dataset.bp, pin: i.value.trim() } });
+      for (const i of $$("[data-tp]")) await A("upsert", { table: "Teams", row: { id: i.dataset.tp, pin: i.value.trim() } });
+      const values = {}; $$("[data-gp]").forEach(i => values[i.dataset.gp] = i.value.trim()); await A("setConfig", { values });
+      if (values.adminPin !== PIN && !(D.users || []).some(u => u.pin === PIN)) { PIN = values.adminPin; sessionStorage.setItem("cp-admin", PIN); }
+      toast("تم حفظ الرموز ✅"); await refresh(); }; }
   const rst = $("#rf_st"); if (rst) { rst.onchange = () => { RF.st = rst.value; render(); }; $("#rf_b").onchange = e => { RF.branch = e.target.value; render(); }; $("#rf_d").onchange = e => { RF.date = e.target.value; render(); };
     $$("[data-rv]").forEach(b => b.onclick = () => { const card = b.closest(".rv"), p = $(".rv-p", card).value, st = b.dataset.rv;
       if (st === "ok" && p === "") return toast("حدد نقاط المبادرة أولاً"); const note = st === "rejected" ? (prompt("سبب الرفض (يظهر للفرع)") || "") : ""; review([card.dataset.id], st, p, note); });

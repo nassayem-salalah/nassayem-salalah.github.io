@@ -217,3 +217,6 @@ summary{font-weight:800;cursor:pointer}
 .wa-btn{background:#25d366;color:#fff;font-weight:800;border-radius:12px;padding:8px 12px;text-decoration:none;font-size:13.5px}
 .gl .x{border:0;background:none;color:var(--mut);font-size:16px}
 html[dir=ltr] body{font-family:Tajawal,"Segoe UI",sans-serif}
+.pin1{display:flex;gap:8px;justify-content:center;direction:ltr;margin:14px auto;max-width:300px}
+.pin1 input{text-align:center;font-size:26px;font-weight:800;letter-spacing:6px}.pin1 .btn{flex:none}
+.roles .role[data-role=user]{grid-column:1/-1;border-style:dashed}
