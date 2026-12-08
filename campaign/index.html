@@ -9,11 +9,11 @@
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=12">
+<link rel="stylesheet" href="cp-theme.css?v=13">
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=12"></script>
+<script src="cp-core.js?v=13"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -162,7 +162,7 @@ const branchOf = id => D.branches.find(b => b.id === id);
 const teamOf = id => D.teams.find(x => x.id === id);
 const myTeamId = () => S ? (S.role === "sales" ? (branchOf(S.id) || {}).teamId : S.role === "sup" ? S.id : "") : "";
 const actsAll = () => D.actions.filter(a => N(a.active) !== 0 || a.active === "").sort((a, b) => N(a.order) - N(b.order));
-const HIDE = ["o1"]; // «مراسلة 10 عملاء» صارت تلقائية من صفحة «عملائي»
+const HIDE = ["o1", "o3", "o5", "o7", "x3"]; // مراسلة العملاء كلها صارت من صفحة «عملائي» (تلقائية)، ويبقى الاتصال
 const acts = () => actsAll().filter(a => a.cat !== "auto" && !HIDE.includes(a.id));
 const TD = () => D.today || CP.today();
 const mainMission = d => CP.missionOf(D, d || TD());
