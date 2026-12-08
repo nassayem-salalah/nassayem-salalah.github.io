@@ -8,7 +8,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=19">
+<link rel="stylesheet" href="cp-theme.css?v=20">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
@@ -29,7 +29,7 @@
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=19"></script>
+<script src="cp-core.js?v=20"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -62,7 +62,7 @@ async function start() {
 async function refresh() { const r = await A("admin"); if (r.ok) { D = r; render(); } }
 const branchName = id => ((D.branches.find(b => b.id === id) || {}).name_ar) || id;
 const pace = v => `<span class="pace ${v >= 1 ? "p-hi" : v >= .8 ? "p-mid" : "p-lo"}">${CP.pct(v)}</span>`;
-const pending = () => (D.entries || []).filter(e => e.status === "pending");
+const pending = () => (D.entries || []).filter(e => e.status === "pending" && e.kind !== "auto");
 
 function barChart(days, vals, target, offDays) {
   const mx = Math.max(target * 1.25, ...vals, 1), w = 560, h = 170, bw = w / days.length;
@@ -267,7 +267,7 @@ function rvCard(e) {
   <button class="btn sm" data-rv="ok">✅ اعتماد</button><button class="btn sm red" data-rv="rejected">✗ رفض</button>${e.status !== "pending" ? `<button class="btn sm sec" data-rv="pending">↺</button>` : ""}</div></div>`;
 }
 function vReview() {
-  const L = (D.entries || []).filter(e => (RF.st === "all" ? e.status !== "void" : e.status === RF.st) && (!RF.branch || e.branchId === RF.branch) && (!RF.date || e.date === RF.date)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 120);
+  const L = (D.entries || []).filter(e => (RF.st === "all" ? e.status !== "void" : e.status === RF.st && !(RF.st === "pending" && e.kind === "auto")) && (!RF.branch || e.branchId === RF.branch) && (!RF.date || e.date === RF.date)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 120);
   const bn = RF.branch ? (D.branches.find(b => b.id === RF.branch) || {}).name_ar : "";
   return `<div class="card"><h2>${bn ? "💡 مبادرات فرع " + E(bn) : "✅ التحقق من الإنجازات"}</h2><p class="sub">النقاط تُحتسب للفرع فور الإرسال، والرفض يُسقطها. كل النقاط محددة مسبقاً (المبادرة الشخصية = ${N(D.config.ownPts) || 5})، ودورك فقط: اعتماد أو رفض. تقدر تعدّل الرقم قبل الاعتماد إذا احتجت.</p>
   <div class="grid3"><div><label>الحالة</label><select id="rf_st">${[["pending", "بانتظار التحقق"], ["ok", "المعتمدة"], ["rejected", "المرفوضة"], ["all", "الكل"]].map(o => `<option value="${o[0]}" ${RF.st === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select></div>
