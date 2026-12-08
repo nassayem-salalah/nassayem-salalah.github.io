@@ -205,14 +205,21 @@
   /* ---------------- revenue: official report + contracts spread per day ----------------
      - الأيام التي لها رقم رسمي من تقرير النظام (جدول Sales) تُؤخذ كما هي.
      - غير ذلك: كل عقد يُوزَّع مبلغه بالتساوي على أيامه (الشهري = 30 يوماً) ويُحتسب لكل يوم نصيبه. */
+  /** الإيراد اليومي لكل فرع:
+      - اليوم الذي له رقم رسمي من تقرير النظام: يؤخذ الرقم الرسمي، ويُضاف فوقه فقط الحجز الجديد المسجَّل بعد تاريخ إدخال الرقم الرسمي
+        (لأن الرقم الرسمي يشمل كل العقود الموجودة وقت أخذه).
+      - اليوم الذي ليس له رقم رسمي: نصيب عقود الفروع موزعة على أيامها (الشهري 30 يوماً). */
+  const muscatDate = iso => { const x = new Date(iso); return isNaN(x) ? "" : new Date(x.getTime() + 4 * 3600e3).toISOString().slice(0, 10); };
   function revenue(D) {
     const c = D.config, m0 = c.monthStart, m1 = addDays(m0, (num(c.monthDays) || 31) - 1);
-    const off = {}, rev = {}, offDays = {};
-    (D.sales || []).forEach(s => { if (s.date >= m0 && s.date <= m1) { off[s.branchId + "|" + s.date] = num(s.amount); offDays[s.date] = 1; } });
+    const off = {}, snap = {}, rev = {}, offDays = {};
+    (D.sales || []).forEach(s => { if (s.date >= m0 && s.date <= m1) { const k = s.branchId + "|" + s.date; off[k] = num(s.amount); snap[k] = (s.updatedAt && muscatDate(s.updatedAt)) || s.date; offDays[s.date] = 1; } });
     Object.keys(off).forEach(k => rev[k] = off[k]);
     (D.contracts || []).forEach(k => {
       if (k.status === "void") return; const per = num(k.perDay) || num(k.amount) / Math.max(1, num(k.days));
-      for (let i = 0; i < num(k.days); i++) { const d = addDays(k.start, i); if (d < m0) continue; if (d > m1) break; const key = k.branchId + "|" + d; if (key in off) continue; rev[key] = (rev[key] || 0) + per; }
+      for (let i = 0; i < num(k.days); i++) { const d = addDays(k.start, i); if (d < m0) continue; if (d > m1) break; const key = k.branchId + "|" + d;
+        if (key in off && !(num(k.isNew) && String(k.createdDate || "") > snap[key])) continue;
+        rev[key] = (rev[key] || 0) + per; }
     });
     return { rev, m0, m1, offDays };
   }
@@ -222,19 +229,20 @@
     for (let i = 0; i < days; i++) { const d = addDays(start, i); if (d >= m0 && d <= m1) n++; }
     return { days: n, amount: days ? amount / days * n : 0, end: addDays(start, days - 1) };
   }
+  /** المؤشرات: الهدف حتى اليوم = الهدف الشهري ÷ أيام الشهر × رقم اليوم؛ المسار = المحقق حتى اليوم ÷ الهدف حتى اليوم */
   function salesStats(D, asOf) {
     const c = D.config, tot = num(c.monthTarget), days = num(c.monthDays) || 31, R = revenue(D);
     let date = asOf || today(); if (date > R.m1) date = R.m1; if (date < R.m0) date = R.m0;
-    const dn = Math.round((new Date(date + "T12:00:00Z") - new Date(R.m0 + "T12:00:00Z")) / 864e5) + 1, left = Math.max(1, days - dn + 1), yday = addDays(date, -1);
+    const dn = Math.round((new Date(date + "T12:00:00Z") - new Date(R.m0 + "T12:00:00Z")) / 864e5) + 1, left = Math.max(1, days - dn), yday = addDays(date, -1);
     const rows = (D.branches || []).map(b => {
       let cum = 0, cumY = 0, secured = 0, todayV = 0;
       for (let d = R.m0; d <= R.m1; d = addDays(d, 1)) { const v = R.rev[b.id + "|" + d] || 0; if (d <= date) cum += v; if (d <= yday) cumY += v; if (d > date) secured += v; if (d === date) todayV = v; }
-      const mt = num(b.monthly), reqY = mt / days * (dn - 1), rem = Math.max(0, mt - cum), needNew = Math.max(0, mt - cum - secured);
-      return { id: b.id, b, cum, cumY, secured, today: todayV, req: reqY, rem, needNew, daily: needNew / left, dailyTarget: mt / days, pct: mt ? cum / mt : 0, vsReq: reqY ? cumY / reqY : 0 };
+      const mt = num(b.monthly), req = mt / days * dn, rem = Math.max(0, mt - cum), needNew = Math.max(0, mt - cum - secured);
+      return { id: b.id, b, cum, cumY, secured, today: todayV, req, rem, needNew, daily: needNew / left, dailyTarget: mt / days, pct: mt ? cum / mt : 0, vsReq: req ? cum / req : 0 };
     });
-    const S = k => rows.reduce((s, r) => s + r[k], 0), reqY = tot / days * (dn - 1);
+    const S = k => rows.reduce((s, r) => s + r[k], 0), req = tot / days * dn;
     const cum = S("cum"), cumY = S("cumY"), secured = S("secured"), needNew = Math.max(0, tot - cum - secured);
-    return { date, yday, dn, days, left, rows, cum, cumY, secured, req: reqY, rem: Math.max(0, tot - cum), needNew, daily: needNew / left, pct: tot ? cum / tot : 0, vsReq: reqY ? cumY / reqY : 0, target: tot, R };
+    return { date, yday, dn, days, left, rows, cum, cumY, secured, req, rem: Math.max(0, tot - cum), needNew, daily: needNew / left, pct: tot ? cum / tot : 0, vsReq: req ? cum / req : 0, target: tot, R };
   }
 
   /* ---------------- team themes (motion & art) ---------------- */

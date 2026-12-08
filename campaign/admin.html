@@ -8,7 +8,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=11">
+<link rel="stylesheet" href="cp-theme.css?v=12">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
@@ -29,7 +29,7 @@
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=11"></script>
+<script src="cp-core.js?v=12"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -82,14 +82,14 @@ function kpiDefs(C, SS) {
     { k: "rev", t: "المحقق حتى اليوم", v: F(SS.cum), s: `من ${F(SS.target)} (${CP.pct(SS.pct)})`,
       src: "تقرير إيرادات النظام (الأرقام الرسمية التي تُدخلها في «المبيعات والعقود»)، وللأيام التي ليس لها رقم رسمي: عقود الفروع موزعة على أيامها.", f: "مجموع إيراد كل يوم من بداية الشهر حتى اليوم",
       head: ["الفرع", "الهدف", "المحقق", "أيام رسمية", "من العقود"], rows: br.map(b => { let o = 0, k = 0; CP.range(SS.R.m0, td).forEach(d => { const v = SS.R.rev[b.id + "|" + d] || 0; if (SS.R.offDays[d] && (D.sales || []).some(s => s.date === d && s.branchId === b.id)) o += v; else k += v; }); return row(b, F(b.monthly), F(o + k), F(o), F(k)); }) },
-    { k: "pace", t: `المسار حتى أمس ${CP.short(SS.yday)}`, v: CP.pct(SS.vsReq), s: `${F(SS.cumY)} من ${F(SS.req)}`, cls: SS.vsReq >= 1 ? "good" : SS.vsReq < .8 ? "bad" : "",
-      src: "نفس مصدر المحقق، حتى نهاية أمس فقط (اليوم لم يكتمل).", f: `المحقق حتى أمس ÷ (الهدف الشهري ÷ ${SS.days} × ${SS.dn - 1} يوم)`,
-      head: ["الفرع", "المطلوب حتى أمس", "المحقق حتى أمس", "المسار"], rows: SS.rows.map(r => row(r.b, F(r.req), F(r.cumY), pace(r.vsReq))) },
+    { k: "pace", t: `المسار حتى اليوم ${CP.short(td)}`, v: CP.pct(SS.vsReq), s: `${F(SS.cum)} من ${F(SS.req)}`, cls: SS.vsReq >= 1 ? "good" : SS.vsReq < .8 ? "bad" : "",
+      src: "نفس مصدر المحقق (الأرقام الرسمية من تقرير النظام + الحجوزات الجديدة بعدها).", f: `المحقق حتى اليوم ÷ الهدف حتى اليوم (الهدف الشهري ÷ ${SS.days} × ${SS.dn} يوم)`,
+      head: ["الفرع", "الهدف حتى اليوم", "المحقق حتى اليوم", "المسار"], rows: SS.rows.map(r => row(r.b, F(r.req), F(r.cum), pace(r.vsReq))) },
     { k: "need", t: "المطلوب يومياً من حجوزات جديدة", v: F(SS.daily), s: `لـ ${SS.left} يوماً · الأصلي ${F(N(D.config.monthTarget) / N(D.config.monthDays))}`,
-      src: "الهدف الشهري لكل فرع (الإعدادات) − المحقق − المضمون القادم من العقود المسجّلة.", f: `(الهدف − المحقق − المضمون) ÷ ${SS.left} يوماً متبقياً`,
+      src: "الهدف الشهري لكل فرع (الإعدادات) − المحقق − المضمون القادم من العقود المسجّلة.", f: `(الهدف − المحقق − المحجوز للأيام القادمة) ÷ ${SS.left} يوماً متبقياً بعد اليوم`,
       head: ["الفرع", "المتبقي", "مضمون قادم", "المطلوب يومياً", "الأصلي"], rows: SS.rows.map(r => row(r.b, F(r.rem), F(r.secured), `<b>${F(r.daily)}</b>`, F(r.dailyTarget))) },
-    { k: "sec", t: "مضمون قادم (عقود)", v: F(SS.secured), s: "حتى نهاية الشهر",
-      src: "العقود التي سجّلتها الفروع وما زالت سارية بعد اليوم.", f: "مجموع (المبلغ اليومي للعقد × أيامه المتبقية داخل الشهر)",
+    { k: "sec", t: "محجوز للأيام القادمة", v: F(SS.secured), s: "حتى نهاية الشهر",
+      src: "الأرقام الرسمية للأيام القادمة من تقرير النظام، والعقود التي سجّلتها الفروع وما زالت سارية.", f: "مجموع إيراد الأيام بعد اليوم حتى نهاية الشهر",
       head: ["الفرع", "مضمون", "عقود سارية"], rows: SS.rows.map(r => row(r.b, F(r.secured), (D.contracts || []).filter(k => k.branchId === r.id && k.status !== "void" && CP.addDays(k.start, N(k.days) - 1) > td).length)) },
     { k: "pts", t: "نقاط اليوم", v: F(C.branches.reduce((s, b) => s + (b.byDay[td] || 0), 0)), s: `المجموع ${F(C.total)}`,
       src: "إدخالات الفروع (المبادرات، المهام، العقود الجديدة، التلقائية من «عملائي»). المعتمد + بانتظار التحقق، والمرفوض لا يُحتسب.", f: "مجموع نقاط إدخالات اليوم",
@@ -145,10 +145,10 @@ function vOver(C, SS) {
   <div class="two"><div class="card"><h2>📈 الإيراد اليومي مقابل الهدف اليومي</h2><p class="sub">العمود الداكن = رقم رسمي من تقرير النظام · الفاتح = من عقود الفروع · الخط = ${F(dailyT)}</p>${barChart(days, vals, dailyT, SS.R.offDays)}</div>
   <div class="card"><h2>🏆 ترتيب الفرق</h2><p class="sub">متوسط نقاط الفرع</p>${C.teams.map((x, i) => `<div class="lb"><div class="n">${i + 1}</div><div class="nm"><b>${(CP.THEMES[x.id] || {}).ic} ${E(x.team.name)} <small class="tb">· ${E(CP.teamBranches(D, x.id))}</small></b><div class="bar"><i data-w="${x.avg / Math.max(1, C.teams[0].avg) * 100}"></i></div></div><div class="pt">${Math.round(x.avg)}</div></div>`).join("")}</div></div>
   ${initByBranch(C)}
-  <div class="card"><h2>🏢 الفروع</h2><p class="sub">المسار = المحقق حتى أمس ÷ (الهدف ÷ ${SS.days} × ${SS.dn - 1}) · المطلوب يومياً = (الهدف − المحقق − المضمون) ÷ ${SS.left}</p><div class="tw"><table>
-  <tr><th>الفرع</th><th>الهدف</th><th>المحقق</th><th>%</th><th>المسار</th><th>اليوم</th><th>مضمون</th><th>المتبقي</th><th>المطلوب يومياً</th><th>النقاط</th><th>⏳</th></tr>
-  ${SS.rows.map(r => `<tr><td><b>${E(r.b.name_ar)}</b></td><td>${F(r.b.monthly)}</td><td>${F(r.cum)}</td><td>${CP.pct(r.pct)}</td><td>${pace(r.vsReq)}</td><td>${F(r.today, 1)}</td><td>${F(r.secured)}</td><td>${F(r.rem)}</td><td><b>${F(r.daily)}</b></td><td>${Math.round(C.byId[r.id].pts)}</td><td>${C.byId[r.id].pendCount || ""}</td></tr>`).join("")}
-  <tr style="font-weight:800;background:var(--soft)"><td>الإجمالي</td><td>${F(SS.target)}</td><td>${F(SS.cum)}</td><td>${CP.pct(SS.pct)}</td><td>${pace(SS.vsReq)}</td><td>${F(SS.rows.reduce((s, r) => s + r.today, 0), 1)}</td><td>${F(SS.secured)}</td><td>${F(SS.rem)}</td><td>${F(SS.daily)}</td><td>${Math.round(C.total)}</td><td>${pending().length || ""}</td></tr></table></div></div>`;
+  <div class="card"><h2>🏢 الفروع</h2><p class="sub">الهدف حتى اليوم = الهدف الشهري ÷ ${SS.days} × ${SS.dn} · المسار = المحقق ÷ الهدف حتى اليوم · المطلوب يومياً = (الهدف − المحقق − المحجوز للأيام القادمة) ÷ ${SS.left}</p><div class="tw"><table>
+  <tr><th>الفرع</th><th>الهدف الشهري</th><th>المحقق</th><th>% من الشهر</th><th>الهدف حتى اليوم</th><th>المسار</th><th>اليوم</th><th>المتبقي</th><th>المطلوب يومياً</th><th>النقاط</th><th>⏳</th></tr>
+  ${SS.rows.map(r => `<tr><td><b>${E(r.b.name_ar)}</b></td><td>${F(r.b.monthly)}</td><td>${F(r.cum)}</td><td>${CP.pct(r.pct)}</td><td>${F(r.req)}</td><td>${pace(r.vsReq)}</td><td>${F(r.today, 1)}</td><td>${F(r.rem)}</td><td><b>${F(r.daily)}</b></td><td>${Math.round(C.byId[r.id].pts)}</td><td>${C.byId[r.id].pendCount || ""}</td></tr>`).join("")}
+  <tr style="font-weight:800;background:var(--soft)"><td>الإجمالي</td><td>${F(SS.target)}</td><td>${F(SS.cum)}</td><td>${CP.pct(SS.pct)}</td><td>${F(SS.req)}</td><td>${pace(SS.vsReq)}</td><td>${F(SS.rows.reduce((s, r) => s + r.today, 0), 1)}</td><td>${F(SS.rem)}</td><td>${F(SS.daily)}</td><td>${Math.round(C.total)}</td><td>${pending().length || ""}</td></tr></table></div></div>`;
 }
 
 /* ---------- customers (past guests) ---------- */
@@ -195,7 +195,7 @@ function groupMsg() {
   const idle = D.branches.filter(b => !(C.byId[b.id].byDay[yd] > 0)).map(b => b.name_ar);
   return `🏆 «${D.config.campaignName}» – نتائج أمس ${CP.short(yd)}\n\n` + C.teams.map((x, i) => `${medals[i] || ""} ${x.team.name} (${CP.teamBranches(D, x.id)}): ${Math.round(x.avg)} نقطة`).join("\n") +
     `\n\n⭐ نجم أمس: ${top && top.byDay[yd] ? top.name.name_ar + " بـ " + Math.round(top.byDay[yd]) + " نقطة" : "—"}` + (idle.length ? `\n⚠️ لم يسجّل أي إنجاز أمس: ${idle.join("، ")}` : "\n✅ كل الفروع سجّلت إنجازات أمس") +
-    `\n\n💰 المبيعات حتى أمس: ${F(SS.cumY)} من ${F(SS.req)} ر.ع (${CP.pct(SS.vsReq)})\n\nيلا يا أبطال… ختامها مسك 🌴`;
+    `\n\n💰 المبيعات حتى اليوم: ${F(SS.cum)} من ${F(SS.req)} ر.ع (${CP.pct(SS.vsReq)})\n\nيلا يا أبطال… ختامها مسك 🌴`;
 }
 
 /* ---------- review ---------- */
@@ -256,6 +256,9 @@ function vSales(SS) {
   <label>التاريخ</label><input type="date" id="sd" value="${dd}" style="max-width:220px"><div class="tw" style="margin-top:10px"><table><tr><th>الفرع</th><th>الرسمي (ر.ع)</th><th>من عقود الفرع</th><th>الهدف اليومي</th></tr>
   ${br.map(b => `<tr><td><b>${E(b.name_ar)}</b></td><td><input class="cell-in" type="number" step="0.001" data-b="${b.id}" value="${cur[b.id] === undefined ? "" : N(cur[b.id])}"></td><td>${F(fromK(b.id), 1)}</td><td>${F(N(b.monthly) / N(D.config.monthDays))}</td></tr>`).join("")}</table></div>
   <p><button class="btn" id="ssave">💾 حفظ أرقام ${CP.short(dd)}</button></p></div>
+  <div class="card"><h2>📥 رفع الإيراد لعدة أيام دفعة واحدة</h2><p class="sub">ارفع ملف CSV (التاريخ، الفرع، الإيراد) أو الصقه هنا. يُحفظ كرقم رسمي لكل فرع ولكل يوم.</p>
+  <input type="file" id="rv_f" accept=".csv,.txt"><textarea id="rv_t" rows="4" placeholder="2026-12-08,الحصيلة,240" style="margin-top:8px"></textarea>
+  <p><button class="btn" id="rv_go">📥 رفع الأرقام</button> <span class="mut" id="rv_s"></span></p></div>
   <div class="card"><h2>📄 عقود الفروع</h2><p class="sub">كل عقد يوزَّع على أيامه (الشهري 30 يوماً). 🆕 = حجز جديد يأخذ نقاطاً.</p><div class="tw"><table><tr><th>التسجيل</th><th>الفرع</th><th>النوع</th><th>المبلغ</th><th>الأيام</th><th>من → إلى</th><th>يومياً</th><th>الضيف / الشقة</th><th>الموظف</th><th></th></tr>
   ${K.map(k => `<tr style="${k.status === "void" ? "opacity:.4;text-decoration:line-through" : ""}"><td>${CP.short(k.createdDate)}</td><td>${E(branchName(k.branchId))}</td><td>${{ night: "يومي", week: "أسبوعي", month: "شهري" }[k.kind] || "أخرى"}${N(k.isNew) ? " 🆕" : ""}</td><td>${F(k.amount, 3)}</td><td>${k.days}</td><td>${CP.short(k.start)} → ${CP.short(k.end)}</td><td>${F(k.perDay, 3)}</td><td>${E(k.guest || "")} ${k.unit ? "#" + E(k.unit) : ""}</td><td>${E(k.by || "")}</td><td>${k.status !== "void" ? `<button class="btn red sm" data-vk="${k.id}">إلغاء</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="10" class="mut">لا يوجد</td></tr>`}</table></div></div>`;
 }
@@ -388,6 +391,18 @@ function bind() {
     $("#aadd").onclick = async () => { const aid = $("#aa").value, note = $("#an").value.trim(); if (!note) return toast("اكتب العنوان أو الملاحظة");
       const r = await A("submit", { branchId: $("#ab").value, date: $("#ad").value, kind: aid === "own" ? "own" : "action", refId: aid, title: note, note: "أُضيف من الإدارة: " + note });
       if (r.ok) { toast("أُضيف ✅"); await refresh(); } else toast("⚠️ " + r.error); }; }
+  const rvf = $("#rv_f"); if (rvf) { rvf.onchange = async () => { if (rvf.files[0]) $("#rv_t").value = (await rvf.files[0].text()).replace(/^\uFEFF/, ""); };
+    $("#rv_go").onclick = async () => {
+      const yr = (D.config.monthStart || "2026-12-01").slice(0, 4), rows = [], bad = [];
+      $("#rv_t").value.split(/\r?\n/).forEach(line => { const p = line.split(/[,\t;]/).map(x => x.trim()); if (p.length < 3) return;
+        let d = p[0]; const m = d.match(/^(\d{1,2})[\/.-](\d{1,2})$/); if (m) d = `${yr}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+        if (!/^\d{4}-\d\d-\d\d$/.test(d)) return; const b = D.branches.find(x => x.id === p[1] || x.name_ar === p[1] || BRMAP[p[1]] === x.id || p[1].replace(/[-\d\s]+$|^[\d\s-]+|^بناية\s*/g, "").trim() === x.name_ar);
+        const v = Number(String(p[2]).replace(/,/g, "")); if (!b || isNaN(v)) { bad.push(line); return; } rows.push({ date: d, branchId: b.id, amount: v }); });
+      if (!rows.length) return toast("لا توجد أسطر صحيحة");
+      if (!confirm(`رفع ${rows.length} رقماً؟${bad.length ? "\n(" + bad.length + " سطر لم يُفهم وسيُتجاهل)" : ""}`)) return;
+      $("#rv_s").textContent = "جارٍ الرفع…"; const r = await A("saveSales", { rows });
+      if (r.ok) { $("#rv_s").textContent = `✅ تم رفع ${rows.length} رقماً`; toast("تم الرفع ✅"); await refresh(); } else $("#rv_s").textContent = "⚠️ " + (r.error || "");
+    }; }
   const sd = $("#sd"); if (sd) { sd.onchange = () => { salesDate = sd.value; render(); };
     $("#ssave").onclick = async () => { const rows = $$("[data-b]").map(i => ({ date: salesDate, branchId: i.dataset.b, amount: i.value })); const r = await A("saveSales", { rows }); if (r.ok) { toast("تم حفظ الأرقام ✅"); await refresh(); } else toast("⚠️"); };
     $$("[data-vk]").forEach(b => b.onclick = async () => { if (!confirm("إلغاء هذا العقد؟")) return; const r = await A("voidContract", { contractId: b.dataset.vk }); if (r.ok) await refresh(); }); }

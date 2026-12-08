@@ -9,11 +9,11 @@
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=11">
+<link rel="stylesheet" href="cp-theme.css?v=12">
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=11"></script>
+<script src="cp-core.js?v=12"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -51,7 +51,7 @@ ar: { title: "ختامها مسك",
   nights: "عدد الأيام", amount: "المبلغ الكامل للعقد (ر.ع)", start: "تاريخ بداية الإقامة", isNew: "حجز جديد (يحصل على نقاط)", isOld: "عقد قائم من قبل (تسجيل فقط بلا نقاط)",
   guest: "اسم الضيف (اختياري)", unit: "رقم الشقة", ref: "رقم العقد (اختياري)", cPhoto: "📷 صورة العقد", perDay: "يُحتسب يومياً", inDec: "يدخل في ديسمبر", period: "المدة", saveSale: "حفظ العقد",
   myContracts: "عقود الفرع", none: "لا يوجد", todayRev: "إيراد اليوم", secured: "مضمون حتى نهاية الشهر",
-  tTarget: "هدف الشهر", tDone: "المحقق", tLeft: "المتبقي", tDaily: "المطلوب يومياً من حجوزات جديدة", tOrig: "الهدف اليومي الأصلي", tReq: "المطلوب حتى أمس", tPace: "مسارك حتى أمس",
+  tTarget: "هدف الشهر", tDone: "المحقق", tLeft: "المتبقي", tDaily: "المطلوب يومياً من حجوزات جديدة", tOrig: "الهدف اليومي الأصلي", tReq: "الهدف حتى اليوم", tPace: "مسارك حتى اليوم",
   lvl_crit: "يحتاج دفعة قوية", lvl_near: "قريب من المسار", lvl_top: "فوق المسار 🔥", howWin: "كيف تنجح وتتفوّق؟",
   team: "الفرق", branches: "الفروع", teamNote: "الفريق يُرتَّب بمتوسط نقاط الفرع (للعدالة)", avg: "متوسط", pend: "بانتظار التحقق",
   err: { proof: "أرفق صورة أو اكتب ملاحظة", photo: "هذه المهمة تحتاج صورة إثبات", cap: "وصلت للحد اليومي لهذه المهمة", done: "أرسلت هذه المهمة من قبل", title: "اكتب عنوان المبادرة", locked: "لا يمكن الإلغاء الآن", amount: "اكتب المبلغ", days: "اكتب عدد الأيام", start: "تاريخ البداية غير صحيح", forbidden: "غير مسموح", pin: "انتهت الجلسة، ادخل من جديد", net: "تعذّر الاتصال، حاول مرة أخرى" } },
@@ -79,7 +79,7 @@ en: { title: "Khitamuha Misk",
   nights: "Number of days", amount: "Full contract amount (OMR)", start: "Stay start date", isNew: "New booking (earns points)", isOld: "Existing contract (record only, no points)",
   guest: "Guest name (optional)", unit: "Apartment no.", ref: "Contract no. (optional)", cPhoto: "📷 Contract photo", perDay: "Counted per day", inDec: "Inside December", period: "Period", saveSale: "Save contract",
   myContracts: "Branch contracts", none: "None", todayRev: "Revenue today", secured: "Secured until month end",
-  tTarget: "Month target", tDone: "Achieved", tLeft: "Remaining", tDaily: "Needed daily from new bookings", tOrig: "Original daily target", tReq: "Required until yesterday", tPace: "Your pace until yesterday",
+  tTarget: "Month target", tDone: "Achieved", tLeft: "Remaining", tDaily: "Needed daily from new bookings", tOrig: "Original daily target", tReq: "Target until today", tPace: "Your pace until today",
   lvl_crit: "Needs a strong push", lvl_near: "Close to track", lvl_top: "Above track 🔥", howWin: "How to succeed and lead",
   team: "Teams", branches: "Branches", teamNote: "Teams are ranked by average points per branch (fair)", avg: "avg", pend: "waiting",
   err: { proof: "Add a photo or a note", photo: "This task needs a photo", cap: "Daily limit reached for this task", done: "Already sent", title: "Write the initiative title", locked: "Can't cancel now", amount: "Enter the amount", days: "Enter the days", start: "Wrong start date", forbidden: "Not allowed", pin: "Session ended, log in again", net: "Connection failed, try again" } },
@@ -107,7 +107,7 @@ bn: { title: "খতামুহা মিস্ক",
   nights: "দিনের সংখ্যা", amount: "চুক্তির মোট টাকা (রিয়াল)", start: "থাকা শুরুর তারিখ", isNew: "নতুন বুকিং (পয়েন্ট পাবে)", isOld: "আগের চলমান চুক্তি (শুধু রেকর্ড, পয়েন্ট নেই)",
   guest: "অতিথির নাম (ঐচ্ছিক)", unit: "অ্যাপার্টমেন্ট নং", ref: "চুক্তি নং (ঐচ্ছিক)", cPhoto: "📷 চুক্তির ছবি", perDay: "প্রতিদিন গণনা", inDec: "ডিসেম্বরের মধ্যে", period: "মেয়াদ", saveSale: "চুক্তি সেভ করুন",
   myContracts: "শাখার চুক্তি", none: "নেই", todayRev: "আজকের আয়", secured: "মাস শেষ পর্যন্ত নিশ্চিত",
-  tTarget: "মাসের টার্গেট", tDone: "অর্জিত", tLeft: "বাকি", tDaily: "নতুন বুকিং থেকে দৈনিক প্রয়োজন", tOrig: "মূল দৈনিক টার্গেট", tReq: "গতকাল পর্যন্ত প্রয়োজন", tPace: "গতকাল পর্যন্ত আপনার গতি",
+  tTarget: "মাসের টার্গেট", tDone: "অর্জিত", tLeft: "বাকি", tDaily: "নতুন বুকিং থেকে দৈনিক প্রয়োজন", tOrig: "মূল দৈনিক টার্গেট", tReq: "আজ পর্যন্ত টার্গেট", tPace: "আজ পর্যন্ত আপনার গতি",
   lvl_crit: "জোরালো চেষ্টা দরকার", lvl_near: "ট্র্যাকের কাছাকাছি", lvl_top: "ট্র্যাকের উপরে 🔥", howWin: "কীভাবে সফল হবেন ও এগিয়ে থাকবেন",
   team: "দল", branches: "শাখা", teamNote: "দলের র‍্যাঙ্ক শাখাপ্রতি গড় পয়েন্টে", avg: "গড়", pend: "অপেক্ষায়",
   err: { proof: "ছবি বা নোট দিন", photo: "এই কাজের জন্য ছবি দরকার", cap: "এই কাজের আজকের সীমা পূর্ণ", done: "আগেই পাঠানো হয়েছে", title: "উদ্যোগের নাম লিখুন", locked: "এখন বাতিল করা যাবে না", amount: "টাকার পরিমাণ লিখুন", days: "দিনের সংখ্যা লিখুন", start: "শুরুর তারিখ ভুল", forbidden: "অনুমতি নেই", pin: "আবার লগইন করুন", net: "সংযোগ হয়নি, আবার চেষ্টা করুন" } }
@@ -162,7 +162,8 @@ const branchOf = id => D.branches.find(b => b.id === id);
 const teamOf = id => D.teams.find(x => x.id === id);
 const myTeamId = () => S ? (S.role === "sales" ? (branchOf(S.id) || {}).teamId : S.role === "sup" ? S.id : "") : "";
 const actsAll = () => D.actions.filter(a => N(a.active) !== 0 || a.active === "").sort((a, b) => N(a.order) - N(b.order));
-const acts = () => actsAll().filter(a => a.cat !== "auto");
+const HIDE = ["o1"]; // «مراسلة 10 عملاء» صارت تلقائية من صفحة «عملائي»
+const acts = () => actsAll().filter(a => a.cat !== "auto" && !HIDE.includes(a.id));
 const TD = () => D.today || CP.today();
 const mainMission = d => CP.missionOf(D, d || TD());
 const myEntries = () => ((MINE && MINE.entries) || D.entries || []).filter(e => e.branchId === S.id);
@@ -393,7 +394,7 @@ function minCard() {
 }
 function viewToday(C) {
   const nm = NAME(), m = mainMission(), ex = extraMissions(S.id).filter(x => !N(x.required));
-  const fav = ["o1", "o2", "r1", "p2", "g1", "k1"].map(id => D.actions.find(a => a.id === id)).filter(Boolean);
+  const fav = ["o2", "x4", "r1", "p2", "g1", "k1"].map(id => D.actions.find(a => a.id === id)).filter(Boolean);
   return salesHero(C) + `<main class="wrap stagger">
   <div class="card hello"><div class="hl">${nm ? `<b>${t("hi")} ${E(nm)} 👋 <button class="pill sm" id="nmed" title="✏️">✏️</button></b>` : `<b>${t("hi")} 👋</b>`}<p>✨ ${E(quote(nm + S.id))}</p></div>
   ${nm ? "" : `<div class="nmrow"><input id="nm" placeholder="${E(t("yourName"))}"><button class="btn sm" id="nmsave">${t("save")}</button></div>`}</div>
@@ -643,7 +644,7 @@ function viewTarget(C) {
   <div class="card c"><div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">${ring(row.pct, col)}<div style="text-align:start"><span class="tag ${lvl === "top" ? "ok" : lvl === "near" ? "amb" : "red"}">${t("lvl_" + lvl)}</span>
   <div style="font-size:30px;font-weight:800;margin-top:6px">${F(row.cum)} <small class="mut" style="font-size:15px">/ ${F(b.monthly)} ر.ع</small></div><div class="mut">${t("tPace")}: <b>${CP.pct(row.vsReq)}</b></div></div></div></div>
   <div class="kpis"><div class="kpi"><small>${t("tDaily")}</small><b style="color:var(--p)">${F(row.daily)}</b><span class="mut">ر.ع × ${SS.left}</span></div><div class="kpi"><small>${t("tOrig")}</small><b>${F(row.dailyTarget)}</b><span class="mut">ر.ع</span></div>
-  <div class="kpi"><small>${t("secured")}</small><b>${F(row.secured)}</b><span class="mut">ر.ع</span></div><div class="kpi"><small>${t("tReq")}</small><b>${F(row.req)}</b><span class="mut">${t("tDone")} ${F(row.cumY)}</span></div></div>
+  <div class="kpi"><small>${t("secured")}</small><b>${F(row.secured)}</b><span class="mut">ر.ع</span></div><div class="kpi"><small>${t("tReq")}</small><b>${F(row.req)}</b><span class="mut">${t("tDone")} ${F(row.cum)}</span></div></div>
   <div class="card"><h2>🚀 ${t("howWin")}</h2>${COACH[lvl][LANG].map((s, i) => `<div class="step"><i>${i + 1}</i><div>${E(s)}</div></div>`).join("")}</div></main>` + tabs(SALES_TABS);
 }
 
