@@ -8,7 +8,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=17">
+<link rel="stylesheet" href="cp-theme.css?v=18">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
@@ -29,7 +29,7 @@
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=17"></script>
+<script src="cp-core.js?v=18"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -128,6 +128,33 @@ function kpiDefs(C, SS) {
       src: "«أرقام اليوم» التي يعبّئها كل فرع في تبويب «العقود».", f: "الأرقام كما أدخلها الفرع",
       head: ["الفرع", "شقق فاضية", "استفسارات", "حجوزات", "Booking"], rows: br.map(b => { const x = dl.find(y => y.branchId === b.id) || {}; return row(b, x.vac ?? "—", x.inq ?? "—", x.book ?? "—", x.bk ?? "—"); }) }
   ];
+}
+/* اختيار/تعديل مهمة إلزامية من مبادرات موجودة */
+function reqOptions() {
+  const o = REQ_TASKS.map((x, i) => ({ k: "r" + i, g: "مهام إلزامية جاهزة", l: x[0] + " " + x[1], ar: x[1], en: x[2], bn: x[3], proof: x[4] }));
+  D.actions.filter(a => a.cat !== "auto" && N(a.active) !== 0).forEach(a => o.push({ k: "a" + a.id, g: "مبادرات قائمة النقاط", l: (a.ic || "") + " " + a.ar, ar: a.ar, en: a.en || a.ar, bn: a.bn || a.ar, proof: "صورة" }));
+  return o;
+}
+function openReqPick(mid) {
+  const m = mid ? D.missions.find(x => x.id === mid) : null, opts = reqOptions(), groups = [...new Set(opts.map(x => x.g))];
+  const old = $("#km"); if (old) old.remove();
+  const box = document.createElement("div"); box.className = "modal"; box.id = "km";
+  box.innerHTML = `<div class="box"><h2>${m ? "✏️ تعديل المهمة الإلزامية" : "➕ مهمة إلزامية يدوية"}</h2>
+  ${m ? `<p class="sub">${E(branchName(m.scope))} · ${CP.short(m.date)} ${CP.dayName(m.date, "ar")}</p>` : `<div class="grid3"><div><label>الفرع</label><select id="rp_b">${D.branches.map(b => `<option value="${b.id}" ${b.id === "b4" ? "selected" : ""}>${E(b.name_ar)}</option>`).join("")}</select></div><div><label>التاريخ</label><input type="date" id="rp_d" value="${TD()}"></div></div>`}
+  <label>اختر من المبادرات</label><select id="rp_s"><option value="">— أو اكتب مهمة خاصة بالأسفل —</option>${groups.map(g => `<optgroup label="${g}">${opts.filter(x => x.g === g).map(x => `<option value="${x.k}">${E(x.l)}</option>`).join("")}</optgroup>`).join("")}</select>
+  <label>أو اكتب مهمة خاصة (عربي)</label><input id="rp_t" placeholder="مثال: زيارة شركة المقاولات المجاورة" value="">
+  <div class="grid3"><div><label>الإثبات المطلوب</label><input id="rp_pr" value="صورة"></div><div><label>النقاط</label><input type="number" id="rp_p" value="${m ? N(m.pts) : 8}"></div></div>
+  <p><button class="btn block" id="rp_go">💾 حفظ</button></p><button class="btn sec block" id="kx">إلغاء</button></div>`;
+  document.body.appendChild(box); box.onclick = e => { if (e.target === box || e.target.id === "kx") box.remove(); };
+  $("#rp_s").onchange = () => { const x = opts.find(o => o.k === $("#rp_s").value); if (x) { $("#rp_t").value = ""; $("#rp_pr").value = x.proof; } };
+  $("#rp_go").onclick = async () => {
+    const x = opts.find(o => o.k === $("#rp_s").value), custom = $("#rp_t").value.trim();
+    if (!x && !custom) return toast("اختر مبادرة أو اكتب مهمة");
+    const bid = m ? m.scope : $("#rp_b").value, d = m ? m.date : $("#rp_d").value; if (!d) return toast("حدد التاريخ");
+    const ar = x ? x.ar : custom, en = x ? x.en : custom, bn = x ? x.bn : custom;
+    const row = { id: m ? m.id : "rq_" + bid + "_" + d.replace(/-/g, "") + "_m" + Date.now().toString(36), date: d, scope: bid, main: 0, required: 1, mult: 1, pts: N($("#rp_p").value) || 8, title_ar: ar, title_en: en, title_bn: bn, goal_ar: "الإثبات: " + ($("#rp_pr").value || "صورة"), goal_en: "Proof required", goal_bn: "প্রমাণ দিন", steps_ar: "", script: "", by: "admin", active: 1 };
+    $("#rp_go").disabled = true; const r = await A("upsert", { table: "Missions", row });
+    if (r && r.ok) { box.remove(); toast("تم الحفظ ✅"); await refresh(); } else { $("#rp_go").disabled = false; toast("⚠️ تعذّر الحفظ"); } };
 }
 function openInit(sel) {
   const old = $("#km"); if (old) old.remove();
@@ -305,9 +332,9 @@ function vMissions() {
   <div class="card" style="border:2px solid var(--red)"><h2>🔴 خطة المبادرات الإلزامية لفرع</h2><p class="sub">مهمتان إلزاميتان كل يوم (تقدر تغيّر العدد) لفرع يحتاج تحريكاً (${REQ_TASKS.length} مهمة متنوعة تتكرر بالتناوب). تظهر للفرع أعلى صفحة «اليوم» بعلامة «إلزامية»، وكل مهمة لم تُنجز تظهر له ولك كـ«فائتة».</p>
   <div class="grid3"><div><label>الفرع</label><select id="rq_b">${D.branches.map(b => `<option value="${b.id}" ${b.id === "b4" ? "selected" : ""}>${E(b.name_ar)}</option>`).join("")}</select></div><div><label>من</label><input type="date" id="rq_f" value="${TD()}"></div><div><label>إلى</label><input type="date" id="rq_t" value="${D.config.campaignEnd}"></div></div>
   <div class="grid3"><div><label>نقاط كل مهمة</label><input type="number" id="rq_p" value="8"></div><div><label>عدد المهام يومياً</label><select id="rq_n"><option>1</option><option selected>2</option><option>3</option></select></div><div style="align-self:end"><button class="btn red block" id="rq_go">📌 تطبيق الخطة</button></div></div>
-  <details style="margin-top:10px"><summary>المهام (${REQ_TASKS.length})</summary>${REQ_TASKS.map((x, i) => `<div class="step"><i>${i + 1}</i><div>${x[0]} ${E(x[1])} <small class="mut">· الإثبات: ${E(x[4])}</small></div></div>`).join("")}</details></div>
+  <p style="margin:10px 0 0"><button class="btn sec" id="rq_man">✏️ أحدد المهام بنفسي (اختيار من المبادرات)</button></p><details style="margin-top:10px"><summary>المهام (${REQ_TASKS.length})</summary>${REQ_TASKS.map((x, i) => `<div class="step"><i>${i + 1}</i><div>${x[0]} ${E(x[1])} <small class="mut">· الإثبات: ${E(x[4])}</small></div></div>`).join("")}</details></div>
   <div class="card"><h2>📅 المهام</h2><div class="tw"><table><tr><th>التاريخ</th><th>النوع</th><th>لمن</th><th>المهمة</th><th>النقاط</th><th>أنجزها</th><th>من</th><th></th></tr>
-  ${L.map(m => { const n = (D.entries || []).filter(e => e.refId === m.id && ["ok", "pending"].includes(e.status)).length; return `<tr><td>${CP.short(m.date)} ${CP.dayName(m.date, "ar")}</td><td>${N(m.main) ? '<span class="tag ok">رئيسية</span>' : N(m.required) ? '<span class="tag red">إلزامية</span>' : "إضافية"}${N(m.mult) > 1 ? " ×" + m.mult : ""}</td><td>${E(scopeName(m.scope))}</td><td style="white-space:normal;text-align:start"><b>${E(m.title_ar)}</b><br><small class="mut">${E(m.goal_ar || "")}</small></td><td>${N(m.pts)}</td><td>${n}</td><td>${m.by === "admin" ? "الإدارة" : "مشرف"}</td><td><button class="btn red sm" data-rmm="${m.id}">حذف</button></td></tr>`; }).join("")}</table></div></div>`;
+  ${L.map(m => { const n = (D.entries || []).filter(e => e.refId === m.id && ["ok", "pending"].includes(e.status)).length; return `<tr><td>${CP.short(m.date)} ${CP.dayName(m.date, "ar")}</td><td>${N(m.main) ? '<span class="tag ok">رئيسية</span>' : N(m.required) ? '<span class="tag red">إلزامية</span>' : "إضافية"}${N(m.mult) > 1 ? " ×" + m.mult : ""}</td><td>${E(scopeName(m.scope))}</td><td style="white-space:normal;text-align:start"><b>${E(m.title_ar)}</b><br><small class="mut">${E(m.goal_ar || "")}</small></td><td>${N(m.pts)}</td><td>${n}</td><td>${m.by === "admin" ? "الإدارة" : "مشرف"}</td><td>${N(m.required) ? `<button class="btn sec sm" data-edm="${m.id}">✏️ تعديل</button> ` : ""}<button class="btn red sm" data-rmm="${m.id}">حذف</button></td></tr>`; }).join("")}</table></div></div>`;
 }
 
 /* ---------- points ---------- */
@@ -457,6 +484,8 @@ function bind() {
     rq.disabled = false; rq.textContent = "📌 تطبيق الخطة";
     if (fail) { toast("⚠️ فشلت " + fail + " مهمة، اضغط التطبيق مرة ثانية"); await refresh(); return; }
     toast("تمت إضافة الخطة ✅"); await refresh(); };
+  const rm = $("#rq_man"); if (rm) rm.onclick = () => openReqPick();
+  $$("[data-edm]").forEach(b => b.onclick = () => openReqPick(b.dataset.edm));
   const mg = $("#mm_go"); if (mg) mg.onclick = async () => { const v = id => $(id).value.trim(); if (!v("#mm_t")) return toast("اكتب عنوان المهمة");
     const r = await A("addMission", { date: v("#mm_d"), scope: v("#mm_s"), main: v("#mm_main") === "1", title_ar: v("#mm_t"), title_en: v("#mm_te"), title_bn: v("#mm_tb"), goal_ar: v("#mm_g"), goal_en: v("#mm_ge"), goal_bn: v("#mm_gb"), steps_ar: v("#mm_st"), script: v("#mm_sc"), pts: v("#mm_p"), mult: v("#mm_x") });
     if (r.ok) { toast("أُضيفت ✅"); await refresh(); } else toast("⚠️ " + r.error); };
