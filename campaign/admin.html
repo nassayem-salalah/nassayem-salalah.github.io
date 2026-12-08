@@ -8,7 +8,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=14">
+<link rel="stylesheet" href="cp-theme.css?v=15">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
@@ -29,14 +29,19 @@
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=14"></script>
+<script src="cp-core.js?v=15"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
 let D = null, PIN = sessionStorage.getItem("cp-admin") || "", TAB = "over", salesDate = "", sheetUrl = "", RF = { st: "pending", branch: "", date: "" };
 const toast = m => { const x = document.createElement("div"); x.className = "toast"; x.textContent = m; document.body.appendChild(x); setTimeout(() => x.remove(), 2400); };
-const A = (action, data) => CP.api(action, Object.assign({ role: "admin", id: "all", pin: PIN, by: "الإدارة" }, data || {}));
+const A = async (action, data) => {
+  const r = await CP.api(action, Object.assign({ role: "admin", id: "all", pin: PIN, by: "الإدارة" }, data || {})).catch(() => ({ ok: false, error: "net" }));
+  if (r && r.error === "pin" && action !== "admin") { PIN = ""; sessionStorage.removeItem("cp-admin"); D = null; login(false, "الرمز تغيّر أو انتهت الجلسة، أدخل الرمز الجديد"); }
+  if (r && r.error === "net") toast("⚠️ تعذّر الاتصال، حاول مرة أخرى");
+  return r;
+};
 const TD = () => (D && D.today) || CP.today();
 const REQ_TASKS = [["📲", "مراسلة 10 ضيوف سابقين بعروض ديسمبر من صفحة «راسل العملاء»", "Message 10 past guests with the December offers from the «Message past guests» page", "«পুরনো অতিথিদের মেসেজ» পেজ থেকে ১০ জন পুরনো অতিথিকে ডিসেম্বরের অফার পাঠান", "لقطة شاشة للمحادثات"], ["🚶", "زيارة جهتين قريبتين من الفرع (شركة، ورشة، مدرسة) وترك كرت الفرع", "Visit 2 places near the branch (company, workshop, school) and leave the branch card", "শাখার কাছের ২টি প্রতিষ্ঠানে (কোম্পানি, ওয়ার্কশপ, স্কুল) গিয়ে কার্ড দিন", "صورة من كل زيارة"], ["🎥", "تصوير شقتين شاغرتين فيديو 15 ثانية ونشرهما في الحالة و3 مجموعات", "Film 2 vacant units (15-second video) and post them on status and in 3 groups", "২টি খালি অ্যাপার্টমেন্টের ১৫ সেকেন্ডের ভিডিও করে স্ট্যাটাস ও ৩টি গ্রুপে দিন", "لقطة من النشر"], ["🔄", "الاتصال بكل ضيف تنتهي إقامته خلال 3 أيام وعرض التمديد عليه", "Call every guest whose stay ends within 3 days and offer an extension", "৩ দিনের মধ্যে যাদের থাকা শেষ তাদের সবাইকে ফোন করে মেয়াদ বাড়ানোর অফার দিন", "أسماء الضيوف والنتيجة"], ["🏭", "مراسلة 5 شركات في ريسوت أو المنطقة الحرة بعرض سكن الموظفين الشهري", "Message 5 companies in Raysut or the Free Zone with the monthly staff housing offer", "রাইসুত বা ফ্রি জোনের ৫টি কোম্পানিকে কর্মীদের মাসিক থাকার অফার পাঠান", "لقطة شاشة"], ["📌", "تعليق إعلان عرض 99 ريال في 3 أماكن قريبة (سوبرماركت، مغسلة، مقهى) بإذن أصحابها", "Put up the 99 OMR offer poster in 3 nearby places (supermarket, laundry, café) with permission", "কাছের ৩টি জায়গায় (সুপারমার্কেট, লন্ড্রি, ক্যাফে) অনুমতি নিয়ে ৯৯ রিয়ালের অফারের পোস্টার লাগান", "صورة الإعلان في كل مكان"], ["🌍", "نشر شقة متاحة في السوق المفتوح (OpenSooq) بصور واضحة", "List an available unit on OpenSooq with clear photos", "OpenSooq-এ পরিষ্কার ছবিসহ একটি খালি অ্যাপার্টমেন্ট পোস্ট করুন", "لقطة من الإعلان"], ["⭐", "طلب تقييم Google من 3 ضيوف راضين", "Ask 3 happy guests for a Google review", "৩ জন সন্তুষ্ট অতিথির কাছে Google রিভিউ চান", "لقطة من التقييمات أو أسماء الضيوف"], ["🔁", "متابعة كل استفسار لم يُحجز في آخر 3 أيام بالاتصال", "Call back every inquiry from the last 3 days that did not book", "গত ৩ দিনে যারা জিজ্ঞাসা করে বুক করেননি তাদের সবাইকে ফোন করুন", "الأسماء والنتيجة"], ["🤝", "طلب توصية من 3 ضيوف حاليين وتسجيل اسم ورقم المرشَّح", "Ask 3 current guests for a referral and record the name and number", "৩ জন বর্তমান অতিথির কাছে সুপারিশ চেয়ে নাম ও নম্বর লিখুন", "أسماء وأرقام المرشحين"], ["🧳", "مراسلة 5 مكاتب سفر أو مكاتب استقدام بعرض السكن الشهري", "Message 5 travel or recruitment agencies with the monthly housing offer", "৫টি ট্রাভেল বা রিক্রুটমেন্ট এজেন্সিকে মাসিক থাকার অফার পাঠান", "لقطة شاشة"], ["📋", "تصوير كل الشقق الشاغرة وإرسال القائمة بالصور للإشراف", "Photograph all vacant units and send the list with photos to supervision", "সব খালি অ্যাপার্টমেন্টের ছবি তুলে তালিকাসহ সুপারভিশনে পাঠান", "الصور وأرقام الشقق"]];
 const TABS = [["over", "📊 نظرة عامة"], ["review", "✅ التحقق"], ["pins", "🔑 رموز الشباب"], ["cust", "👥 العملاء"], ["sales", "💰 المبيعات والعقود"], ["missions", "🎯 المهام اليومية"], ["rank", "🏆 النقاط"], ["follow", "📋 المتابعة"], ["set", "⚙️ الإعدادات"], ["exp", "⬇️ تصدير"], ["help", "📖 دليل المدير"]];
@@ -44,8 +49,8 @@ const TABS = [["over", "📊 نظرة عامة"], ["review", "✅ التحقق"]
 function hero(sub) {
   return `<header class="hero"><div class="hero-bg"></div>${CP.art("none")}<div class="wrap wide"><div class="row"><div class="logo"><img src="../logo.png" alt=""></div><div><h1>لوحة إدارة الحملة · ختامها مسك</h1><small>${sub || "نسائم صلالة"}</small></div><div class="tools"><button class="pill" id="rf">⟳ تحديث</button>${PIN ? '<button class="pill" id="out">خروج</button>' : ""}</div></div></div></header>`;
 }
-function login(err) {
-  $("#app").innerHTML = hero("الإدارة") + `<main class="wrap"><div class="card c"><h2>🏛️ دخول الإدارة</h2><p class="sub">رمز الإدارة أو رمزك الشخصي</p><form class="pin1" id="pinf"><input id="pin1" inputmode="numeric" type="password" maxlength="8" placeholder="••••" autocomplete="off"><button class="btn">دخول</button></form><div class="bad">${err ? "الرمز غير صحيح" : ""}</div><p><a href="index.html" class="btn sec sm" style="text-decoration:none;display:inline-block">رجوع</a></p></div></main>`;
+function login(err, msg) {
+  $("#app").innerHTML = hero("الإدارة") + `<main class="wrap"><div class="card c"><h2>🏛️ دخول الإدارة</h2><p class="sub">رمز الإدارة أو رمزك الشخصي</p><form class="pin1" id="pinf"><input id="pin1" inputmode="numeric" type="password" maxlength="8" placeholder="••••" autocomplete="off"><button class="btn">دخول</button></form><div class="bad">${msg || (err ? "الرمز غير صحيح" : "")}</div><p><a href="index.html" class="btn sec sm" style="text-decoration:none;display:inline-block">رجوع</a></p></div></main>`;
   const pi = $("#pin1"); pi.focus(); pi.oninput = () => pi.value = pi.value.replace(/\D/g, "");
   $("#pinf").onsubmit = e => { e.preventDefault(); if (pi.value.length >= 4) { PIN = pi.value; start(); } };
 }
@@ -361,7 +366,15 @@ function render() {
   $$("[data-cu]").forEach(el => { el.dataset.v = 0; CP.countUp(el, el.dataset.cu, 800); }); $$("[data-w]").forEach(el => setTimeout(() => el.style.width = el.dataset.w + "%", 60));
   bind();
 }
-async function review(ids, status, pts, note) { const r = await A("review", { ids, status, pts, reviewNote: note }); if (r.ok) { toast(status === "ok" ? "تم الاعتماد ✅" : status === "rejected" ? "تم الرفض" : "أُعيدت للانتظار"); await refresh(); } else toast("⚠️ " + (r.error || "")); }
+async function review(ids, status, pts, note) {
+  // تحديث فوري على الشاشة، ثم الحفظ في الخلفية
+  const back = ids.map(id => { const e = D.entries.find(x => x.id === id); return e && { e, s: e.status, p: e.pts }; }).filter(Boolean);
+  back.forEach(({ e }) => { e.status = status; if (pts !== undefined && pts !== "") e.pts = N(pts); });
+  render(); toast(`⏳ جارٍ حفظ ${ids.length}…`);
+  const r = await A("review", { ids, status, pts, reviewNote: note });
+  if (r.ok) { toast((status === "ok" ? "تم الاعتماد ✅ " : status === "rejected" ? "تم الرفض " : "أُعيدت للانتظار ") + "(" + r.n + ")"); refresh(); }
+  else if (r.error !== "pin") { back.forEach(({ e, s, p }) => { e.status = s; e.pts = p; }); if (D) render(); toast("⚠️ لم يُحفظ: " + (r.error || "")); }
+}
 function bind() {
   $$("[data-kpi]").forEach(el => el.onclick = () => openKpi(el.dataset.kpi));
   $$("[data-br]").forEach(el => el.onclick = () => { RF = { st: "all", branch: el.dataset.br, date: "" }; TAB = "review"; render(); window.scrollTo({ top: 0 }); });
