@@ -9,11 +9,11 @@
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=15">
+<link rel="stylesheet" href="cp-theme.css?v=16">
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=15"></script>
+<script src="cp-core.js?v=16"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -145,12 +145,14 @@ function quote(seed) {
 }
 
 /* ================= data ================= */
+let LOADERR = "";
 const BK = "cp-board-v5";
 try { const c = JSON.parse(localStorage.getItem(BK)); if (c && c.ok) D = c; } catch (e) {}
 try { MINE = JSON.parse(localStorage.getItem("cp-mine-v5")); } catch (e) {}
 async function load(soft) {
-  const r = await CP.api("board").catch(() => null);
-  if (r && r.ok) { D = r; try { localStorage.setItem(BK, JSON.stringify(r)); } catch (e) {} if (S && ["sales", "sup"].includes(S.role)) await loadMine(); render(soft); }
+  let ex = ""; const r = await CP.api("board").catch(e => { ex = String(e && e.message || e); return null; });
+  if (!(r && r.ok)) { LOADERR = ex || (r && r.error) || "no-data"; if (!D) render(); }
+  if (r && r.ok) { LOADERR = ""; D = r; try { localStorage.setItem(BK, JSON.stringify(r)); } catch (e) {} if (S && ["sales", "sup"].includes(S.role)) await loadMine(); render(soft); }
 }
 function ensureBn() { if (LANG !== "bn" || document.getElementById("bnf")) return; const l = document.createElement("link"); l.id = "bnf"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap"; document.head.appendChild(l); }
 async function loadMine() {
@@ -751,7 +753,7 @@ function viewPoster(C) {
 
 /* ================= render ================= */
 function render(soft) {
-  if (!D) { $("#app").innerHTML = hero(t("title"), t("sub"), null, "none") + `<main class="wrap"><div class="skel"></div><div class="skel"></div></main>`; bindShell(); return; }
+  if (!D) { $("#app").innerHTML = hero(t("title"), t("sub"), null, "none") + `<main class="wrap">${LOADERR ? `<div class="card" style="padding:18px;text-align:center;line-height:2"><b>⚠️ تعذّر تحميل البيانات</b><br><small dir="ltr">${CP.esc(LOADERR)}</small><br><button class="btn" onclick="try{localStorage.clear()}catch(e){};location.reload()">🔄 إعادة المحاولة</button></div>` : `<div class="skel"></div><div class="skel"></div>`}</main>`; bindShell(); return; }
   if (soft && ($("#sheet") || (["sales", "cust"].includes(TAB) && S && S.role === "sales") || !S || document.querySelector("input:focus,textarea:focus"))) return;
   dirFix();
   if (!S) return viewLanding();
