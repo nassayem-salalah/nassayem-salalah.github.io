@@ -9,11 +9,11 @@
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=13">
+<link rel="stylesheet" href="cp-theme.css?v=14">
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=13"></script>
+<script src="cp-core.js?v=14"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -37,7 +37,7 @@ ar: { title: "ختامها مسك",
   autoGot: "🎉 حصلت على نقاط تلقائية!", dailyH: "📊 أرقام اليوم", dailyD: "عبّئها نهاية اليوم", vac: "شقق فاضية", inq: "استفسارات", book: "حجوزات جديدة", bk: "Booking.com", streak: "🔥 أيام متتالية", idle: "فروع لم تسجّل أي إنجاز اليوم", contractPhoto: "صورة العقد إلزامية للحجز الجديد",
   req: "مهمتك الإلزامية اليوم", reqTag: "إلزامية", missed: "مهام إلزامية فائتة", missedD: "أنجز مهمة اليوم ولا تتركها تتراكم",
   myPin: "دخول برمزي الشخصي", myPinD: "الإدارة · الإشراف العام · التسويق", enter: "دخول", allTeams: "الإشراف العام",
-  gTitle: "راسل العملاء السابقين", gD: "أضف أرقام ضيوفك السابقين، واضغط واتساب لكل واحد. الرسالة جاهزة بالعروض.", gOffers: "عروض ديسمبر", o99: "إقامة شهرية بـ 99 ر.ع (الوادي، عوقد، السعادة)", oCash: "كاش باك 500 بيسة عن كل يوم إقامة", oRef: "500 بيسة للعميل عن كل ضيف يجي من طرفه",
+  gTitle: "راسل العملاء السابقين", gD: "أضف أرقام ضيوفك السابقين، واضغط واتساب لكل واحد. الرسالة جاهزة بالعروض.", gOffers: "عروض ديسمبر", o99: "إقامة شهرية بـ 99 ر.ع (الوادي، عوقد، السعادة)", oCash: "كاش باك 500 بيسة عن كل يوم إقامة", oRef: "500 بيسة للعميل عن كل ضيف يأتي عن طريقه",
   gPaste: "الصق الأسماء والأرقام (كل سطر: الاسم ثم الرقم)", gAdd: "إضافة", gSentToday: "أرسلت اليوم", gMsgLang: "لغة الرسالة", gClaim: "سجّل نقاط: مراسلة 10 عملاء", gSent: "أُرسلت", gNone: "أضف أرقام العملاء أولاً", gHelp: "القائمة محفوظة على هذا الجهاز فقط", gap: "لتتجاوز", gapPts: "نقطة", first: "فرعك في المركز الأول 👑 حافظ عليه", sub: "نظام الحملة · نسائم صلالة", pickRole: "من أنت؟", pickBranch: "اختر فرعك", pickTeam: "اختر فريقك", pin: "أدخل الرمز", wrong: "الرمز غير صحيح", back: "رجوع", out: "خروج", guide: "الدليل",
   hi: "أهلاً", yourName: "اكتب اسمك مرة واحدة ليظهر مع إنجازاتك", save: "حفظ", nToday: "اليوم", nPts: "النقاط", nSales: "العقود", nTarget: "هدفي", nBoard: "الترتيب", nTeam: "الفريق", nReview: "التحقق", nTasks: "المهام", nPoster: "اللوحة",
   ptsToday: "نقاط اليوم", ptsAll: "مجموع النقاط", rank: "ترتيب الفرع", mission: "مهمة اليوم الرئيسية", steps: "الخطوات", script: "الرسالة الجاهزة", copy: "نسخ", copied: "تم النسخ ✅", doubled: "النقاط ×2", goal: "الهدف",
@@ -445,7 +445,7 @@ const MTYPES = [
   ["offers", "🎁 عروض ديسمبر", "🎁 December offers", "🎁 ডিসেম্বরের অফার"],
   ["renew", "🔔 تجديد العقد", "🔔 Contract renewal", "🔔 চুক্তি নবায়ন"],
   ["season", "🎄 نفس الموسم من السنوات الماضية", "🎄 Same season as before", "🎄 আগের মতো একই মৌসুম"],
-  ["miss", "💚 اشتقنا لك (منقطع)", "💚 We miss you", "💚 আপনাকে মিস করছি"],
+  ["miss", "💚 دعوة للعودة (منقطع)", "💚 Welcome back invitation", "💚 ফিরে আসার আমন্ত্রণ"],
   ["early", "📅 حجز مبكر لموسمه", "📅 Early booking for his season", "📅 মৌসুমের আগাম বুকিং"],
   ["monthly", "🏠 عرض الشهري 99 ر.ع", "🏠 Monthly 99 OMR offer", "🏠 মাসিক ৯৯ রিয়াল অফার"],
   ["referral", "🤝 اطلب توصية (500 بيسة)", "🤝 Ask for a referral", "🤝 সুপারিশ চাওয়া"]
@@ -475,32 +475,33 @@ function custMsg(c, lang, type) {
     const intro = latin(me) ? `This is ${me} from Nassayem Salalah – ${b.name_en || "our"} branch.` : `This is the ${b.name_en || ""} reception team at Nassayem Salalah.`.replace("the  reception", "the reception");
     let body;
     const EB = { offers: `We have special December offers for you.`, renew: `Your contract with us ends ${c.fl || "soon"}. Shall we prepare your renewal?`,
-      season: `You stayed with us around this time in previous years, and we would love to host you again this season.`, miss: `We miss you! Your last stay with us was ${c.last}, and we would be happy to welcome you back.`,
+      season: `You stayed with us around this time in previous years, and we would love to host you again this season.`, miss: `Your last stay with us was ${c.last}, and it would be our pleasure to welcome you back.`,
       early: `You usually visit Salalah in ${c.usual || "the season"}, so we would like to reserve early for you at the best price.`, monthly: `Looking for a comfortable monthly stay? Our monthly stay is only 99 OMR at Al Wadi, Awqad and Al Saada.`,
       referral: `Do you know family or friends looking for accommodation in Salalah? You get 500 baisa for every guest who books through you.` };
     if (type !== "auto" && EB[type]) body = EB[type];
     else if (c.pr === "تأكيد التجديد") body = `Your contract with us ends ${c.fl || "soon"}. Shall we prepare your renewal?`;
     else if (N(c.dec) >= 1) body = `You stayed with us last December, and we would love to host you again this December.`;
     else if (String(c.seg).startsWith("يرجع بفترات")) body = `Your last visit was ${c.last}. If you are planning to visit Salalah soon, we can reserve early for you.`;
-    else body = pickV([`We miss you! Your last stay with us was ${c.last}.`, `It was a pleasure hosting you, and we have special December offers for you.`], h, 2);
+    else body = pickV([`Your last stay with us was ${c.last}, and it would be our pleasure to welcome you back.`, `It was a pleasure hosting you, and we have special December offers for you.`], h, 2);
     const offers = `🏠 Monthly stay for only 99 OMR (Al Wadi, Awqad, Al Saada)\n💰 500 baisa cashback for every night\n🤝 500 baisa for you for every guest you refer`;
     const close = pickV(["When shall we prepare your apartment?", "Just reply and we will take care of everything.", "Would you like us to book for you?"], h, 3);
     return `${g} 🌴\n${intro}\n${body}\n\n${offers}\n\n${close}`;
   }
-  const g = pickV(["السلام عليكم", "مرحبا", "هلا والله", "السلام عليكم ورحمة الله"], h, 0) + (fn ? " " + fn : "");
-  const intro = pickV([`معك ${me} من نسائم صلالة – فرع ${b.name_ar}.`, `${me} من استقبال ${b.name_ar} – نسائم صلالة.`, `معك ${me}، نسائم صلالة (${b.name_ar}).`], h, 1).replace(/^معك\s+من/, "معك فريق").replace(/^\s+من/, "فريق");
+  // صيغة الجمع المحترمة (كم) تناسب الرجل والمرأة، بدون عبارات عاطفية
+  const g = pickV(["السلام عليكم", "السلام عليكم ورحمة الله", "مساء الخير، السلام عليكم", "أهلاً وسهلاً"], h, 0).replace("مساء الخير، ", "") + (fn ? "، " + fn : "");
+  const intro = (me ? pickV([`معكم ${me} من نسائم صلالة – فرع ${b.name_ar}.`, `${me} من استقبال ${b.name_ar} – نسائم صلالة.`], h, 1) : `معكم فريق استقبال ${b.name_ar} – نسائم صلالة.`);
   let body;
-  const AB = { offers: `جهّزنا لك عروض ديسمبر الخاصة.`, renew: `عقدك معنا ينتهي ${c.fl || "قريباً"}، وحبيت أتأكد إذا ودّك تجدد معنا.`,
-    season: `كنت معنا في نفس هالفترة من السنوات الماضية، ونتمنى نشوفك هالموسم بعد.`, miss: `اشتقنا لك! آخر إقامة لك عندنا كانت في ${c.last}، ويسعدنا نستقبلك مرة ثانية.`,
-    early: `عادةً تزور صلالة في ${c.usual || "الموسم"}، وحابين نحجز لك بدري بأفضل سعر.`, monthly: `إذا تدوّر سكن شهري مريح، عندنا إقامة شهرية بـ 99 ر.ع فقط في الوادي وعوقد والسعادة.`,
-    referral: `عندك أحد من أهلك أو أصحابك يدوّر سكن في صلالة؟ لك 500 بيسة عن كل عميل يحجز عن طريقك.` };
+  const AB = { offers: `يسعدنا أن نشارككم عروض ديسمبر الخاصة.`, renew: `عقدكم معنا ينتهي ${c.fl || "قريباً"}، ونود التأكد من رغبتكم في التجديد.`,
+    season: `شرّفتمونا في نفس هذه الفترة من السنوات الماضية، ويسعدنا استضافتكم هذا الموسم أيضاً.`, miss: `آخر إقامة لكم عندنا كانت في ${c.last}، ويسعدنا استقبالكم مرة أخرى.`,
+    early: `عادةً تكون زيارتكم لصلالة في ${c.usual || "الموسم"}، ويسعدنا حجز إقامتكم مبكراً بأفضل سعر.`, monthly: `إذا كنتم تبحثون عن سكن شهري مريح، تتوفر لدينا إقامة شهرية بـ 99 ر.ع فقط في الوادي وعوقد والسعادة.`,
+    referral: `إذا كان لدى أحد من الأهل أو المعارف حاجة لسكن في صلالة، فلكم 500 بيسة عن كل عميل يحجز عن طريقكم.` };
   if (type !== "auto" && AB[type]) body = AB[type];
-  else if (c.pr === "تأكيد التجديد") body = pickV([`عقدك معنا ينتهي ${c.fl || "قريباً"}، وحبيت أتأكد إذا ودّك تجدد معنا.`, `بخصوص عقدك اللي ينتهي ${c.fl || "قريباً"}: هل نجهّز لك التجديد؟`], h, 2);
-  else if (N(c.dec) >= 1) body = pickV([`كنت معنا في ديسمبر${N(c.dec) > 1 ? " أكثر من سنة" : ""}، ونتمنى نشوفك هالديسمبر بعد.`, `ديسمبر قرّب، وأنت من ضيوفنا في هالوقت من السنة.`], h, 2);
-  else if (String(c.seg).startsWith("يرجع بفترات")) body = pickV([`آخر مرة كنت عندنا في ${c.last}، وعادةً تجينا في ${c.usual}.`, `نتذكر زيارتك لنا في ${c.last}، وإذا عندك نية تزور صلالة قريب نحجز لك بدري.`], h, 2);
-  else body = pickV([`اشتقنا لك! آخر إقامة لك عندنا كانت في ${c.last}.`, `سعدنا باستضافتك سابقاً، وجهّزنا لك عروض ديسمبر.`, `نتمنى تكون بخير، وحابين نشوفك عندنا مرة ثانية.`], h, 2);
-  const offers = `🏠 إقامة شهرية بـ 99 ر.ع فقط (الوادي، عوقد، السعادة)\n💰 كاش باك 500 بيسة عن كل يوم إقامة\n🤝 500 بيسة لك عن كل عميل يجي من طرفك`;
-  const close = pickV(["متى نجهّز لك الشقة؟", "رد علينا وقت ما يناسبك ونرتب لك كل شي.", "تحب أحجز لك؟"], h, 3);
+  else if (c.pr === "تأكيد التجديد") body = pickV([AB.renew, `بخصوص عقدكم الذي ينتهي ${c.fl || "قريباً"}: هل نجهّز لكم التجديد؟`], h, 2);
+  else if (N(c.dec) >= 1) body = pickV([`شرّفتمونا في ديسمبر${N(c.dec) > 1 ? " أكثر من سنة" : " الماضي"}، ويسعدنا استضافتكم هذا الديسمبر أيضاً.`, `اقترب ديسمبر، وأنتم من ضيوفنا الكرام في هذا الوقت من السنة.`], h, 2);
+  else if (String(c.seg).startsWith("يرجع بفترات")) body = pickV([`آخر زيارة لكم كانت في ${c.last}، وعادةً تشرّفوننا في ${c.usual}.`, `نتذكر زيارتكم لنا في ${c.last}، وإن كانت لديكم زيارة قريبة لصلالة يسعدنا حجزها لكم مبكراً.`], h, 2);
+  else body = pickV([AB.miss, `سعدنا باستضافتكم سابقاً، ويسعدنا أن نشارككم عروض ديسمبر.`, `نتمنى أن تكونوا بخير، ويسعدنا استقبالكم مرة أخرى.`], h, 2);
+  const offers = `🏠 إقامة شهرية بـ 99 ر.ع فقط (الوادي، عوقد، السعادة)\n💰 كاش باك 500 بيسة عن كل يوم إقامة\n🤝 500 بيسة لكم عن كل عميل يأتي عن طريقكم`;
+  const close = pickV(["متى يناسبكم نجهّز لكم الشقة؟", "يسعدنا ردّكم في الوقت المناسب لكم، ونرتّب لكم كل شيء.", "هل تودّون أن نحجز لكم؟"], h, 3);
   return `${g} 🌴\n${intro}\n${body}\n\n${offers}\n\n${close}`;
 }
 function custView(c, lg) {
