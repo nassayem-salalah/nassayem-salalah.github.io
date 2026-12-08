@@ -8,7 +8,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=18">
+<link rel="stylesheet" href="cp-theme.css?v=19">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
@@ -29,7 +29,7 @@
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=18"></script>
+<script src="cp-core.js?v=19"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -56,7 +56,7 @@ function login(err, msg) {
 }
 async function start() {
   const r = await A("admin").catch(() => ({ ok: false }));
-  if (!r.ok) { PIN = ""; sessionStorage.removeItem("cp-admin"); return login(true); }
+  if (!r.ok) { PIN = ""; sessionStorage.removeItem("cp-admin"); return r.error === "toomany" ? login(true, "محاولات كثيرة خاطئة. انتظر 10 دقائق ثم حاول") : login(true); }
   sessionStorage.setItem("cp-admin", PIN); D = r; sheetUrl = r.sheetUrl || ""; if (!salesDate) salesDate = CP.addDays(TD(), -1); render();
 }
 async function refresh() { const r = await A("admin"); if (r.ok) { D = r; render(); } }

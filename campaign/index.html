@@ -9,11 +9,11 @@
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=18">
+<link rel="stylesheet" href="cp-theme.css?v=19">
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=18"></script>
+<script src="cp-core.js?v=19"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -54,7 +54,7 @@ ar: { title: "ختامها مسك",
   tTarget: "هدف الشهر", tDone: "المحقق", tLeft: "المتبقي", tDaily: "المطلوب يومياً من حجوزات جديدة", tOrig: "الهدف اليومي الأصلي", tReq: "الهدف حتى اليوم", tPace: "مسارك حتى اليوم",
   lvl_crit: "يحتاج دفعة قوية", lvl_near: "قريب من المسار", lvl_top: "فوق المسار 🔥", howWin: "كيف تنجح وتتفوّق؟",
   team: "الفرق", branches: "الفروع", teamNote: "الفريق يُرتَّب بمتوسط نقاط الفرع (للعدالة)", avg: "متوسط", pend: "بانتظار التحقق",
-  err: { proof: "أرفق صورة أو اكتب ملاحظة", photo: "هذه المهمة تحتاج صورة إثبات", cap: "وصلت للحد اليومي لهذه المهمة", done: "أرسلت هذه المهمة من قبل", title: "اكتب عنوان المبادرة", locked: "لا يمكن الإلغاء الآن", amount: "اكتب المبلغ", days: "اكتب عدد الأيام", start: "تاريخ البداية غير صحيح", forbidden: "غير مسموح", pin: "انتهت الجلسة، ادخل من جديد", net: "تعذّر الاتصال، حاول مرة أخرى" } },
+  err: { toomany: "محاولات كثيرة خاطئة. انتظر 10 دقائق ثم حاول", proof: "أرفق صورة أو اكتب ملاحظة", photo: "هذه المهمة تحتاج صورة إثبات", cap: "وصلت للحد اليومي لهذه المهمة", done: "أرسلت هذه المهمة من قبل", title: "اكتب عنوان المبادرة", locked: "لا يمكن الإلغاء الآن", amount: "اكتب المبلغ", days: "اكتب عدد الأيام", start: "تاريخ البداية غير صحيح", forbidden: "غير مسموح", pin: "انتهت الجلسة، ادخل من جديد", net: "تعذّر الاتصال، حاول مرة أخرى" } },
 en: { title: "Khitamuha Misk",
   cCat: "Guest type", cMsgType: "Message type",
   minNeed: "{n} more contacts to reach today's minimum", minDone: "Daily minimum reached 👏 keep going", minMore: "Minimum 10 a day, the list is open: contact more to earn more",
@@ -82,7 +82,7 @@ en: { title: "Khitamuha Misk",
   tTarget: "Month target", tDone: "Achieved", tLeft: "Remaining", tDaily: "Needed daily from new bookings", tOrig: "Original daily target", tReq: "Target until today", tPace: "Your pace until today",
   lvl_crit: "Needs a strong push", lvl_near: "Close to track", lvl_top: "Above track 🔥", howWin: "How to succeed and lead",
   team: "Teams", branches: "Branches", teamNote: "Teams are ranked by average points per branch (fair)", avg: "avg", pend: "waiting",
-  err: { proof: "Add a photo or a note", photo: "This task needs a photo", cap: "Daily limit reached for this task", done: "Already sent", title: "Write the initiative title", locked: "Can't cancel now", amount: "Enter the amount", days: "Enter the days", start: "Wrong start date", forbidden: "Not allowed", pin: "Session ended, log in again", net: "Connection failed, try again" } },
+  err: { toomany: "Too many wrong attempts. Wait 10 minutes and try again", proof: "Add a photo or a note", photo: "This task needs a photo", cap: "Daily limit reached for this task", done: "Already sent", title: "Write the initiative title", locked: "Can't cancel now", amount: "Enter the amount", days: "Enter the days", start: "Wrong start date", forbidden: "Not allowed", pin: "Session ended, log in again", net: "Connection failed, try again" } },
 bn: { title: "খতামুহা মিস্ক",
   cCat: "অতিথির ধরন", cMsgType: "বার্তার ধরন",
   minNeed: "আজকের ন্যূনতম পূরণে আরও {n}টি যোগাযোগ", minDone: "আজকের ন্যূনতম পূর্ণ 👏 চালিয়ে যান", minMore: "দৈনিক ন্যূনতম ১০, তালিকা খোলা: বেশি যোগাযোগে বেশি পয়েন্ট",
@@ -110,7 +110,7 @@ bn: { title: "খতামুহা মিস্ক",
   tTarget: "মাসের টার্গেট", tDone: "অর্জিত", tLeft: "বাকি", tDaily: "নতুন বুকিং থেকে দৈনিক প্রয়োজন", tOrig: "মূল দৈনিক টার্গেট", tReq: "আজ পর্যন্ত টার্গেট", tPace: "আজ পর্যন্ত আপনার গতি",
   lvl_crit: "জোরালো চেষ্টা দরকার", lvl_near: "ট্র্যাকের কাছাকাছি", lvl_top: "ট্র্যাকের উপরে 🔥", howWin: "কীভাবে সফল হবেন ও এগিয়ে থাকবেন",
   team: "দল", branches: "শাখা", teamNote: "দলের র‍্যাঙ্ক শাখাপ্রতি গড় পয়েন্টে", avg: "গড়", pend: "অপেক্ষায়",
-  err: { proof: "ছবি বা নোট দিন", photo: "এই কাজের জন্য ছবি দরকার", cap: "এই কাজের আজকের সীমা পূর্ণ", done: "আগেই পাঠানো হয়েছে", title: "উদ্যোগের নাম লিখুন", locked: "এখন বাতিল করা যাবে না", amount: "টাকার পরিমাণ লিখুন", days: "দিনের সংখ্যা লিখুন", start: "শুরুর তারিখ ভুল", forbidden: "অনুমতি নেই", pin: "আবার লগইন করুন", net: "সংযোগ হয়নি, আবার চেষ্টা করুন" } }
+  err: { toomany: "অনেকবার ভুল হয়েছে। ১০ মিনিট পর আবার চেষ্টা করুন", proof: "ছবি বা নোট দিন", photo: "এই কাজের জন্য ছবি দরকার", cap: "এই কাজের আজকের সীমা পূর্ণ", done: "আগেই পাঠানো হয়েছে", title: "উদ্যোগের নাম লিখুন", locked: "এখন বাতিল করা যাবে না", amount: "টাকার পরিমাণ লিখুন", days: "দিনের সংখ্যা লিখুন", start: "শুরুর তারিখ ভুল", forbidden: "অনুমতি নেই", pin: "আবার লগইন করুন", net: "সংযোগ হয়নি, আবার চেষ্টা করুন" } }
 };
 const t = k => (T[LANG] && T[LANG][k] !== undefined) ? T[LANG][k] : T.ar[k] !== undefined ? T.ar[k] : k;
 const errMsg = r => (T[LANG].err[r && r.error] || T.ar.err[r && r.error]) || t("err").net;
@@ -147,12 +147,17 @@ function quote(seed) {
 /* ================= data ================= */
 let LOADERR = "";
 const BK = "cp-board-v5";
-try { const c = JSON.parse(localStorage.getItem(BK)); if (c && c.ok) D = c; } catch (e) {}
+try { const c = JSON.parse(localStorage.getItem(BK)); if (c && c.ok && !c.minimal && S) D = c; else if (!S) localStorage.removeItem(BK); } catch (e) {}
 try { MINE = JSON.parse(localStorage.getItem("cp-mine-v5")); } catch (e) {}
 async function load(soft) {
-  let ex = ""; const r = await CP.api("board").catch(e => { ex = String(e && e.message || e); return null; });
-  if (!(r && r.ok)) { LOADERR = ex || (r && r.error) || "no-data"; if (!D) render(); }
-  if (r && r.ok) { LOADERR = ""; D = r; try { localStorage.setItem(BK, JSON.stringify(r)); } catch (e) {} if (S && ["sales", "sup"].includes(S.role)) await loadMine(); render(soft); }
+  let ex = ""; const r = await CP.api("board", S ? auth() : {}).catch(e => { ex = String(e && e.message || e); return null; });
+  if (!(r && r.ok)) { LOADERR = ex || (r && (T[LANG].err[r.error] || r.error)) || "no-data"; if (!D) render(); return; }
+  if (r.minimal) { // بلا رمز صحيح: أسماء فقط
+    if (S) { const had = S; logout(); if (r.authFail) toast(LANG === "ar" ? "الرمز تغيّر، أدخل الرمز الجديد" : "PIN changed, sign in again"); return; }
+    LOADERR = ""; D = r; render(soft); return;
+  }
+  LOADERR = ""; D = r; try { localStorage.setItem(BK, JSON.stringify(r)); } catch (e) {}
+  if (S && ["sales", "sup"].includes(S.role)) await loadMine(); render(soft);
 }
 function ensureBn() { if (LANG !== "bn" || document.getElementById("bnf")) return; const l = document.createElement("link"); l.id = "bnf"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap"; document.head.appendChild(l); }
 async function loadMine() {
@@ -173,7 +178,7 @@ function extraMissions(bid) {
   const b = branchOf(bid) || {};
   return (D.missions || []).filter(m => m.date === TD() && N(m.active) !== 0 && !(m.scope === "all" && N(m.main) === 1) && (m.scope === "all" || m.scope === b.teamId || m.scope === bid));
 }
-function logout() { localStorage.removeItem("cp-sess3"); S = null; MINE = null; TAB = ""; STEP = "roles"; PICK = null; render(); }
+function logout() { try { if (S) localStorage.removeItem("cp-cust-" + S.id); localStorage.removeItem(BK); localStorage.removeItem("cp-mine-v5"); } catch (e) {} CUST = null; D = D && D.minimal ? D : null; localStorage.removeItem("cp-sess3"); S = null; MINE = null; TAB = ""; STEP = "roles"; PICK = null; render(); }
 
 /* ================= shell ================= */
 function hero(title, subtitle, badges, teamId) {
@@ -232,7 +237,7 @@ async function doLogin(pin) {
 
     if (r.role === "admin") { sessionStorage.setItem("cp-admin", pin); location.href = "admin.html"; return; }
     S = { role: r.role, id: r.id, pin, name: r.name || "" }; localStorage.setItem("cp-sess3", JSON.stringify(S)); TAB = S.role === "sup" ? "team" : "today"; await load();
-  } else { const b = $("#pinf"); b.classList.add("shake"); $("#perr").textContent = t("wrong"); setTimeout(() => { b.classList.remove("shake"); $("#pin1").value = ""; $("#pin1").focus(); }, 450); }
+  } else { const b = $("#pinf"); b.classList.add("shake"); $("#perr").textContent = r.error === "toomany" ? errMsg(r) : t("wrong"); setTimeout(() => { b.classList.remove("shake"); $("#pin1").value = ""; $("#pin1").focus(); }, 450); }
 }
 
 /* ================= submit sheet (proof + note) ================= */
