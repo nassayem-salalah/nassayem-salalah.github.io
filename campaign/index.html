@@ -8,12 +8,25 @@
 <meta property="og:title" content="ختامها مسك · نظام الحملة"><meta property="og:image" content="https://nassayem-salalah.github.io/logo.png">
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=20">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="cp-theme.css?v=21">
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=20"></script>
+<script>
+/* شبكة أمان: إذا بقيت الصفحة فارغة نعرض السبب وزر إصلاح بدل الشاشة البيضاء */
+(function () {
+  var errs = [];
+  window.addEventListener("error", function (e) { errs.push((e.message || "error") + " @" + String(e.filename || "").split("/").pop() + ":" + (e.lineno || "")); });
+  window.addEventListener("unhandledrejection", function (e) { errs.push("P: " + ((e.reason && e.reason.message) || e.reason)); });
+  window.cpFix = function () { try { localStorage.clear(); sessionStorage.clear(); } catch (x) {} location.replace(location.pathname + "?r=" + Date.now()); };
+  setTimeout(function () {
+    var a = document.getElementById("app"); if (a && a.children.length) return;
+    document.body.innerHTML = '<div style="font-family:sans-serif;direction:rtl;text-align:center;padding:28px;line-height:2"><h2>⚠️ تعذّر فتح الصفحة</h2><p>اضغط الزر ثم ادخل برمزك من جديد</p><p><button onclick="cpFix()" style="font-size:18px;padding:12px 22px;border:0;border-radius:12px;background:#165f5c;color:#fff">🔧 إصلاح وإعادة التحميل</button></p><p dir="ltr" style="font-size:12px;color:#888;word-break:break-all">' + (errs.join(" | ") || "no-error · " + (window.CP ? "core-ok" : "core-missing")) + '</p></div>';
+  }, 7000);
+})();
+</script>
+<script src="cp-core.js?v=21"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
