@@ -8,7 +8,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=23">
+<link rel="stylesheet" href="cp-theme.css?v=24">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
@@ -29,7 +29,7 @@
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=23"></script>
+<script src="cp-core.js?v=24"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -70,15 +70,15 @@ function barChart(days, vals, target, offDays) {
     days.map((d, i) => { const v = vals[i], bh = v / mx * h, ok = v >= target; return `<rect x="${i * bw + bw * .18}" y="${h - bh}" width="${bw * .64}" height="${bh}" rx="5" fill="${ok ? "var(--ok)" : offDays[d] ? "var(--p2)" : "#9cc9c7"}"/><text x="${i * bw + bw / 2}" y="${h + 16}" text-anchor="middle" font-size="10" fill="var(--mut)">${d.slice(8)}</text>${days.length <= 16 ? `<text x="${i * bw + bw / 2}" y="${h - bh - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${Math.round(v)}</text>` : ""}`; }).join("") + `</svg>`;
 }
 /* شارت الشهر كامل: الخط البرتقالي = الهدف اليومي المتحرك لكل يوم = (الهدف الشهري − المحقق قبل اليوم) ÷ الأيام المتبقية من الشهر */
-function monthChart(SS) {
+function monthChart(SS, BW) {
   const R = SS.R, days = CP.range(R.m0, R.m1), n = days.length, tot = SS.target, asOf = SS.date;
   const vals = days.map(d => D.branches.reduce((s, b) => s + (R.rev[b.id + "|" + d] || 0), 0));
   let run = 0, fx = null; const tg = days.map((d, i) => { if (d > asOf && fx === null) fx = Math.max(0, (tot - run) / (n - i)); const t = d > asOf ? fx : Math.max(0, (tot - run) / (n - i)); if (d <= asOf) run += vals[i]; return t; });
-  const bw = 46, h = 190, top = 22, w = n * bw, mx = Math.max(...tg, ...vals, 1) * 1.12, Y = v => top + h - v / mx * h;
+  const bw = BW || 46, h = 190, top = 22, w = n * bw, mx = Math.max(...tg, ...vals, 1) * 1.12, Y = v => top + h - v / mx * h;
   let path = ""; tg.forEach((t, i) => { const y = Y(t).toFixed(1); path += (i ? ` L${i * bw} ${y}` : `M0 ${y}`) + ` L${(i + 1) * bw} ${y}`; });
   const bars = days.map((d, i) => { const v = vals[i], fut = d > asOf, ok = !fut && v >= tg[i], bh = v / mx * h, x = i * bw;
     return `<g><title>${d} · الإيراد ${Math.round(v)} · الهدف ${Math.round(tg[i])}</title>${d === asOf ? `<rect x="${x + 1}" y="${top - 18}" width="${bw - 2}" height="${h + 58}" rx="8" fill="var(--soft)"/>` : ""}<rect x="${x + bw * .16}" y="${top + h - bh}" width="${bw * .68}" height="${bh}" rx="5" fill="${ok ? "var(--ok)" : R.offDays[d] ? "var(--p2)" : "#2a9d99"}" opacity="${fut ? .35 : 1}"/>${v ? `<text x="${x + bw / 2}" y="${top + h - bh - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${Math.round(v)}</text>` : ""}<text x="${x + bw / 2}" y="${top + h + 15}" text-anchor="middle" font-size="11" fill="var(--mut)" font-weight="${d === asOf ? 800 : 400}">${d.slice(8)}</text><text x="${x + bw / 2}" y="${top + h + 29}" text-anchor="middle" font-size="9" fill="var(--amb)">${Math.round(tg[i])}</text></g>`; }).join("");
-  return `<div id="rvsc" style="overflow-x:auto;direction:ltr;-webkit-overflow-scrolling:touch;padding-bottom:4px"><svg width="${w}" height="${top + h + 36}" style="display:block">${bars}<path d="${path}" fill="none" stroke="var(--amb)" stroke-width="2" stroke-dasharray="5 4"/></svg></div>
+  return `<div id="rvsc" style="overflow-x:auto;direction:ltr;max-width:100%;-webkit-overflow-scrolling:touch;padding-bottom:4px"><svg width="${w}" height="${top + h + 36}" style="display:block">${bars}<path d="${path}" fill="none" stroke="var(--amb)" stroke-width="2" stroke-dasharray="5 4"/></svg></div>
   <p class="mut" style="margin:6px 0 0;font-size:12px">◀ ▶ اسحب يميناً ويساراً لباقي أيام الشهر · الرقم البرتقالي تحت كل يوم = هدف ذلك اليوم · الأعمدة الباهتة = محجوز لأيام قادمة</p>`;
 }
 
@@ -210,7 +210,7 @@ function vOver(C, SS) {
   const defs = kpiDefs(C, SS); KPI = {}; defs.forEach(d => KPI[d.k] = d);
   return `<div class="kpis stagger">${defs.map(d => `<div class="kpi click" data-kpi="${d.k}"><small>${E(d.t)}</small><b class="${d.cls || ""}">${d.v}</b><span class="mut">${E(d.s)}</span></div>`).join("")}</div>
   <div class="card" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><div><label>📅 عرض التقرير حتى تاريخ</label><input type="date" id="asof" min="${SS.R.m0}" max="${SS.R.m1}" value="${SS.date}"></div><button class="btn sec sm" id="asofT">اليوم</button>${ASOF && ASOF !== TD() ? `<span class="mut">تعرض الأرقام كما كانت حتى ${CP.short(SS.date)}</span>` : ""}</div>
-  <div class="two"><div class="card"><h2>📈 الإيراد اليومي مقابل الهدف اليومي</h2><p class="sub">الخط البرتقالي يتحرك: هدف كل يوم = (الهدف الشهري − المحقق قبله) ÷ الأيام المتبقية · الأخضر = حقق هدف يومه</p>${monthChart(SS)}</div>
+  <div class="two"><div class="card" id="rvcard" style="min-width:0;overflow:hidden"><h2>📈 الإيراد اليومي مقابل الهدف اليومي</h2><p class="sub">الخط البرتقالي يتحرك: هدف كل يوم = (الهدف الشهري − المحقق قبله) ÷ الأيام المتبقية · الأخضر = حقق هدف يومه</p>${monthChart(SS)}</div>
   <div class="card"><h2>🏆 ترتيب الفرق</h2><p class="sub">متوسط نقاط الفرع</p>${C.teams.map((x, i) => `<div class="lb"><div class="n">${i + 1}</div><div class="nm"><b>${(CP.THEMES[x.id] || {}).ic} ${E(x.team.name)} <small class="tb">· ${E(CP.teamBranches(D, x.id))}</small></b><div class="bar"><i data-w="${x.avg / Math.max(1, C.teams[0].avg) * 100}"></i></div></div><div class="pt">${Math.round(x.avg)}</div></div>`).join("")}</div></div>
   ${initByBranch(C)}
   <div class="card"><h2>🏢 الفروع</h2><p class="sub">الهدف حتى اليوم = الهدف الشهري ÷ ${SS.days} × ${SS.dn} · المسار = المحقق ÷ الهدف حتى اليوم · المطلوب يومياً = (الهدف − المحقق − المحجوز للأيام القادمة) ÷ ${SS.left}</p><div class="tw"><table>
@@ -429,7 +429,7 @@ function render() {
   $("#rf").onclick = refresh; const o = $("#out"); if (o) o.onclick = () => { sessionStorage.removeItem("cp-admin"); PIN = ""; D = null; render(); };
   $$("[data-t]").forEach(b => b.onclick = () => { if (b.closest(".nav")) RF = { st: "pending", branch: "", date: "" }; TAB = b.dataset.t; render(); });
   $$("[data-cu]").forEach(el => { el.dataset.v = 0; CP.countUp(el, el.dataset.cu, 800); }); $$("[data-w]").forEach(el => setTimeout(() => el.style.width = el.dataset.w + "%", 60));
-  const sc = $("#rvsc"); if (sc) { const n = CP.range(SS.R.m0, SS.R.m1).indexOf(SS.date); sc.scrollLeft = Math.max(0, n * 46 - sc.clientWidth / 2); }
+  let sc = $("#rvsc"); if (sc) { const bw = Math.max(30, sc.clientWidth / 9); sc.outerHTML = monthChart(SS, bw).replace(/<p class="mut"[\s\S]*$/, ""); sc = $("#rvsc"); const n = CP.range(SS.R.m0, SS.R.m1).indexOf(SS.date); sc.scrollLeft = Math.max(0, (n + 1) * bw - sc.clientWidth); }
   const ao = $("#asof"); if (ao) { ao.onchange = () => { ASOF = ao.value === TD() ? "" : ao.value; render(); }; $("#asofT").onclick = () => { ASOF = ""; render(); }; }
   bind();
 }
