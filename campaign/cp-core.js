@@ -237,6 +237,8 @@
     const rows = (D.branches || []).map(b => {
       let cum = 0, cumY = 0, secured = 0, todayV = 0;
       for (let d = R.m0; d <= R.m1; d = addDays(d, 1)) { const v = R.rev[b.id + "|" + d] || 0; if (d <= date) cum += v; if (d <= yday) cumY += v; if (d > date) secured += v; if (d === date) todayV = v; }
+      /* المحجوز للأيام القادمة = محقق تقرير المدير (نت سويت 97) − المحقق حتى اليوم؛ يُطبّق على تقرير اليوم فقط */
+      const rp = c["rep97_" + b.id]; if (date === today() && rp !== undefined && rp !== "" && !isNaN(Number(rp))) secured = Math.max(0, Number(rp) - cum);
       const mt = num(b.monthly), req = mt / days * dn, rem = Math.max(0, mt - cum), needNew = Math.max(0, mt - cum - secured);
       return { id: b.id, b, cum, cumY, secured, today: todayV, req, rem, needNew, daily: needNew / left, dailyTarget: mt / days, pct: mt ? cum / mt : 0, vsReq: req ? cum / req : 0 };
     });

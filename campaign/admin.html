@@ -8,7 +8,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=24">
+<link rel="stylesheet" href="cp-theme.css?v=25">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
@@ -29,7 +29,7 @@
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=24"></script>
+<script src="cp-core.js?v=25"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -108,7 +108,7 @@ function kpiDefs(C, SS) {
       src: "الهدف الشهري لكل فرع (الإعدادات) − المحقق − المضمون القادم من العقود المسجّلة.", f: `(الهدف − المحقق − المحجوز للأيام القادمة) ÷ ${SS.left} يوماً متبقياً بعد اليوم`,
       head: ["الفرع", "المتبقي", "مضمون قادم", "المطلوب يومياً", "الأصلي"], rows: SS.rows.map(r => row(r.b, F(r.rem), F(r.secured), `<b>${F(r.daily)}</b>`, F(r.dailyTarget))) },
     { k: "sec", t: "محجوز للأيام القادمة", v: F(SS.secured), s: "حتى نهاية الشهر",
-      src: "الأرقام الرسمية للأيام القادمة من تقرير النظام، والعقود التي سجّلتها الفروع وما زالت سارية.", f: "مجموع إيراد الأيام بعد اليوم حتى نهاية الشهر",
+      src: D.config.rep97_at ? `تقرير المدير في نت سويت («محقق ديسمبر») بتاريخ ${E(D.config.rep97_at)}، والعقود التي سجّلتها الفروع وما زالت سارية.` : "الأرقام الرسمية للأيام القادمة من تقرير النظام، والعقود التي سجّلتها الفروع وما زالت سارية.", f: D.config.rep97_at ? "محقق تقرير المدير (نت سويت) − المحقق حتى اليوم" : "مجموع إيراد الأيام بعد اليوم حتى نهاية الشهر",
       head: ["الفرع", "مضمون", "عقود سارية"], rows: SS.rows.map(r => row(r.b, F(r.secured), (D.contracts || []).filter(k => k.branchId === r.id && k.status !== "void" && CP.addDays(k.start, N(k.days) - 1) > td).length)) },
     { k: "pts", t: "نقاط اليوم", v: F(C.branches.reduce((s, b) => s + (b.byDay[td] || 0), 0)), s: `المجموع ${F(C.total)}`,
       src: "إدخالات الفروع (المبادرات، المهام، العقود الجديدة، التلقائية من «عملائي»). المعتمد + بانتظار التحقق، والمرفوض لا يُحتسب.", f: "مجموع نقاط إدخالات اليوم",
