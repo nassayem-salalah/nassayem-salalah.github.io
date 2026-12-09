@@ -9,7 +9,7 @@
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="cp-theme.css?v=21">
+<link rel="stylesheet" href="cp-theme.css?v=22">
 </head>
 <body class="th-none">
 <div id="app"></div>
@@ -26,7 +26,7 @@
   }, 7000);
 })();
 </script>
-<script src="cp-core.js?v=21"></script>
+<script src="cp-core.js?v=22"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -412,13 +412,20 @@ function minCard() {
   if (n >= mn) return "";
   return `<button class="card ownc wa" data-goto="cust" style="border-color:var(--amb)"><span>📲</span><div><b>${n} / ${mn} · ${t("minNeed").replace("{n}", mn - n)}</b><small>${t("minMore")}</small></div></button>`;
 }
+function annCard() {
+  const c = D.config || {}, id = String(c.annId || ""), tx = c["ann" + ({ ar: "Ar", en: "En", bn: "Bn" })[LANG]] || c.annAr || "";
+  if (!id || !tx) return ""; let seen = ""; try { seen = localStorage.getItem("cp-ann"); } catch (e) {}
+  if (seen === id) return "";
+  const go = ({ ar: "افتح قائمة النشر", en: "Open Posting list", bn: "পোস্ট তালিকা খুলুন" })[LANG], ok = ({ ar: "تم", en: "Got it", bn: "ঠিক আছে" })[LANG];
+  return `<div class="card" id="annc" style="border:2px solid #d4a62a;background:#fff8e1"><b style="display:block;line-height:1.7">${E(tx)}</b><div style="margin-top:8px;display:flex;gap:8px"><button class="btn sm" id="annGo">${go}</button><button class="btn sec sm" id="annX">${ok}</button></div></div>`;
+}
 function viewToday(C) {
   const nm = NAME(), m = mainMission(), ex = extraMissions(S.id).filter(x => !N(x.required));
   const fav = ["o2", "x4", "r1", "p2", "g1", "k1"].map(id => D.actions.find(a => a.id === id)).filter(Boolean);
   return salesHero(C) + `<main class="wrap stagger">
   <div class="card hello"><div class="hl">${nm ? `<b>${t("hi")} ${E(nm)} 👋 <button class="pill sm" id="nmed" title="✏️">✏️</button></b>` : `<b>${t("hi")} 👋</b>`}<p>✨ ${E(quote(nm + S.id))}</p></div>
   ${nm ? "" : `<div class="nmrow"><input id="nm" placeholder="${E(t("yourName"))}"><button class="btn sm" id="nmsave">${t("save")}</button></div>`}</div>
-  ${reqCard()}${minCard()}${gapCard(C)}<button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
+  ${annCard()}${reqCard()}${minCard()}${gapCard(C)}<button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
   <div class="bigs"><button class="big b1" data-goto="pts"><i>⭐</i>${t("bigPts")}</button><button class="big b2" data-goto="sales"><i>💰</i>${t("bigSale")}</button><button class="big b3" data-own><i>💡</i>${t("bigOwn")}</button></div>
   ${missionCard(m, true)}
   ${ex.length ? `<div class="card"><h2>📌 ${t("extra")}</h2>${ex.map(x => extraCard(x, true)).join("")}</div>` : ""}
@@ -427,6 +434,9 @@ function viewToday(C) {
 }
 function bindToday() {
   bindMissionBtns();
+  const hideAnn = () => { try { localStorage.setItem("cp-ann", String((D.config || {}).annId || "")); } catch (e) {} };
+  const ax = $("#annX"); if (ax) ax.onclick = () => { hideAnn(); const c = $("#annc"); if (c) c.remove(); };
+  const ag = $("#annGo"); if (ag) ag.onclick = () => { hideAnn(); CAT = "mkt"; TAB = "pts"; render(); window.scrollTo({ top: 0 }); };
   $$("[data-goto]").forEach(b => b.onclick = () => { TAB = b.dataset.goto; render(); window.scrollTo({ top: 0 }); });
   const ed = $("#nmed"); if (ed) ed.onclick = () => { const v = prompt(t("yourName"), NAME()); if (v && v.trim()) { setName(v.trim()); render(); } };
   const s = $("#nmsave"); if (s) s.onclick = () => { const v = $("#nm").value.trim(); if (v) { setName(v); render(); } };

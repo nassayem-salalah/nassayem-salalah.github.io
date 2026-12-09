@@ -8,7 +8,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=21">
+<link rel="stylesheet" href="cp-theme.css?v=22">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
@@ -29,7 +29,7 @@
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=21"></script>
+<script src="cp-core.js?v=22"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -388,6 +388,8 @@ function vSet() {
   const c = D.config, f = (k, l, ty) => `<div><label>${l}</label><input data-cfg="${k}" type="${ty || "text"}" value="${E(c[k])}"></div>`, ta = (k, l) => `<label>${l}</label><textarea data-cfg="${k}" rows="6">${E(c[k] || "")}</textarea>`;
   return `<div class="card"><h2>⚙️ إعدادات الحملة</h2><div class="grid3">${f("campaignName", "اسم الحملة")}${f("monthTarget", "الهدف الشهري الكلي (ر.ع)", "number")}${f("monthDays", "أيام الشهر", "number")}${f("monthStart", "بداية الشهر", "date")}${f("campaignStart", "بداية المنافسة", "date")}${f("campaignEnd", "نهاية المنافسة", "date")}${f("missionPts", "نقاط المهمة الرئيسية", "number")}${f("ownPts", "نقاط المبادرة الشخصية", "number")}</div>
   <div class="two">${ta("guestMsg_ar", "رسالة العملاء السابقين (عربي) – {name} اسم الضيف، {me} الموظف، {branch} الفرع")}${ta("guestMsg_en", "Past-guest message (English)")}</div>
+  <h3 style="margin:12px 0 4px">📣 إعلان للموظفين (يظهر في صفحة «اليوم» حتى يضغط الموظف «تم»)</h3>
+  <div class="two">${ta("annAr", "نص الإعلان (عربي) — اتركه فارغاً لإيقافه")}${ta("annEn", "Announcement (English)")}</div>${ta("annBn", "ঘোষণা (বাংলা)")}
   <p><button class="btn" id="cfgsave">💾 حفظ الإعدادات</button> <button class="btn sec" id="syncActs">🔄 تحديث قائمة النقاط لأحدث نسخة (${CP.seedActions.length} بنداً)</button></p></div>
   ${reportCard()}
   ${[["Branches", "🏢 الفروع والرموز والأهداف", "«تابع لفرع» يجمع نقاط الفرع مع الفرع الأم في ترتيب الفريق (مثل عوقد مربع ب)."], ["Teams", "👥 الفرق ورموز المشرفين", ""], ["Actions", "⭐ قائمة النقاط", "غيّر النقاط أو الحد اليومي فتتحدث فوراً. «تلقائي من العقود» تُمنح عند تسجيل حجز جديد."], ["Tasks", "✅ مهام الإشراف والتسويق والإدارة", ""]].map(([tb, h, d]) => `<details class="card" style="padding:12px"><summary style="font-size:17px">${h}</summary><p class="sub">${d}</p>${editor(tb)}</details>`).join("")}`;
@@ -491,7 +493,7 @@ function bind() {
     if (r.ok) { toast("أُضيفت ✅"); await refresh(); } else toast("⚠️ " + r.error); };
   $$("[data-rmm]").forEach(b => b.onclick = async () => { if (!confirm("حذف المهمة؟")) return; const r = await A("removeMission", { missionId: b.dataset.rmm }); if (r.ok) await refresh(); });
   $$("[data-tk]").forEach(el => el.onclick = async () => { const nd = el.dataset.d === "1" ? 0 : 1; const r = await A("check", { taskId: el.dataset.tk, done: nd }); if (r.ok) await refresh(); });
-  const cs = $("#cfgsave"); if (cs) cs.onclick = async () => { const values = {}; $$("[data-cfg]").forEach(i => values[i.dataset.cfg] = i.type === "number" ? N(i.value) : i.value); const r = await A("setConfig", { values }); if (r.ok) { if (values.adminPin && values.adminPin !== PIN) { PIN = values.adminPin; sessionStorage.setItem("cp-admin", PIN); } toast("تم الحفظ ✅"); await refresh(); } else toast("⚠️"); };
+  const cs = $("#cfgsave"); if (cs) cs.onclick = async () => { const values = {}; $$("[data-cfg]").forEach(i => values[i.dataset.cfg] = i.type === "number" ? N(i.value) : i.value); ["annAr","annEn","annBn"].some(k => String(values[k] || "") !== String(D.config[k] || "")) && (values.annId = "a" + Date.now().toString(36)); const r = await A("setConfig", { values }); if (r.ok) { if (values.adminPin && values.adminPin !== PIN) { PIN = values.adminPin; sessionStorage.setItem("cp-admin", PIN); } toast("تم الحفظ ✅"); await refresh(); } else toast("⚠️"); };
   $$("[data-sv]").forEach(b => b.onclick = async () => { const tr = b.closest("tr"), row = { id: tr.dataset.id }; $$("[data-k]", tr).forEach(i => row[i.dataset.k] = i.type === "checkbox" ? (i.checked ? 1 : 0) : i.type === "number" ? (i.value === "" ? "" : N(i.value)) : i.value); const r = await A("upsert", { table: tr.dataset.t, row }); if (r.ok) { toast("تم الحفظ ✅"); await refresh(); } else toast("⚠️"); });
   $$("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("حذف هذا السطر؟")) return; const tr = b.closest("tr"); const r = await A("remove", { table: tr.dataset.t, rowId: tr.dataset.id }); if (r.ok) await refresh(); });
   $$("[data-new]").forEach(b => b.onclick = async () => { const tb = b.dataset.new, row = { id: "" };
