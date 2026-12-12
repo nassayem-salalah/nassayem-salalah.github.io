@@ -74,7 +74,7 @@ function monthChart(SS, BW) {
   const R = SS.R, days = CP.range(R.m0, R.m1), n = days.length, tot = SS.target, asOf = SS.date;
   const vals = days.map(d => D.branches.reduce((s, b) => s + (R.rev[b.id + "|" + d] || 0), 0));
   let run = 0, fx = null; const tg = days.map((d, i) => { if (d > asOf && fx === null) fx = Math.max(0, (tot - run) / (n - i)); const t = d > asOf ? fx : Math.max(0, (tot - run) / (n - i)); if (d <= asOf) run += vals[i]; return t; });
-  const nv = String(D.config.novDaily || "").split(",").map(x => Number(x) || 0), nov = days.map((d, i) => nv[i] || 0);
+  const nv = String(D.config.novDaily || "").replace(/^[a-zA-Z]+/, "").split(/[;,]/).map(x => Number(x) || 0), nov = days.map((d, i) => nv[i] || 0);
   const bw = BW || 46, h = 190, top = 22, w = n * bw, mx = Math.max(...tg, ...vals, ...nov, 1) * 1.12, Y = v => top + h - v / mx * h;
   let path = ""; tg.forEach((t, i) => { const y = Y(t).toFixed(1); path += (i ? ` L${i * bw} ${y}` : `M0 ${y}`) + ` L${(i + 1) * bw} ${y}`; });
   const bars = days.map((d, i) => { const v = vals[i], fut = d > asOf, bh = v / mx * h, x = i * bw, nvv = nov[i], nh = nvv / mx * h, cw = bw * .36;
