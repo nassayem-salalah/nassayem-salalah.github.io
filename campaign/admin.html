@@ -30,7 +30,7 @@
 <body class="th-none">
 <div id="app"></div>
 <script src="cp-core.js?v=26"></script>
-<script src="cp-hub.js?v=9"></script>
+<script src="cp-hub.js?v=10"></script>
 <script src="cp-league.js?v=1"></script>
 <script src="cp-weekly.js?v=1"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
@@ -95,6 +95,41 @@ function wkBanner(SS) {
   return `<div class="card" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><b style="font-size:16px">📅 ${nm[w.k]} · ${CP.short(w.from)} – ${CP.short(w.to)}</b><span>الإيراد: <b>${F(a.rev)}</b> ر.ع (${a.n} أيام)</span><span>المتوسط اليومي: <b>${F(avg)}</b></span>${pts ? `<span>النقاط: <b>${F(pts)}</b></span>` : ""}${cmp}<button class="btn sec" data-pw="${w.k}" style="margin-inline-start:auto">📺 عرض الأسبوع</button></div>`;
 }
 
+
+/* ===== مؤشر التفاعل والنشاط (للإدارة): مقياس يومي لتفاعل الشباب مع النظام ===== */
+function engData(wk) {
+  const td = TD(), brs = D.branches.filter(b => String(b.active) !== "0"), W = CPH.WEEKS, w = W.find(x => x.k === wk) || W[1];
+  const act = {}; (D.actions || []).forEach(a => act[a.id] = a);
+  const live = e => e.status === "ok" || e.status === "pending", isAuto = e => { const a = act[e.refId]; return (a && a.cat === "auto") || /^c_/.test(e.refId || ""); };
+  const days = CP.range(w.from, w.to).map(d => {
+    const past = d <= td, ents = (D.entries || []).filter(e => e.date === d && live(e) && !isAuto(e));
+    const reqM = (D.missions || []).filter(m => m.date === d && N(m.active) !== 0 && N(m.required) === 1 && (m.scope === "all" || !m.scope));
+    const per = brs.map(b => { const mine = ents.filter(e => e.branchId === b.id), miss = mine.filter(e => e.kind === "mission").length, ini = mine.length - miss;
+      const rq = reqM.length ? reqM.filter(m => (D.entries || []).some(e => e.branchId === b.id && e.refId === m.id && live(e))).length / reqM.length : null; return { b, n: mine.length, ini, miss, rq }; });
+    let idx = null;
+    if (past) { const part = per.filter(x => x.n > 0).length / brs.length, vol = Math.min(1, per.reduce((s, x) => s + x.n, 0) / brs.length / 3), rqs = per.filter(x => x.rq !== null);
+      idx = Math.round((rqs.length ? part * .4 + (rqs.reduce((s, x) => s + x.rq, 0) / rqs.length) * .35 + vol * .25 : part * .55 + vol * .45) * 100); }
+    return { d, past, per, idx, total: per.reduce((s, x) => s + x.n, 0), reqN: reqM.length };
+  });
+  const done = days.filter(x => x.past && x.idx !== null);
+  return { w, days, avg: done.length ? Math.round(done.reduce((s, x) => s + x.idx, 0) / done.length) : null, brs };
+}
+function engCard() {
+  const td = TD(), W = CPH.WEEKS, cur = (W.find(x => td >= x.from && td <= x.to) || W[1]).k, wk = ENGW || cur, E1 = engData(wk), i = W.findIndex(x => x.k === wk), P = i > 0 ? engData(W[i - 1].k) : null;
+  const col = v => v >= 70 ? "#2fa65a" : v >= 40 ? "#f0b429" : "#d9534f", cell = (n, past) => !past ? `<td style="color:#bbb">·</td>` : n >= 3 ? `<td style="background:#d6f3df;font-weight:800">${n}</td>` : n >= 1 ? `<td style="background:#fff3cf;font-weight:800">${n}</td>` : `<td style="background:#fde2e0;color:#b33">0</td>`;
+  const delta = P && P.avg !== null && E1.avg !== null ? E1.avg - P.avg : null;
+  const rows = E1.brs.map(b => { const cs = E1.days.map(x => x.per.find(p => p.b.id === b.id)), act = E1.days.filter(x => x.past), tot = cs.reduce((s, c) => s + c.n, 0), actd = cs.filter((c, k) => E1.days[k].past && c.n > 0).length, ms = cs.reduce((s, c) => s + c.miss, 0);
+    return { b, cs, tot, actd, ms, pastN: act.length }; }).sort((a, c) => c.tot - a.tot);
+  return `<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between"><h2 style="margin:0">📡 مؤشر التفاعل والنشاط</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${W.map(x => `<button class="btn ${x.k === wk ? "" : "sec"}" data-eng="${x.k}" style="padding:5px 12px">${x.k.replace("w", "أ")}</button>`).join("")}</div></div>
+  <p class="sub">يقيس تفاعل الشباب مع النظام يومياً (من 100): مشاركة الفروع بمبادرة أو مهمة (40%) + إنجاز المهام الأساسية المطلوبة (35%) + حجم النشاط مقابل 3 مبادرات لكل فرع (25%). إذا لم توجد مهمة أساسية في اليوم تُوزَّع نسبتها. المبادرات المرفوضة والملغاة لا تُحسب.</p>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 12px"><div class="kpi" style="min-width:150px"><small>متوسط الأسبوع</small><b style="color:${E1.avg === null ? "#999" : col(E1.avg)}">${E1.avg === null ? "—" : E1.avg}</b><span class="mut">${delta === null ? "" : (delta >= 0 ? "▲ +" : "▼ ") + delta + " عن الأسبوع السابق"}</span></div>
+  <div class="kpi" style="min-width:150px"><small>إجمالي الإدخالات</small><b>${E1.days.reduce((s, x) => s + x.total, 0)}</b><span class="mut">مبادرات + مهام</span></div></div>
+  <div style="display:flex;align-items:flex-end;gap:10px;height:150px;padding:6px 0">${E1.days.map(x => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><b style="font-size:12px">${x.idx === null ? "" : x.idx}</b><div style="width:100%;max-width:46px;height:${x.idx === null ? 4 : Math.max(4, x.idx)}%;background:${x.idx === null ? "#e3e3e3" : col(x.idx)};border-radius:8px 8px 0 0"></div><small class="mut" style="margin-top:4px;text-align:center">${CP.dayName(x.d, "ar")}<br>${CP.short(x.d)}</small></div>`).join("")}</div>
+  <div style="overflow-x:auto"><table class="lgtb" style="width:100%;border-collapse:collapse;font-size:13px;text-align:center"><tr><th style="text-align:start">الفرع</th>${E1.days.map(x => `<th>${CP.dayName(x.d, "ar").slice(0, 3)}<br><small>${CP.short(x.d)}</small></th>`).join("")}<th>الأيام النشطة</th><th>الإجمالي</th><th>مهام</th></tr>
+  ${rows.map(r => `<tr><td style="text-align:start"><b>${E(r.b.name_ar)}</b></td>${r.cs.map((c, k) => cell(c.n, E1.days[k].past)).join("")}<td>${r.actd}/${r.pastN}</td><td><b>${r.tot}</b></td><td>${r.ms}</td></tr>`).join("")}</table></div>
+  <p class="mut" style="font-size:12px;margin:8px 0 0">الخلية = عدد إدخالات الفرع في اليوم (مبادرات + مهام): أخضر 3 فأكثر، أصفر 1–2، أحمر 0.</p></div>`;
+}
+
 function perfCard(SS) {
   const R = SS.R, days = CP.range(R.m0, R.m1), cut = SS.yday || days[0], k = Math.max(1, days.filter(d => d <= cut).length);
   const arr = key => String(D.config[key] || "").replace(/^[a-zA-Z]+/, "").split(/[;,]/).map(x => Number(x) || 0);
@@ -127,7 +162,7 @@ function cmpHead(SS) {
 
 /* ---------- overview ---------- */
 /* ---------- overview: KPIs you can click to see the source ---------- */
-let KPI = {}, ASOF = "", PERF = false, WK = "", HUBA = true;
+let KPI = {}, ASOF = "", PERF = false, WK = "", HUBA = true, ENGW = "";
 const isInit = e => e.kind === "own" || e.kind === "action" || e.kind === "mission";
 function entName(e) { const a = D.actions.find(x => x.id === e.refId), m = D.missions.find(x => x.id === e.refId); return e.kind === "own" ? "💡 " + (e.title || "مبادرة") : e.kind === "mission" ? "🎯 " + ((m || {}).title_ar || e.title) : a ? a.ic + " " + a.ar : e.title; }
 function kpiDefs(C, SS) {
@@ -253,7 +288,7 @@ function vOver(C, SS) {
   const defs = kpiDefs(C, SS); KPI = {}; defs.forEach(d => KPI[d.k] = d);
   return `<div class="kpis stagger">${defs.map(d => `<div class="kpi click" data-kpi="${d.k}"><small>${E(d.t)}</small><b class="${d.cls || ""}">${d.v}</b><span class="mut">${E(d.s)}</span></div>`).join("")}</div>
   <div class="card" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><div><label>📅 عرض التقرير حتى تاريخ</label><input type="date" id="asof" min="${SS.R.m0}" max="${SS.R.m1}" value="${SS.date}"></div><button class="btn sec sm" id="asofT">اليوم</button><button class="btn sm" id="perfB">📊 الأداء ومقارنته</button>${ASOF && ASOF !== TD() ? `<span class="mut">تعرض الأرقام كما كانت حتى ${CP.short(SS.date)}</span>` : ""}</div>
-  ${wkBanner(SS)}${PERF ? perfCard(SS) : ""}
+  ${wkBanner(SS)}${engCard()}${PERF ? perfCard(SS) : ""}
   <div class="card" id="rvcard" style="min-width:0;overflow:hidden"><h2>📈 الإيراد اليومي مقابل الهدف اليومي</h2>${cmpHead(SS)}<p class="sub">الخط البرتقالي يتحرك: هدف كل يوم = (الهدف الشهري − المحقق قبله) ÷ الأيام المتبقية · الأخضر = حقق هدف يومه</p>${monthChart(SS)}</div>
   <div class="card"><h2>🏆 ترتيب الفرق</h2><p class="sub">متوسط نقاط الفرع</p>${C.teams.map((x, i) => `<div class="lb"><div class="n">${i + 1}</div><div class="nm"><b>${(CP.THEMES[x.id] || {}).ic} ${E(x.team.name)} <small class="tb">· ${E(CP.teamBranches(D, x.id))}</small></b><div class="bar"><i data-w="${x.avg / Math.max(1, C.teams[0].avg) * 100}"></i></div></div><div class="pt">${Math.round(x.avg)}</div></div>`).join("")}</div>
   ${initByBranch(C)}
@@ -479,6 +514,7 @@ function render() {
   const body = { over: () => vOver(C, SS), league: () => CPL.admin(D) + "", review: vReview, pins: vPins, cust: vCust, sales: () => vSales(SS), missions: vMissions, rank: () => vRank(C), follow: vFollow, set: vSet, exp: vExp, help: vHelp }[TAB]();
   $("#app").innerHTML = hero(CP.dayName(TD(), "ar") + " " + CP.short(TD())) + `<div class="nav"><div class="in">${TABS.map(x => `<button data-t="${x[0]}" class="${TAB === x[0] ? "on" : ""}">${x[1]}${x[0] === "review" && pend ? `<span class="dot">${pend}</span>` : ""}</button>`).join("")}</div></div><main class="wrap wide">${body}</main>`;
   $$("[data-pw]").forEach(b => b.onclick = () => CPW.open(D, b.dataset.pw));
+  $$("[data-eng]").forEach(b => b.onclick = () => { ENGW = b.dataset.eng; render(); });
   if (TAB === "league") { CPL.adminBind($("#app"), A, refresh, toast); CPL.bind($("#app"), render); }
   { const hb = $("#hubB"); if (hb) hb.onclick = () => { HUBA = true; render(); window.scrollTo({ top: 0 }); }; }
   $("#rf").onclick = refresh; const o = $("#out"); if (o) o.onclick = () => { sessionStorage.removeItem("cp-admin"); PIN = ""; D = null; HUBA = true; render(); };
