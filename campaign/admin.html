@@ -83,6 +83,16 @@ function monthChart(SS, BW) {
   <p class="mut" style="margin:6px 0 0;font-size:12px">◀ ▶ اسحب يميناً ويساراً لباقي أيام الشهر · <b style='color:#2f6fe4'>■ أزرق</b> = إيراد ديسمبر · <b style='color:#f2b705'>■ أصفر</b> = نفس اليوم من نوفمبر 2026 · الرقم البرتقالي تحت كل يوم = هدف ذلك اليوم · الباهت = محجوز لأيام قادمة</p>`;
 }
 
+function cmpHead(SS) {
+  const R = SS.R, days = CP.range(R.m0, R.m1), cut = SS.yday || days[0], k = days.filter(d => d <= cut).length;
+  if (!k) return "";
+  const dec = days.slice(0, k).reduce((s, d) => s + D.branches.reduce((x, b) => x + (R.rev[b.id + "|" + d] || 0), 0), 0);
+  const nv = String(D.config.novDaily || "").replace(/^[a-zA-Z]+/, "").split(/[;,]/).map(x => Number(x) || 0), nov = nv.slice(0, k).reduce((a, b) => a + b, 0);
+  if (!nov) return "";
+  const df = dec - nov, pc = df / nov * 100, up = df >= 0, f = v => Math.round(v).toLocaleString("en-US");
+  return `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--soft);border-radius:12px;padding:10px 12px;margin:6px 0 10px"><b>من 1 إلى ${k} ${"ديسمبر"}:</b><span><b style="color:#2f6fe4">■ ديسمبر ${f(dec)}</b></span><span><b style="color:#9a7400">■ نوفمبر ${f(nov)}</b></span><span style="font-weight:800;color:${up ? "var(--ok)" : "#c0392b"}">${up ? "▲ +" : "▼ "}${f(df)} ر.ع (${up ? "+" : ""}${pc.toFixed(1)}%)</span></div>`;
+}
+
 /* ---------- overview ---------- */
 /* ---------- overview: KPIs you can click to see the source ---------- */
 let KPI = {}, ASOF = "";
@@ -211,7 +221,7 @@ function vOver(C, SS) {
   const defs = kpiDefs(C, SS); KPI = {}; defs.forEach(d => KPI[d.k] = d);
   return `<div class="kpis stagger">${defs.map(d => `<div class="kpi click" data-kpi="${d.k}"><small>${E(d.t)}</small><b class="${d.cls || ""}">${d.v}</b><span class="mut">${E(d.s)}</span></div>`).join("")}</div>
   <div class="card" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><div><label>📅 عرض التقرير حتى تاريخ</label><input type="date" id="asof" min="${SS.R.m0}" max="${SS.R.m1}" value="${SS.date}"></div><button class="btn sec sm" id="asofT">اليوم</button>${ASOF && ASOF !== TD() ? `<span class="mut">تعرض الأرقام كما كانت حتى ${CP.short(SS.date)}</span>` : ""}</div>
-  <div class="card" id="rvcard" style="min-width:0;overflow:hidden"><h2>📈 الإيراد اليومي مقابل الهدف اليومي</h2><p class="sub">الخط البرتقالي يتحرك: هدف كل يوم = (الهدف الشهري − المحقق قبله) ÷ الأيام المتبقية · الأخضر = حقق هدف يومه</p>${monthChart(SS)}</div>
+  <div class="card" id="rvcard" style="min-width:0;overflow:hidden"><h2>📈 الإيراد اليومي مقابل الهدف اليومي</h2>${cmpHead(SS)}<p class="sub">الخط البرتقالي يتحرك: هدف كل يوم = (الهدف الشهري − المحقق قبله) ÷ الأيام المتبقية · الأخضر = حقق هدف يومه</p>${monthChart(SS)}</div>
   <div class="card"><h2>🏆 ترتيب الفرق</h2><p class="sub">متوسط نقاط الفرع</p>${C.teams.map((x, i) => `<div class="lb"><div class="n">${i + 1}</div><div class="nm"><b>${(CP.THEMES[x.id] || {}).ic} ${E(x.team.name)} <small class="tb">· ${E(CP.teamBranches(D, x.id))}</small></b><div class="bar"><i data-w="${x.avg / Math.max(1, C.teams[0].avg) * 100}"></i></div></div><div class="pt">${Math.round(x.avg)}</div></div>`).join("")}</div>
   ${initByBranch(C)}
   <div class="card"><h2>🏢 الفروع</h2><p class="sub">الهدف حتى اليوم = الهدف الشهري ÷ ${SS.days} × ${SS.dn} · المسار = المحقق ÷ الهدف حتى اليوم · المطلوب يومياً = (الهدف − المحقق − المحجوز للأيام القادمة) ÷ ${SS.left}</p><div class="tw"><table>
