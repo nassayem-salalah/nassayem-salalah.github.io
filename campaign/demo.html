@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>عرض تجريبي · الدوري الكبير – نسائم صلالة</title>
+<link rel="icon" href="../logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cp-theme.css?v=25">
+<style>.demo-tag{position:fixed;bottom:8px;inset-inline-start:8px;z-index:50;background:#000a;color:#fff;font-size:12px;padding:4px 10px;border-radius:99px}</style>
+</head>
+<body class="th-none">
+<div id="app"></div>
+<div class="demo-tag">بيانات تجريبية للعرض فقط</div>
+<script src="cp-core.js?v=25"></script>
+<script src="cp-hub.js?v=10"></script>
+<script src="cp-league.js?v=1"></script>
+<script src="cp-weekly.js?v=1"></script>
+<script>
+/* صفحة عرض عامة: بيانات وهمية بالكامل، بلا رموز دخول ولا أي بيانات حقيقية.
+   الروابط: ?v=hub | hubopen | today | table | matches | rules | weekly | weeklybn  &lang=ar|bn  &my=b2  &date=2026-12-17 */
+const q = new URLSearchParams(location.search), V = q.get("v") || "hub", LANG = q.get("lang") === "bn" ? "bn" : q.get("lang") === "en" ? "en" : "ar", MY = q.get("my") || "b2";
+if (!q.get("date")) { q.set("date", "2026-12-17"); history.replaceState(null, "", "?" + q.toString()); location.reload(); }
+const rnd = (() => { let a = 12345; return () => (a = (a * 1664525 + 1013904223) >>> 0) / 4294967296; })();
+const NM = { b1: ["الحصيلة", "Al Haseelah", "আল-হাসিলা", 10500, "t1"], b2: ["الحي التجاري", "Commercial District", "আল-হাই আত-তিজারি", 8000, "t1"], b3: ["السعادة", "Al Saada", "আস-সাআদা", 5000, "t3"], b4: ["عوقد", "Awqad", "আওকাদ", 3800, "t2"], b5: ["صلالة الوسطى", "Salalah Al Wusta", "সালালাহ ওয়াস্তা", 2900, "t2"], b6: ["الوادي", "Al Wadi", "আল-ওয়াদি", 2000, "t2"], b7: ["السعادة نستو", "Al Saada Nesto", "আস-সাআদা নেস্টো", 2000, "t3"], b8: ["عوقد مربع ب", "Awqad Block B", "আওকাদ ব্লক বি", 500, "t2"] };
+const D = { config: { monthStart: "2026-12-01", monthDays: 31, monthTarget: 34700, w3open: "2026-12-14T08:00:00+04:00" }, branches: [], teams: [{ id: "t1", name: "لبان صلالة", name_en: "Salalah Frankincense", name_bn: "সালালাহ লোবান" }, { id: "t2", name: "ضباب الخريف", name_en: "Khareef Mist", name_bn: "খারিফের কুয়াশা" }, { id: "t3", name: "نسيم الخريف", name_en: "Khareef Breeze", name_bn: "খারিফের হাওয়া" }],
+  actions: CP.seedActions, sales: [], contracts: [], entries: [], missions: [], users: [], tasks: [] };
+Object.keys(NM).forEach((id, i) => D.branches.push({ id, name_ar: NM[id][0], name_en: NM[id][1], name_bn: NM[id][2], teamId: NM[id][4], monthly: NM[id][3], active: 1, order: i + 1, parent: id === "b8" ? "b4" : "" }));
+const acts = D.actions.filter(a => a.cat !== "book" && a.cat !== "auto" && a.cat !== "coop").map(a => a.id), coops = ["h1", "h2", "h4", "h7"];
+for (let d = 1; d <= 20; d++) {
+  const dd = "2026-12-" + String(d).padStart(2, "0");
+  D.branches.forEach(b => {
+    const base = b.monthly / 31, f = d >= 14 ? 0.95 + rnd() * 0.35 : 0.85 + rnd() * 0.3;
+    D.sales.push({ branchId: b.id, date: dd, amount: Math.round(base * f * 10) / 10 });
+    if (rnd() < 0.55) D.contracts.push({ branchId: b.id, createdDate: dd, start: dd, days: 3, amount: Math.round(base * (0.6 + rnd() * 2)), status: "ok", isNew: 1, kind: "night" });
+    const n = Math.floor(rnd() * 4);
+    for (let k = 0; k < n; k++) D.entries.push({ id: "e" + d + b.id + k, date: dd, branchId: b.id, kind: "action", refId: acts[Math.floor(rnd() * acts.length)], pts: 3 + Math.floor(rnd() * 4), status: "ok" });
+    if (rnd() < 0.3) D.entries.push({ id: "c" + d + b.id, date: dd, branchId: b.id, kind: "action", refId: coops[Math.floor(rnd() * coops.length)], pts: 8, status: "ok" });
+  });
+}
+D.config["lg_ev_2026-12-17"] = "اليوم كل حجز أسبوعي أو شهري يُحسب مرتين في جولة الحجوزات";
+D.config.lg_joker_b2 = "2026-12-16"; D.config.lg_shield_b5 = "2026-12-15";
+D.branches.forEach(b => { D.config["nov_" + b.id] = "n" + Array.from({ length: 30 }, () => Math.round(b.monthly / 31 * (0.8 + rnd() * 0.3))).join(";"); });
+const tt = { ar: ["الدوري الكبير", "عرض تجريبي"], en: ["The Grand League", "Demo"], bn: ["মহা লিগ", "ডেমো"] }[LANG];
+function head(title, sub) { return `<header class="hero"><div class="hero-bg"></div>${CP.art("none")}<div class="wrap"><div class="row"><div class="logo"><img src="../logo.png" alt=""></div><div><h1>${title}</h1><small>${sub}</small></div></div></div></header>`; }
+document.documentElement.lang = LANG; document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+const lt = { today: "today", table: "table", matches: "matches", rules: "rules" };
+if (V === "weekly" || V === "weeklybn") { document.getElementById("app").innerHTML = head("عرض أداء الأسبوع", "نسائم صلالة"); CPW.open(D, q.get("wk") || "w2", V === "weeklybn" ? "bn" : "ar"); }
+else if (V === "hub" || V === "hubopen") {
+  if (V === "hubopen") D.config.w3open = "2026-12-01T00:00:00+04:00";
+  document.getElementById("app").innerHTML = head({ ar: "اختر قالبك", en: "Choose your week", bn: "আপনার সপ্তাহ বেছে নিন" }[LANG], "ختامها مسك · الأسابيع") + `<main class="wrap">${CPH.tiles(LANG, D, {})}</main>`;
+  CPH.bind(document.getElementById("app"), LANG, D, { w2() {}, w3() {}, all() {} });
+} else {
+  const draw = () => { document.getElementById("app").innerHTML = head(tt[0], tt[1]) + `<main class="wrap">${CPL.screen(D, LANG, MY)}</main>`; CPL.bind(document.getElementById("app"), draw); };
+  CPL.screen(D, LANG, MY); /* يهيّئ الحالة */
+  draw(); if (lt[V] && V !== "today") { const b = document.querySelector(`[data-lt="${V}"]`); if (b) b.click(); }
+}
+</script>
+</body>
+</html>
