@@ -12,8 +12,8 @@
       w2: ["أسبوع الحسم", "7 – 13 ديسمبر", "كل يوم مهمة، وكل مهمة حسم", "مفتوح الآن"],
       w3: ["الدوري الكبير", "14 – 20 ديسمبر", "نادٍ لكل فرع، ومباراة كل يوم", "يفتح الاثنين"],
       all: ["كل الأسابيع", "الشهر كاملاً", "الإيراد والأداء، رقم يحكي قصة", "لوحة الشهر"],
-      opens: "يفتح بعد", d: "يوم", h: "ساعة", m: "دقيقة", open: "مفتوح الآن", closed: "هذا الأسبوع انتهى ونتائجه محفوظة في «كل الأسابيع».",
-      teaserT: "الدوري الكبير", teaser: "الأسبوع الثالث مختلف تماماً: كل فرع يصير نادياً، وكل يوم مباراة جديدة ضد فرع آخر، والكل يلعب حتى آخر جولة. منافسة شريفة وروح فريق واحد. افتح التطبيق صباح الاثنين وستعرف كل شيء. استعدوا! 🏆",
+      opens: "يفتح بعد", d: "يوم", h: "ساعة", m: "دقيقة", open: "مفتوح الآن", closed: "هذا الأسبوع انتهى، وحكايته محفوظة في صندوق مغلق 🎁\nسيُفتح في الحفل الختامي… انتظروا المفاجأة!",
+      teaserT: "الدوري الكبير", teaser: "شيء كبير قادم يوم الاثنين صباحاً! 🔥\nاللعبة كلها تتغير: منافسة جديدة، وكل يوم له معركة.\nجهّز فريقك ولا تفوّت الصباح!",
       close: "إغلاق", wk: ["أ1", "أ2", "أ3", "أ4"], tot: "المجموع", br: "الفرع", pts: "⭐ النقاط حسب الأسبوع", rev: "💰 الإيراد حسب الأسبوع (ر.ع)", hint: "الأسبوع الثالث والرابع يظهران بالأرقام عند بدئهما."
     },
     en: {
@@ -21,8 +21,8 @@
       w2: ["Decisive Week", "7 – 13 Dec", "A mission a day, a decision each time", "Open now"],
       w3: ["The Grand League", "14 – 20 Dec", "A club for every branch, a match every day", "Opens Monday"],
       all: ["All Weeks", "Whole month", "Revenue and results, every number tells a story", "Month board"],
-      opens: "Opens in", d: "d", h: "h", m: "m", open: "Open now", closed: "This week is over. Its results are kept in All Weeks.",
-      teaserT: "The Grand League", teaser: "Week 3 is completely different: every branch becomes a club, a new match every day against another branch, and everybody plays until the last round. Friendly rivalry, one team spirit. Open the app on Monday morning. Get ready! 🏆",
+      opens: "Opens in", d: "d", h: "h", m: "m", open: "Open now", closed: "This week is over, and its story is sealed in a locked box 🎁\nIt opens at the final celebration. Wait for the surprise!",
+      teaserT: "The Grand League", teaser: "Something big arrives Monday morning! 🔥\nThe whole game changes: a new competition, and every day is a battle.\nGet your team ready and do not miss the morning!",
       close: "Close", wk: ["W1", "W2", "W3", "W4"], tot: "Total", br: "Branch", pts: "⭐ Points by week", rev: "💰 Revenue by week (OMR)", hint: "Weeks 3 and 4 fill in when they start."
     },
     bn: {
@@ -30,8 +30,8 @@
       w2: ["নিষ্পত্তি সপ্তাহ", "৭ – ১৩ ডিসেম্বর", "প্রতিদিন একটি মিশন", "এখন চালু"],
       w3: ["মহা লিগ", "১৪ – ২০ ডিসেম্বর", "প্রতি শাখা একটি ক্লাব, প্রতিদিন একটি ম্যাচ", "সোমবার খুলবে"],
       all: ["সব সপ্তাহ", "পুরো মাস", "আয় ও ফলাফল, প্রতিটি সংখ্যা একটি গল্প", "মাসের বোর্ড"],
-      opens: "খুলতে বাকি", d: "দিন", h: "ঘণ্টা", m: "মিনিট", open: "এখন চালু", closed: "এই সপ্তাহ শেষ। ফলাফল «সব সপ্তাহ»-এ সংরক্ষিত।",
-      teaserT: "মহা লিগ", teaser: "তৃতীয় সপ্তাহ সম্পূর্ণ আলাদা: প্রতিটি শাখা একটি ক্লাব, প্রতিদিন অন্য শাখার সাথে নতুন ম্যাচ, আর শেষ রাউন্ড পর্যন্ত সবাই খেলবে। সুস্থ প্রতিযোগিতা, এক দলের মনোভাব। সোমবার সকালে অ্যাপ খুলুন। তৈরি থাকুন! 🏆",
+      opens: "খুলতে বাকি", d: "দিন", h: "ঘণ্টা", m: "মিনিট", open: "এখন চালু", closed: "এই সপ্তাহ শেষ, তার গল্প একটি তালাবদ্ধ বাক্সে 🎁\nশেষ উৎসবে খুলবে। চমকের অপেক্ষায় থাকুন!",
+      teaserT: "মহা লিগ", teaser: "সোমবার সকালে বড় কিছু আসছে! 🔥\nপুরো খেলা বদলে যাবে: নতুন প্রতিযোগিতা, প্রতিদিন একটি লড়াই।\nদল তৈরি রাখুন, সকালটা মিস করবেন না!",
       close: "বন্ধ", wk: ["স১", "স২", "স৩", "স৪"], tot: "মোট", br: "শাখা", pts: "⭐ সপ্তাহ অনুযায়ী পয়েন্ট", rev: "💰 সপ্তাহ অনুযায়ী আয় (OMR)", hint: "সপ্তাহ ৩ ও ৪ শুরু হলে সংখ্যা আসবে।"
     }
   };
@@ -103,8 +103,8 @@
     const x = L(lang);
     (root || document).querySelectorAll("[data-hub]").forEach(b => b.onclick = () => {
       const k = b.dataset.hub;
-      if (k === "w1" && !h.w1) return modal(`<div style="font-size:42px">🔒</div><h3>${x.w1[0]}</h3><p>${x.closed}</p>`, lang);
-      if (k === "w3" && !w3open(D) && !h.w3preview) return modal(`<div style="font-size:42px">🏆</div><h3>${x.teaserT}</h3><p>${x.teaser}</p><p style="font-weight:800;color:#8a3b12">${cd(lang, w3ms(D))}</p>`, lang);
+      if (k === "w1" && !h.w1) return modal(`<div style="font-size:42px">🔒</div><h3>${x.w1[0]}</h3><p style="white-space:pre-line">${x.closed}</p>`, lang);
+      if (k === "w3" && !w3open(D) && !h.w3preview) return modal(`<div style="font-size:46px">🏆🔥</div><h3>${x.teaserT}</h3><p style="white-space:pre-line">${x.teaser}</p><p style="font-weight:800;color:#8a3b12">${cd(lang, w3ms(D))}</p>`, lang);
       (h[k] || h.w2)();
     });
     clearInterval(tm); tm = setInterval(() => { const c = document.querySelector("[data-cd]"); if (c) c.textContent = cd(lang, w3ms(D)); }, 30000);

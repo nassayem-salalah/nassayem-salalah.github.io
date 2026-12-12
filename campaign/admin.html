@@ -30,7 +30,7 @@
 <body class="th-none">
 <div id="app"></div>
 <script src="cp-core.js?v=26"></script>
-<script src="cp-hub.js?v=4"></script>
+<script src="cp-hub.js?v=5"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -48,7 +48,7 @@ const REQ_TASKS = [["🚶", "زيارة جهتين قريبتين من الفر�
 const TABS = [["over", "📊 نظرة عامة"], ["review", "✅ التحقق"], ["pins", "🔑 رموز الشباب"], ["cust", "👥 العملاء"], ["sales", "💰 المبيعات والعقود"], ["missions", "🎯 المهام اليومية"], ["rank", "🏆 النقاط"], ["follow", "📋 المتابعة"], ["set", "⚙️ الإعدادات"], ["exp", "⬇️ تصدير"], ["help", "📖 دليل المدير"]];
 
 function hero(sub) {
-  return `<header class="hero"><div class="hero-bg"></div>${CP.art("none")}<div class="wrap wide"><div class="row"><div class="logo"><img src="../logo.png" alt=""></div><div><h1>لوحة إدارة الحملة · ختامها مسك</h1><small>${sub || "نسائم صلالة"}</small></div><div class="tools"><button class="pill" id="rf">⟳ تحديث</button>${PIN ? '<button class="pill" id="out">خروج</button>' : ""}</div></div></div></header>`;
+  return `<header class="hero"><div class="hero-bg"></div>${CP.art("none")}<div class="wrap wide"><div class="row"><div class="logo"><img src="../logo.png" alt=""></div><div><h1>لوحة إدارة الحملة · ختامها مسك</h1><small>${sub || "نسائم صلالة"}</small></div><div class="tools"><button class="pill" id="rf">⟳ تحديث</button>${PIN && typeof HUBA !== "undefined" && HUBA === false ? '<button class="pill" id="hubB">🧩 القوالب</button>' : ""}${PIN ? '<button class="pill" id="out">خروج</button>' : ""}</div></div></div></header>`;
 }
 function login(err, msg) {
   $("#app").innerHTML = hero("الإدارة") + `<main class="wrap"><div class="card c"><h2>🏛️ دخول الإدارة</h2><p class="sub">رمز الإدارة أو رمزك الشخصي</p><form class="pin1" id="pinf"><input id="pin1" inputmode="numeric" type="password" maxlength="8" placeholder="••••" autocomplete="off"><button class="btn">دخول</button></form><div class="bad">${msg || (err ? "الرمز غير صحيح" : "")}</div><p><a href="index.html" class="btn sec sm" style="text-decoration:none;display:inline-block">رجوع</a></p></div></main>`;
@@ -125,7 +125,7 @@ function cmpHead(SS) {
 
 /* ---------- overview ---------- */
 /* ---------- overview: KPIs you can click to see the source ---------- */
-let KPI = {}, ASOF = "", PERF = false, WK = "";
+let KPI = {}, ASOF = "", PERF = false, WK = "", HUBA = true;
 const isInit = e => e.kind === "own" || e.kind === "action" || e.kind === "mission";
 function entName(e) { const a = D.actions.find(x => x.id === e.refId), m = D.missions.find(x => x.id === e.refId); return e.kind === "own" ? "💡 " + (e.title || "مبادرة") : e.kind === "mission" ? "🎯 " + ((m || {}).title_ar || e.title) : a ? a.ic + " " + a.ar : e.title; }
 function kpiDefs(C, SS) {
@@ -463,13 +463,20 @@ function vHelp() {
 }
 
 /* ---------- render & bind ---------- */
+function bindHero() { $("#rf").onclick = refresh; const o = $("#out"); if (o) o.onclick = () => { sessionStorage.removeItem("cp-admin"); PIN = ""; D = null; HUBA = true; render(); }; }
 function render() {
   if (!D) return login();
+  if (HUBA) {
+    $("#app").innerHTML = hero("اختر القالب") + `<main class="wrap wide" style="padding-top:16px">${CPH.tiles("ar", D, { adm: true })}</main>`;
+    const go = (wk) => () => { HUBA = false; TAB = "over"; WK = wk; ASOF = wk === "w1" ? "2026-12-06" : ""; PERF = false; render(); window.scrollTo({ top: 0 }); };
+    CPH.bind($("#app"), "ar", D, { w2: go("w2"), all: go("") });
+    bindHero(); return;
+  }
   const C = CP.calc(D), SS = CP.salesStats(D, TAB === "over" && ASOF ? ASOF : TD()), pend = pending().length;
   const body = { over: () => vOver(C, SS), review: vReview, pins: vPins, cust: vCust, sales: () => vSales(SS), missions: vMissions, rank: () => vRank(C), follow: vFollow, set: vSet, exp: vExp, help: vHelp }[TAB]();
-  $("#app").innerHTML = hero(CP.dayName(TD(), "ar") + " " + CP.short(TD())) + `<div class="wrap wide" style="position:relative;z-index:6">${CPH.tiles("ar", D, { compact: true, adminOpenW1: true, cur: TAB === "over" ? (WK || "all") : "" })}</div><div class="nav"><div class="in">${TABS.map(x => `<button data-t="${x[0]}" class="${TAB === x[0] ? "on" : ""}">${x[1]}${x[0] === "review" && pend ? `<span class="dot">${pend}</span>` : ""}</button>`).join("")}</div></div><main class="wrap wide">${body}</main>`;
-  CPH.bind($("#app"), "ar", D, { w1: () => { TAB = "over"; WK = "w1"; ASOF = "2026-12-06"; PERF = false; render(); window.scrollTo({ top: 0 }); }, w2: () => { TAB = "over"; WK = "w2"; ASOF = ""; PERF = false; render(); window.scrollTo({ top: 0 }); }, all: () => { TAB = "over"; WK = ""; ASOF = ""; PERF = false; render(); window.scrollTo({ top: 0 }); } });
-  $("#rf").onclick = refresh; const o = $("#out"); if (o) o.onclick = () => { sessionStorage.removeItem("cp-admin"); PIN = ""; D = null; render(); };
+  $("#app").innerHTML = hero(CP.dayName(TD(), "ar") + " " + CP.short(TD())) + `<div class="nav"><div class="in">${TABS.map(x => `<button data-t="${x[0]}" class="${TAB === x[0] ? "on" : ""}">${x[1]}${x[0] === "review" && pend ? `<span class="dot">${pend}</span>` : ""}</button>`).join("")}</div></div><main class="wrap wide">${body}</main>`;
+  { const hb = $("#hubB"); if (hb) hb.onclick = () => { HUBA = true; render(); window.scrollTo({ top: 0 }); }; }
+  $("#rf").onclick = refresh; const o = $("#out"); if (o) o.onclick = () => { sessionStorage.removeItem("cp-admin"); PIN = ""; D = null; HUBA = true; render(); };
   $$("[data-t]").forEach(b => b.onclick = () => { if (b.closest(".nav")) RF = { st: "pending", branch: "", date: "" }; TAB = b.dataset.t; render(); });
   $$("[data-cu]").forEach(el => { el.dataset.v = 0; CP.countUp(el, el.dataset.cu, 800); }); $$("[data-w]").forEach(el => setTimeout(() => el.style.width = el.dataset.w + "%", 60));
   let sc = $("#rvsc"); if (sc) { const bw = Math.max(44, sc.clientWidth / 9); sc.outerHTML = monthChart(SS, bw).replace(/<p class="mut"[\s\S]*$/, ""); sc = $("#rvsc"); const n = CP.range(SS.R.m0, SS.R.m1).indexOf(SS.date); sc.scrollLeft = Math.max(0, (n + 1) * bw - sc.clientWidth); }
