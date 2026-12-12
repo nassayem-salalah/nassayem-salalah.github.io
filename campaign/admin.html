@@ -30,7 +30,7 @@
 <body class="th-none">
 <div id="app"></div>
 <script src="cp-core.js?v=26"></script>
-<script src="cp-hub.js?v=5"></script>
+<script src="cp-hub.js?v=6"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -467,7 +467,7 @@ function bindHero() { $("#rf").onclick = refresh; const o = $("#out"); if (o) o.
 function render() {
   if (!D) return login();
   if (HUBA) {
-    $("#app").innerHTML = hero("اختر القالب") + `<main class="wrap wide" style="padding-top:16px">${CPH.tiles("ar", D, { adm: true })}</main>`;
+    $("#app").innerHTML = hero("اختر القالب") + `<main class="wrap wide" style="min-height:calc(100vh - 150px);display:flex;align-items:center;justify-content:center;padding:20px 0">${CPH.tiles("ar", D, { adm: true })}</main>`;
     const go = (wk) => () => { HUBA = false; TAB = "over"; WK = wk; ASOF = wk === "w1" ? "2026-12-06" : ""; PERF = false; render(); window.scrollTo({ top: 0 }); };
     CPH.bind($("#app"), "ar", D, { w2: go("w2"), all: go("") });
     bindHero(); return;

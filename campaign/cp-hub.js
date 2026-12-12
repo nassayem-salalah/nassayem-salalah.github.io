@@ -61,6 +61,7 @@
     all: "background:linear-gradient(150deg,#0e1f45 0%,#244a9a 55%,#4a86e0 100%)"
   };
   const css = `.hb{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:-46px 0 16px;position:relative;z-index:5}
+.hb.big{margin:0;width:100%;max-width:980px}.hb.big .t{min-height:210px}
 .hb.adm{margin:12px 0 14px;grid-template-columns:repeat(4,1fr)}
 @media(max-width:820px){.hb.adm{grid-template-columns:1fr 1fr}}
 .hb .t{position:relative;isolation:isolate;border:0;color:#fff;border-radius:22px;padding:16px 15px 14px;text-align:start;cursor:pointer;min-height:176px;display:flex;flex-direction:column;gap:3px;overflow:hidden;box-shadow:0 12px 28px rgba(16,32,48,.22);font-family:inherit;transition:transform .18s,box-shadow .18s}
@@ -95,7 +96,7 @@
       const t = x[k], lock = k === "w1" && !o.adminOpenW1 || (k === "w3" && !op3 && !o.adminOpenW3), status = k === "w3" ? (op3 ? x.open : cd(lang, w3ms(D))) : t[3];
       return `<button class="t ${k} ${lock ? "lock" : ""} ${o.cur === k ? "on" : ""} ${k === "w2" || (k === "w3" && op3) ? "glow" : ""}" data-hub="${k}" style="${SKIN[k]}">${ART[k]}<b>${t[0]}</b><small>${t[1]}</small><em>${t[2]}</em><span class="chip" ${k === "w3" && !op3 ? 'data-cd="1"' : ""}>${status}</span></button>`;
     };
-    return `<div class="hb ${o.compact ? "adm" : ""}">${["w1", "w2", "w3", "all"].map(one).join("")}</div>`;
+    return `<div class="hb ${o.compact ? "adm" : ""} ${o.adm ? "big" : ""}">${(o.adm ? ["all", "w1", "w2", "w3"] : ["w1", "w2", "w3", "all"]).map(one).join("")}</div>`;
   }
   function modal(html, lang) { const x = L(lang), m = document.createElement("div"); m.className = "hbm"; m.innerHTML = `<div>${html}<button>${x.close}</button></div>`; m.onclick = e => { if (e.target === m || e.target.tagName === "BUTTON") m.remove(); }; document.body.appendChild(m); }
   let tm;
