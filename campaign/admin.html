@@ -30,8 +30,9 @@
 <body class="th-none">
 <div id="app"></div>
 <script src="cp-core.js?v=26"></script>
-<script src="cp-hub.js?v=8"></script>
+<script src="cp-hub.js?v=9"></script>
 <script src="cp-league.js?v=1"></script>
+<script src="cp-weekly.js?v=1"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -91,7 +92,7 @@ function wkBanner(SS) {
   const nm = { w1: "أسبوع الانطلاق", w2: "أسبوع الحسم" }, tot = (ww) => { const last = ww.to < td ? ww.to : td, ds = CP.range(ww.from, last).filter(d => d <= td); return { n: ds.length, rev: ds.reduce((s, d) => s + D.branches.reduce((x, b) => x + (R.rev[b.id + "|" + d] || 0), 0), 0) }; };
   const a = tot(w), C = CP.calc(D), pts = D.branches.reduce((s, b) => s + CP.range(w.from, w.to).reduce((x, d) => x + ((((C.byId || {})[b.id] || {}).byDay || {})[d] || 0), 0), 0), avg = a.n ? a.rev / a.n : 0;
   let cmp = ""; if (i > 0) { const pw = W[i - 1], p = tot(pw), pa = p.n ? p.rev / p.n : 0; if (pa) { const d = (avg - pa) / pa * 100; cmp = `<span>مقابل ${nm[pw.k] || ""}: <b style="color:${d >= 0 ? "var(--ok)" : "#c0392b"}">${d >= 0 ? "▲ +" : "▼ "}${d.toFixed(1)}%</b> (متوسط يومي ${F(pa)})</span>`; } }
-  return `<div class="card" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><b style="font-size:16px">📅 ${nm[w.k]} · ${CP.short(w.from)} – ${CP.short(w.to)}</b><span>الإيراد: <b>${F(a.rev)}</b> ر.ع (${a.n} أيام)</span><span>المتوسط اليومي: <b>${F(avg)}</b></span>${pts ? `<span>النقاط: <b>${F(pts)}</b></span>` : ""}${cmp}</div>`;
+  return `<div class="card" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><b style="font-size:16px">📅 ${nm[w.k]} · ${CP.short(w.from)} – ${CP.short(w.to)}</b><span>الإيراد: <b>${F(a.rev)}</b> ر.ع (${a.n} أيام)</span><span>المتوسط اليومي: <b>${F(avg)}</b></span>${pts ? `<span>النقاط: <b>${F(pts)}</b></span>` : ""}${cmp}<button class="btn sec" data-pw="${w.k}" style="margin-inline-start:auto">📺 عرض الأسبوع</button></div>`;
 }
 
 function perfCard(SS) {
@@ -468,14 +469,16 @@ function bindHero() { $("#rf").onclick = refresh; const o = $("#out"); if (o) o.
 function render() {
   if (!D) return login();
   if (HUBA) {
-    $("#app").innerHTML = hero("اختر القالب") + `<main class="wrap wide" style="min-height:calc(100vh - 150px);display:flex;align-items:center;justify-content:center;padding:20px 0">${CPH.tiles("ar", D, { adm: true })}</main>`;
+    $("#app").innerHTML = hero("اختر القالب") + `<main class="wrap wide" style="min-height:calc(100vh - 150px);display:flex;align-items:center;justify-content:center;padding:20px 0">${CPH.tiles("ar", D, { adm: true, adminOpenW3: true })}<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px"><button class="btn" data-pw="w2">📺 عرض أداء أسبوع الحسم</button><button class="btn sec" data-pw="w1">📺 أسبوع الانطلاق</button><button class="btn sec" data-pw="w3">📺 أسبوع الدوري</button></div></main>`;
     const go = (wk) => () => { HUBA = false; TAB = "over"; WK = wk; ASOF = wk === "w1" ? "2026-12-06" : ""; PERF = false; render(); window.scrollTo({ top: 0 }); };
-    CPH.bind($("#app"), "ar", D, { w2: go("w2"), all: go(""), w3: () => { HUBA = false; TAB = "league"; render(); window.scrollTo({ top: 0 }); } });
+    $$("[data-pw]").forEach(b => b.onclick = () => CPW.open(D, b.dataset.pw));
+    CPH.bind($("#app"), "ar", D, { w3preview: true, w2: go("w2"), all: go(""), w3: () => { HUBA = false; TAB = "league"; render(); window.scrollTo({ top: 0 }); } });
     bindHero(); return;
   }
   const C = CP.calc(D), SS = CP.salesStats(D, TAB === "over" && ASOF ? ASOF : TD()), pend = pending().length;
   const body = { over: () => vOver(C, SS), league: () => CPL.admin(D) + "", review: vReview, pins: vPins, cust: vCust, sales: () => vSales(SS), missions: vMissions, rank: () => vRank(C), follow: vFollow, set: vSet, exp: vExp, help: vHelp }[TAB]();
   $("#app").innerHTML = hero(CP.dayName(TD(), "ar") + " " + CP.short(TD())) + `<div class="nav"><div class="in">${TABS.map(x => `<button data-t="${x[0]}" class="${TAB === x[0] ? "on" : ""}">${x[1]}${x[0] === "review" && pend ? `<span class="dot">${pend}</span>` : ""}</button>`).join("")}</div></div><main class="wrap wide">${body}</main>`;
+  $$("[data-pw]").forEach(b => b.onclick = () => CPW.open(D, b.dataset.pw));
   if (TAB === "league") { CPL.adminBind($("#app"), A, refresh, toast); CPL.bind($("#app"), render); }
   { const hb = $("#hubB"); if (hb) hb.onclick = () => { HUBA = true; render(); window.scrollTo({ top: 0 }); }; }
   $("#rf").onclick = refresh; const o = $("#out"); if (o) o.onclick = () => { sessionStorage.removeItem("cp-admin"); PIN = ""; D = null; HUBA = true; render(); };
