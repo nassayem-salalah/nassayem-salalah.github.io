@@ -27,10 +27,11 @@
 })();
 </script>
 <script src="cp-core.js?v=25"></script>
+<script src="cp-hub.js?v=1"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
-let LANG = localStorage.getItem("cp-lang") || "ar", D = null, S = null, MINE = null, TAB = "", STEP = "roles", PICK = null, CAT = "all", timer;
+let LANG = localStorage.getItem("cp-lang") || "ar", D = null, S = null, MINE = null, TAB = "", STEP = "roles", PICK = null, CAT = "all", HUB = true, timer;
 try { S = JSON.parse(localStorage.getItem("cp-sess3")); } catch (e) {}
 /** اسم الموظف: محفوظ لكل فرع/دخول على حدة، وإن لم يُكتب يُؤخذ من اسم موظف الفرع في الإدارة */
 const NK = () => S ? "cp-by-" + S.role + "-" + S.id : "cp-by";
@@ -191,7 +192,7 @@ function extraMissions(bid) {
   const b = branchOf(bid) || {};
   return (D.missions || []).filter(m => m.date === TD() && N(m.active) !== 0 && !(m.scope === "all" && N(m.main) === 1) && (m.scope === "all" || m.scope === b.teamId || m.scope === bid));
 }
-function logout() { try { if (S) localStorage.removeItem("cp-cust-" + S.id); localStorage.removeItem(BK); localStorage.removeItem("cp-mine-v5"); } catch (e) {} CUST = null; D = D && D.minimal ? D : null; localStorage.removeItem("cp-sess3"); S = null; MINE = null; TAB = ""; STEP = "roles"; PICK = null; render(); }
+function logout() { HUB = true; try { if (S) localStorage.removeItem("cp-cust-" + S.id); localStorage.removeItem(BK); localStorage.removeItem("cp-mine-v5"); } catch (e) {} CUST = null; D = D && D.minimal ? D : null; localStorage.removeItem("cp-sess3"); S = null; MINE = null; TAB = ""; STEP = "roles"; PICK = null; render(); }
 
 /* ================= shell ================= */
 function hero(title, subtitle, badges, teamId) {
@@ -200,11 +201,12 @@ function hero(title, subtitle, badges, teamId) {
   const bd = (badges || []).map(b => `<div class="badge2"><b data-cu="${E(b[1])}">${E(b[1])}</b><span>${E(b[0])}</span></div>`).join("");
   const lg = [["ar", "ع"], ["en", "EN"], ["bn", "বাং"]].map(x => `<button class="pill ${LANG === x[0] ? "on" : ""}" data-lang="${x[0]}">${x[1]}</button>`).join("");
   return `<header class="hero"><div class="hero-bg"></div>${CP.art(teamId)}<div class="wrap"><div class="row"><div class="logo"><img src="../logo.png" alt=""></div><div><h1>${E(title)}</h1><small>${E(subtitle)}</small></div></div>
-  <div class="toolrow">${lg}<span style="flex:1"></span>${S ? `<button class="pill" id="gd">📖 ${t("guide")}</button><button class="pill" id="out">${t("out")}</button>` : ""}</div>
+  <div class="toolrow">${lg}<span style="flex:1"></span>${S && HUB !== true ? `<button class="pill" id="hubB">🧩</button>` : ""}${S ? `<button class="pill" id="gd">📖 ${t("guide")}</button><button class="pill" id="out">${t("out")}</button>` : ""}</div>
   ${bd ? `<div class="heroinfo">${bd}</div>` : ""}</div></header>`;
 }
 function bindShell() {
   $$("[data-lang]").forEach(b => b.onclick = () => { LANG = b.dataset.lang; localStorage.setItem("cp-lang", LANG); dirFix(); render(); });
+  const hb = $("#hubB"); if (hb) hb.onclick = () => { HUB = true; render(); window.scrollTo({ top: 0 }); };
   const o = $("#out"); if (o) o.onclick = logout;
   const g = $("#gd"); if (g) g.onclick = openGuide;
   $$("[data-cu]").forEach(el => { const v = el.dataset.cu; if (/^-?[\d.]+$/.test(v)) { el.dataset.v = 0; CP.countUp(el, v, 800); } });
@@ -249,7 +251,7 @@ async function doLogin(pin) {
   if (r.ok) {
 
     if (r.role === "admin") { sessionStorage.setItem("cp-admin", pin); location.href = "admin.html"; return; }
-    S = { role: r.role, id: r.id, pin, name: r.name || "" }; localStorage.setItem("cp-sess3", JSON.stringify(S)); TAB = S.role === "sup" ? "team" : "today"; await load();
+    S = { role: r.role, id: r.id, pin, name: r.name || "" }; localStorage.setItem("cp-sess3", JSON.stringify(S)); TAB = S.role === "sup" ? "team" : "today"; HUB = true; await load();
   } else { const b = $("#pinf"); b.classList.add("shake"); $("#perr").textContent = r.error === "toomany" ? errMsg(r) : t("wrong"); setTimeout(() => { b.classList.remove("shake"); $("#pin1").value = ""; $("#pin1").focus(); }, 450); }
 }
 
@@ -785,6 +787,11 @@ function render(soft) {
   if (soft && ($("#sheet") || (["sales", "cust"].includes(TAB) && S && S.role === "sales") || !S || document.querySelector("input:focus,textarea:focus"))) return;
   dirFix();
   if (!S) return viewLanding();
+  if (HUB) { const hubT = { ar: ["اختر قالبك", "ختامها مسك · الأسابيع"], en: ["Choose your week", "Khitamuha Misk · Weeks"], bn: ["আপনার সপ্তাহ বেছে নিন", "খিতামুহা মিস্ক · সপ্তাহ"] }[LANG] || ["", ""];
+    const nameOf = b => b["name_" + LANG] || b.name_ar, my = S.role === "sales" ? S.id : "";
+    $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${CPH.tiles(LANG, D, {})}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
+    bindShell(); CPH.bind($("#app"), LANG, D, { w2: () => { HUB = false; render(); window.scrollTo({ top: 0 }); }, w3: () => { HUB = false; render(); window.scrollTo({ top: 0 }); }, all: () => { HUB = HUB === "all" ? true : "all"; render(); } });
+    return; }
   const C = CP.calc(D); let h = "", post = () => {};
   if (S.role === "sales") {
     if (!branchOf(S.id)) return logout();

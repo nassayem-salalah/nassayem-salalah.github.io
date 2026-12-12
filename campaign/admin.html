@@ -30,6 +30,7 @@
 <body class="th-none">
 <div id="app"></div>
 <script src="cp-core.js?v=26"></script>
+<script src="cp-hub.js?v=1"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -94,7 +95,7 @@ function perfCard(SS) {
   return `<div class="card"><h2>📊 الأداء ومقارنته</h2><p class="sub">إيراد التقرير اليومي من 1 إلى ${k} ديسمبر (حتى أمس) مقارنةً بنفس الأيام من نوفمبر 2026 ومن ديسمبر 2025 · الحصيلة فرع جديد فلا مقارنة له بالعام السابق</p><div class="tw"><table><tr><th>الفرع</th><th>ديسمبر 2026</th><th>نوفمبر 2026</th><th>مقابل نوفمبر</th><th>ديسمبر 2025</th><th>مقابل ديسمبر 2025</th></tr>
   ${rows.map(r => tr(E(r.b.name_ar), r, false, r.b.id !== "b1")).join("")}
   ${tr("الإجمالي (كل الفروع)", T1, true, false)}${tr("الإجمالي بدون الحصيلة", T2, true, true)}</table></div>
-  <p class="mut" style="margin:6px 0 0;font-size:12px">ديسمبر 2025: الحي التجاري يوم 1 ديسمبر مسجّل بالسالب في نت سويت (تعديل عقد)، فيخفّض مجموع العام السابق.</p></div>`;
+  <p class="mut" style="margin:6px 0 0;font-size:12px">ديسمبر 2025: الحي التجاري يوم 1 ديسمبر مسجّل بالسالب في نت سويت (تعديل عقد)، فيخفّض مجموع العام السابق.</p></div>${CPH.harvest(D, "ar", "")}`;
 }
 
 function cmpHead(SS) {
@@ -457,7 +458,8 @@ function render() {
   if (!D) return login();
   const C = CP.calc(D), SS = CP.salesStats(D, TAB === "over" && ASOF ? ASOF : TD()), pend = pending().length;
   const body = { over: () => vOver(C, SS), review: vReview, pins: vPins, cust: vCust, sales: () => vSales(SS), missions: vMissions, rank: () => vRank(C), follow: vFollow, set: vSet, exp: vExp, help: vHelp }[TAB]();
-  $("#app").innerHTML = hero(CP.dayName(TD(), "ar") + " " + CP.short(TD())) + `<div class="nav"><div class="in">${TABS.map(x => `<button data-t="${x[0]}" class="${TAB === x[0] ? "on" : ""}">${x[1]}${x[0] === "review" && pend ? `<span class="dot">${pend}</span>` : ""}</button>`).join("")}</div></div><main class="wrap wide">${body}</main>`;
+  $("#app").innerHTML = hero(CP.dayName(TD(), "ar") + " " + CP.short(TD())) + `<div class="wrap wide" style="position:relative;z-index:6;margin-top:-52px">${CPH.tiles("ar", D, { compact: true, cur: TAB === "over" ? (PERF ? "all" : "w2") : "" })}</div><div class="nav"><div class="in">${TABS.map(x => `<button data-t="${x[0]}" class="${TAB === x[0] ? "on" : ""}">${x[1]}${x[0] === "review" && pend ? `<span class="dot">${pend}</span>` : ""}</button>`).join("")}</div></div><main class="wrap wide">${body}</main>`;
+  CPH.bind($("#app"), "ar", D, { w2: () => { TAB = "over"; PERF = false; render(); window.scrollTo({ top: 0 }); }, w3: () => { TAB = "over"; PERF = false; render(); }, all: () => { TAB = "over"; PERF = true; render(); window.scrollTo({ top: 0 }); } });
   $("#rf").onclick = refresh; const o = $("#out"); if (o) o.onclick = () => { sessionStorage.removeItem("cp-admin"); PIN = ""; D = null; render(); };
   $$("[data-t]").forEach(b => b.onclick = () => { if (b.closest(".nav")) RF = { st: "pending", branch: "", date: "" }; TAB = b.dataset.t; render(); });
   $$("[data-cu]").forEach(el => { el.dataset.v = 0; CP.countUp(el, el.dataset.cu, 800); }); $$("[data-w]").forEach(el => setTimeout(() => el.style.width = el.dataset.w + "%", 60));
