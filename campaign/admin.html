@@ -83,6 +83,20 @@ function monthChart(SS, BW) {
   <p class="mut" style="margin:6px 0 0;font-size:12px">◀ ▶ اسحب يميناً ويساراً لباقي أيام الشهر · <b style='color:#2f6fe4'>■ أزرق</b> = إيراد ديسمبر · <b style='color:#f2b705'>■ أصفر</b> = نفس اليوم من نوفمبر 2026 · الرقم البرتقالي تحت كل يوم = هدف ذلك اليوم · الباهت = محجوز لأيام قادمة</p>`;
 }
 
+function perfCard(SS) {
+  const R = SS.R, days = CP.range(R.m0, R.m1), cut = SS.yday || days[0], k = Math.max(1, days.filter(d => d <= cut).length);
+  const arr = key => String(D.config[key] || "").replace(/^[a-zA-Z]+/, "").split(/[;,]/).map(x => Number(x) || 0);
+  const sum = (a, n) => a.slice(0, n).reduce((x, y) => x + y, 0), f = v => Math.round(v).toLocaleString("en-US");
+  const dp = (x, y) => y > 0 ? (() => { const p = (x - y) / y * 100; return `<span style="font-weight:700;color:${p >= 0 ? "var(--ok)" : "#c0392b"}">${p >= 0 ? "▲ +" : "▼ "}${p.toFixed(1)}%</span>`; })() : "—";
+  const rows = D.branches.map(b => ({ b, dec: days.slice(0, k).reduce((s, d) => s + (R.rev[b.id + "|" + d] || 0), 0), nov: sum(arr("nov_" + b.id), k), d25: b.id === "b1" ? 0 : sum(arr("d25_" + b.id), k) }));
+  const tot = (rs, withD25) => rs.reduce((t, r) => ({ dec: t.dec + r.dec, nov: t.nov + r.nov, d25: t.d25 + r.d25 }), { dec: 0, nov: 0, d25: 0 });
+  const T1 = tot(rows), T2 = tot(rows.filter(r => r.b.id !== "b1")), tr = (nm, r, bold, d25ok) => `<tr style="${bold ? "font-weight:800;background:var(--soft)" : ""}"><td>${nm}</td><td>${f(r.dec)}</td><td>${f(r.nov)}</td><td>${dp(r.dec, r.nov)}</td><td>${d25ok ? f(r.d25) : "—"}</td><td>${d25ok ? dp(r.dec, r.d25) : "—"}</td></tr>`;
+  return `<div class="card"><h2>📊 الأداء ومقارنته</h2><p class="sub">إيراد التقرير اليومي من 1 إلى ${k} ديسمبر (حتى أمس) مقارنةً بنفس الأيام من نوفمبر 2026 ومن ديسمبر 2025 · الحصيلة فرع جديد فلا مقارنة له بالعام السابق</p><div class="tw"><table><tr><th>الفرع</th><th>ديسمبر 2026</th><th>نوفمبر 2026</th><th>مقابل نوفمبر</th><th>ديسمبر 2025</th><th>مقابل ديسمبر 2025</th></tr>
+  ${rows.map(r => tr(E(r.b.name_ar), r, false, r.b.id !== "b1")).join("")}
+  ${tr("الإجمالي (كل الفروع)", T1, true, false)}${tr("الإجمالي بدون الحصيلة", T2, true, true)}</table></div>
+  <p class="mut" style="margin:6px 0 0;font-size:12px">ديسمبر 2025: الحي التجاري يوم 1 ديسمبر مسجّل بالسالب في نت سويت (تعديل عقد)، فيخفّض مجموع العام السابق.</p></div>`;
+}
+
 function cmpHead(SS) {
   const R = SS.R, days = CP.range(R.m0, R.m1), cut = SS.yday || days[0], k = days.filter(d => d <= cut).length;
   if (!k) return "";
@@ -101,7 +115,7 @@ function cmpHead(SS) {
 
 /* ---------- overview ---------- */
 /* ---------- overview: KPIs you can click to see the source ---------- */
-let KPI = {}, ASOF = "";
+let KPI = {}, ASOF = "", PERF = false;
 const isInit = e => e.kind === "own" || e.kind === "action" || e.kind === "mission";
 function entName(e) { const a = D.actions.find(x => x.id === e.refId), m = D.missions.find(x => x.id === e.refId); return e.kind === "own" ? "💡 " + (e.title || "مبادرة") : e.kind === "mission" ? "🎯 " + ((m || {}).title_ar || e.title) : a ? a.ic + " " + a.ar : e.title; }
 function kpiDefs(C, SS) {
@@ -226,7 +240,8 @@ function vOver(C, SS) {
   const vals = days.map(d => D.branches.reduce((s, b) => s + (SS.R.rev[b.id + "|" + d] || 0), 0));
   const defs = kpiDefs(C, SS); KPI = {}; defs.forEach(d => KPI[d.k] = d);
   return `<div class="kpis stagger">${defs.map(d => `<div class="kpi click" data-kpi="${d.k}"><small>${E(d.t)}</small><b class="${d.cls || ""}">${d.v}</b><span class="mut">${E(d.s)}</span></div>`).join("")}</div>
-  <div class="card" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><div><label>📅 عرض التقرير حتى تاريخ</label><input type="date" id="asof" min="${SS.R.m0}" max="${SS.R.m1}" value="${SS.date}"></div><button class="btn sec sm" id="asofT">اليوم</button>${ASOF && ASOF !== TD() ? `<span class="mut">تعرض الأرقام كما كانت حتى ${CP.short(SS.date)}</span>` : ""}</div>
+  <div class="card" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><div><label>📅 عرض التقرير حتى تاريخ</label><input type="date" id="asof" min="${SS.R.m0}" max="${SS.R.m1}" value="${SS.date}"></div><button class="btn sec sm" id="asofT">اليوم</button><button class="btn sm" id="perfB">📊 الأداء ومقارنته</button>${ASOF && ASOF !== TD() ? `<span class="mut">تعرض الأرقام كما كانت حتى ${CP.short(SS.date)}</span>` : ""}</div>
+  ${PERF ? perfCard(SS) : ""}
   <div class="card" id="rvcard" style="min-width:0;overflow:hidden"><h2>📈 الإيراد اليومي مقابل الهدف اليومي</h2>${cmpHead(SS)}<p class="sub">الخط البرتقالي يتحرك: هدف كل يوم = (الهدف الشهري − المحقق قبله) ÷ الأيام المتبقية · الأخضر = حقق هدف يومه</p>${monthChart(SS)}</div>
   <div class="card"><h2>🏆 ترتيب الفرق</h2><p class="sub">متوسط نقاط الفرع</p>${C.teams.map((x, i) => `<div class="lb"><div class="n">${i + 1}</div><div class="nm"><b>${(CP.THEMES[x.id] || {}).ic} ${E(x.team.name)} <small class="tb">· ${E(CP.teamBranches(D, x.id))}</small></b><div class="bar"><i data-w="${x.avg / Math.max(1, C.teams[0].avg) * 100}"></i></div></div><div class="pt">${Math.round(x.avg)}</div></div>`).join("")}</div>
   ${initByBranch(C)}
@@ -447,6 +462,7 @@ function render() {
   $$("[data-t]").forEach(b => b.onclick = () => { if (b.closest(".nav")) RF = { st: "pending", branch: "", date: "" }; TAB = b.dataset.t; render(); });
   $$("[data-cu]").forEach(el => { el.dataset.v = 0; CP.countUp(el, el.dataset.cu, 800); }); $$("[data-w]").forEach(el => setTimeout(() => el.style.width = el.dataset.w + "%", 60));
   let sc = $("#rvsc"); if (sc) { const bw = Math.max(44, sc.clientWidth / 9); sc.outerHTML = monthChart(SS, bw).replace(/<p class="mut"[\s\S]*$/, ""); sc = $("#rvsc"); const n = CP.range(SS.R.m0, SS.R.m1).indexOf(SS.date); sc.scrollLeft = Math.max(0, (n + 1) * bw - sc.clientWidth); }
+  const pb = $("#perfB"); if (pb) pb.onclick = () => { PERF = !PERF; render(); };
   const ao = $("#asof"); if (ao) { ao.onchange = () => { ASOF = ao.value === TD() ? "" : ao.value; render(); }; $("#asofT").onclick = () => { ASOF = ""; render(); }; }
   bind();
 }
