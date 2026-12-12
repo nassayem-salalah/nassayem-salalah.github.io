@@ -90,7 +90,13 @@ function cmpHead(SS) {
   const nv = String(D.config.novDaily || "").replace(/^[a-zA-Z]+/, "").split(/[;,]/).map(x => Number(x) || 0), nov = nv.slice(0, k).reduce((a, b) => a + b, 0);
   if (!nov) return "";
   const df = dec - nov, pc = df / nov * 100, up = df >= 0, f = v => Math.round(v).toLocaleString("en-US");
-  return `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--soft);border-radius:12px;padding:10px 12px;margin:6px 0 10px"><b>من 1 إلى ${k} ${"ديسمبر"}:</b><span><b style="color:#2f6fe4">■ ديسمبر ${f(dec)}</b></span><span><b style="color:#9a7400">■ نوفمبر ${f(nov)}</b></span><span style="font-weight:800;color:${up ? "var(--ok)" : "#c0392b"}">${up ? "▲ +" : "▼ "}${f(df)} ر.ع (${up ? "+" : ""}${pc.toFixed(1)}%)</span></div>`;
+  const ln = (a, b, c, d) => `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--soft);border-radius:12px;padding:10px 12px;margin:6px 0 6px"><b>${a}</b>${b}${c}${d}</div>`;
+  const dif = (x, y) => { const df = x - y, pc = y ? df / Math.abs(y) * 100 : 0, up = df >= 0; return `<span style="font-weight:800;color:${up ? "var(--ok)" : "#c0392b"}">${up ? "▲ +" : "▼ "}${f(df)} ر.ع (${up ? "+" : ""}${pc.toFixed(1)}%)</span>`; };
+  let h = ln(`من 1 إلى ${k} ديسمبر:`, `<span><b style="color:#2f6fe4">■ ديسمبر 2026: ${f(dec)}</b></span>`, `<span><b style="color:#9a7400">■ نوفمبر 2026: ${f(nov)}</b></span>`, dif(dec, nov));
+  const py = String(D.config.dec25Daily || "").replace(/^[a-zA-Z]+/, "").split(/[;,]/).map(x => Number(x) || 0), p25 = py.slice(0, k).reduce((a, b) => a + b, 0);
+  if (p25) { const dx = days.slice(0, k).reduce((s, d) => s + D.branches.filter(b => b.id !== "b1").reduce((x, b) => x + (R.rev[b.id + "|" + d] || 0), 0), 0);
+    h += ln(`بدون الحصيلة (فرع جديد):`, `<span><b style="color:#2f6fe4">■ ديسمبر 2026: ${f(dx)}</b></span>`, `<span><b style="color:#6b7280">■ ديسمبر 2025: ${f(p25)}</b></span>`, dif(dx, p25)); }
+  return h;
 }
 
 /* ---------- overview ---------- */
