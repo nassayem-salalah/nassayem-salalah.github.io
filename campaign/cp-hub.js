@@ -71,7 +71,7 @@
 .hb .t b{font-size:18px;font-weight:800;line-height:1.25;margin-top:auto;text-shadow:0 2px 8px rgba(0,0,0,.35)}.hb.adm .t b{font-size:15px}
 .hb .t small{opacity:.95;font-size:12.5px;text-shadow:0 1px 5px rgba(0,0,0,.4)}.hb.adm .t small{font-size:11px}
 .hb .t em{font-style:normal;font-size:12px;opacity:.95;line-height:1.45;text-shadow:0 1px 5px rgba(0,0,0,.4)}.hb.adm .t em{display:none}
-.hb .t .chip{align-self:flex-start;margin-top:6px;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);padding:3px 11px;border-radius:99px;font-size:11.5px;font-weight:800;border:1px solid rgba(255,255,255,.35)}
+.hb .t .chip{align-self:flex-start;margin-top:6px;background:rgba(0,0,0,.42);color:#fff;backdrop-filter:blur(6px);padding:3px 11px;border-radius:99px;font-size:11.5px;font-weight:800;border:1px solid rgba(255,255,255,.4)}
 .hb .t.lock::after{content:"🔒";position:absolute;z-index:4;top:9px;inset-inline-end:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.38);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;font-size:17px}
 .hb .t.lock .art{filter:saturate(.75) brightness(.9)}
 .hb .t.on{outline:3px solid #ffd36b;outline-offset:2px}
