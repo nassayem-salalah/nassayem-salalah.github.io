@@ -30,7 +30,8 @@
 <body class="th-none">
 <div id="app"></div>
 <script src="cp-core.js?v=26"></script>
-<script src="cp-hub.js?v=6"></script>
+<script src="cp-hub.js?v=8"></script>
+<script src="cp-league.js?v=1"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -45,7 +46,7 @@ const A = async (action, data) => {
 };
 const TD = () => (D && D.today) || CP.today();
 const REQ_TASKS = [["🚶", "زيارة جهتين قريبتين من الفرع (شركة، ورشة، مدرسة) وترك كرت الفرع", "Visit 2 places near the branch (company, workshop, school) and leave the branch card", "শাখার কাছের ২টি প্রতিষ্ঠানে (কোম্পানি, ওয়ার্কশপ, স্কুল) গিয়ে কার্ড দিন", "صورة من كل زيارة"], ["🎥", "تصوير شقتين شاغرتين فيديو 15 ثانية ونشرهما في الحالة و3 مجموعات", "Film 2 vacant units (15-second video) and post them on status and in 3 groups", "২টি খালি অ্যাপার্টমেন্টের ১৫ সেকেন্ডের ভিডিও করে স্ট্যাটাস ও ৩টি গ্রুপে দিন", "لقطة من النشر"], ["🔄", "الاتصال بكل ضيف تنتهي إقامته خلال 3 أيام وعرض التمديد عليه", "Call every guest whose stay ends within 3 days and offer an extension", "৩ দিনের মধ্যে যাদের থাকা শেষ তাদের সবাইকে ফোন করে মেয়াদ বাড়ানোর অফার দিন", "أسماء الضيوف والنتيجة"], ["🏭", "الاتصال بـ5 شركات في ريسوت أو المنطقة الحرة وعرض سكن الموظفين الشهري", "Call 5 companies in Raysut or the Free Zone and offer the monthly staff housing", "রাইসুত বা ফ্রি জোনের ৫টি কোম্পানিকে ফোন করে কর্মীদের মাসিক থাকার অফার দিন", "أسماء الجهات والنتيجة"], ["📌", "تعليق إعلان عرض 99 ريال في 3 أماكن قريبة (سوبرماركت، مغسلة، مقهى) بإذن أصحابها", "Put up the 99 OMR offer poster in 3 nearby places (supermarket, laundry, café) with permission", "কাছের ৩টি জায়গায় (সুপারমার্কেট, লন্ড্রি, ক্যাফে) অনুমতি নিয়ে ৯৯ রিয়ালের অফারের পোস্টার লাগান", "صورة الإعلان في كل مكان"], ["🌍", "نشر شقة متاحة في السوق المفتوح (OpenSooq) بصور واضحة", "List an available unit on OpenSooq with clear photos", "OpenSooq-এ পরিষ্কার ছবিসহ একটি খালি অ্যাপার্টমেন্ট পোস্ট করুন", "لقطة من الإعلان"], ["⭐", "طلب تقييم Google من 3 ضيوف راضين", "Ask 3 happy guests for a Google review", "৩ জন সন্তুষ্ট অতিথির কাছে Google রিভিউ চান", "لقطة من التقييمات أو أسماء الضيوف"], ["🔁", "متابعة كل استفسار لم يُحجز في آخر 3 أيام بالاتصال", "Call back every inquiry from the last 3 days that did not book", "গত ৩ দিনে যারা জিজ্ঞাসা করে বুক করেননি তাদের সবাইকে ফোন করুন", "الأسماء والنتيجة"], ["🤝", "طلب توصية من 3 ضيوف حاليين وتسجيل اسم ورقم المرشَّح", "Ask 3 current guests for a referral and record the name and number", "৩ জন বর্তমান অতিথির কাছে সুপারিশ চেয়ে নাম ও নম্বর লিখুন", "أسماء وأرقام المرشحين"], ["🧳", "الاتصال بـ5 مكاتب سفر أو استقدام وعرض السكن الشهري", "Call 5 travel or recruitment agencies and offer the monthly housing", "৫টি ট্রাভেল বা রিক্রুটমেন্ট এজেন্সিকে ফোন করে মাসিক থাকার অফার দিন", "أسماء الجهات والنتيجة"], ["📋", "تصوير كل الشقق الشاغرة وإرسال القائمة بالصور للإشراف", "Photograph all vacant units and send the list with photos to supervision", "সব খালি অ্যাপার্টমেন্টের ছবি তুলে তালিকাসহ সুপারভিশনে পাঠান", "الصور وأرقام الشقق"]];
-const TABS = [["over", "📊 نظرة عامة"], ["review", "✅ التحقق"], ["pins", "🔑 رموز الشباب"], ["cust", "👥 العملاء"], ["sales", "💰 المبيعات والعقود"], ["missions", "🎯 المهام اليومية"], ["rank", "🏆 النقاط"], ["follow", "📋 المتابعة"], ["set", "⚙️ الإعدادات"], ["exp", "⬇️ تصدير"], ["help", "📖 دليل المدير"]];
+const TABS = [["over", "📊 نظرة عامة"], ["league", "🏆 الدوري"], ["review", "✅ التحقق"], ["pins", "🔑 رموز الشباب"], ["cust", "👥 العملاء"], ["sales", "💰 المبيعات والعقود"], ["missions", "🎯 المهام اليومية"], ["rank", "🏆 النقاط"], ["follow", "📋 المتابعة"], ["set", "⚙️ الإعدادات"], ["exp", "⬇️ تصدير"], ["help", "📖 دليل المدير"]];
 
 function hero(sub) {
   return `<header class="hero"><div class="hero-bg"></div>${CP.art("none")}<div class="wrap wide"><div class="row"><div class="logo"><img src="../logo.png" alt=""></div><div><h1>لوحة إدارة الحملة · ختامها مسك</h1><small>${sub || "نسائم صلالة"}</small></div><div class="tools"><button class="pill" id="rf">⟳ تحديث</button>${PIN && typeof HUBA !== "undefined" && HUBA === false ? '<button class="pill" id="hubB">🧩 القوالب</button>' : ""}${PIN ? '<button class="pill" id="out">خروج</button>' : ""}</div></div></div></header>`;
@@ -469,12 +470,13 @@ function render() {
   if (HUBA) {
     $("#app").innerHTML = hero("اختر القالب") + `<main class="wrap wide" style="min-height:calc(100vh - 150px);display:flex;align-items:center;justify-content:center;padding:20px 0">${CPH.tiles("ar", D, { adm: true })}</main>`;
     const go = (wk) => () => { HUBA = false; TAB = "over"; WK = wk; ASOF = wk === "w1" ? "2026-12-06" : ""; PERF = false; render(); window.scrollTo({ top: 0 }); };
-    CPH.bind($("#app"), "ar", D, { w2: go("w2"), all: go("") });
+    CPH.bind($("#app"), "ar", D, { w2: go("w2"), all: go(""), w3: () => { HUBA = false; TAB = "league"; render(); window.scrollTo({ top: 0 }); } });
     bindHero(); return;
   }
   const C = CP.calc(D), SS = CP.salesStats(D, TAB === "over" && ASOF ? ASOF : TD()), pend = pending().length;
-  const body = { over: () => vOver(C, SS), review: vReview, pins: vPins, cust: vCust, sales: () => vSales(SS), missions: vMissions, rank: () => vRank(C), follow: vFollow, set: vSet, exp: vExp, help: vHelp }[TAB]();
+  const body = { over: () => vOver(C, SS), league: () => CPL.admin(D) + "", review: vReview, pins: vPins, cust: vCust, sales: () => vSales(SS), missions: vMissions, rank: () => vRank(C), follow: vFollow, set: vSet, exp: vExp, help: vHelp }[TAB]();
   $("#app").innerHTML = hero(CP.dayName(TD(), "ar") + " " + CP.short(TD())) + `<div class="nav"><div class="in">${TABS.map(x => `<button data-t="${x[0]}" class="${TAB === x[0] ? "on" : ""}">${x[1]}${x[0] === "review" && pend ? `<span class="dot">${pend}</span>` : ""}</button>`).join("")}</div></div><main class="wrap wide">${body}</main>`;
+  if (TAB === "league") { CPL.adminBind($("#app"), A, refresh, toast); CPL.bind($("#app"), render); }
   { const hb = $("#hubB"); if (hb) hb.onclick = () => { HUBA = true; render(); window.scrollTo({ top: 0 }); }; }
   $("#rf").onclick = refresh; const o = $("#out"); if (o) o.onclick = () => { sessionStorage.removeItem("cp-admin"); PIN = ""; D = null; HUBA = true; render(); };
   $$("[data-t]").forEach(b => b.onclick = () => { if (b.closest(".nav")) RF = { st: "pending", branch: "", date: "" }; TAB = b.dataset.t; render(); });

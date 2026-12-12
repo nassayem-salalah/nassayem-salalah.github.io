@@ -60,7 +60,7 @@
     w3: "background:linear-gradient(155deg,#2c0f22 0%,#7b2a2a 45%,#d6741f 100%)",
     all: "background:linear-gradient(150deg,#0e1f45 0%,#244a9a 55%,#4a86e0 100%)"
   };
-  const css = `.hb{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:-46px 0 16px;position:relative;z-index:5}
+  const css = `.hb{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0 16px;position:relative;z-index:5}
 .hb.big{margin:0;width:100%;max-width:980px}.hb.big .t{min-height:210px}
 .hb.adm{margin:12px 0 14px;grid-template-columns:repeat(4,1fr)}
 @media(max-width:820px){.hb.adm{grid-template-columns:1fr 1fr}}
