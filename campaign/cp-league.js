@@ -39,7 +39,7 @@
   };
   const t = (lang, k) => (TX[lang] || TX.ar)[k] || TX.ar[k] || k;
   const bName = (b, lang) => b ? (b["name_" + lang] || b.name_ar) : "";
-  const clubName = (D, b, lang) => { const c = (D.config || {})["lg_name_" + b.id]; return (lang === "ar" && c) ? c : (CLUB[b.id] ? CLUB[b.id][LI[lang] || 0] : bName(b, lang)); };
+  const clubName = (D, b, lang) => bName(b, lang);
   const clubIc = b => CLUB[b.id] ? CLUB[b.id][3] : "🏅", clubCol = b => CLUB[b.id] ? CLUB[b.id][4] : "#456";
 
   /* ---------- المحرك ---------- */
@@ -131,9 +131,9 @@
     const a = L.by[m.a], b = L.by[m.b], me = my && (m.a === my || m.b === my), S = t(lang, "base");
     const row = (ic, nm, va, vb, w, fmt) => `<div class="rr"><div class="v ${w === "A" ? "w" : w === "D" ? "d" : ""}">${fmt(va)}</div><div class="n">${ic} ${nm}</div><div class="v ${w === "B" ? "w" : w === "D" ? "d" : ""}">${fmt(vb)}</div></div>`;
     const g = x => pctS(x), ptsF = x => x + " " + t(lang, "pts");
-    return `<div class="mc ${me ? "me" : ""}"><div class="vs"><div class="cl">${badge(a)}<span>${E(clubName(D, a, lang))}</span><small class="mut">${E(bName(a, lang))}</small></div>
+    return `<div class="mc ${me ? "me" : ""}"><div class="vs"><div class="cl">${badge(a)}<span>${E(clubName(D, a, lang))}</span></div>
       <div>${m.played ? `<div class="sc">${m.pa} – ${m.pb}</div>` : `<div class="sc" style="font-size:20px">${t(lang, "vs")}</div>`}</div>
-      <div class="cl">${badge(b)}<span>${E(clubName(D, b, lang))}</span><small class="mut">${E(bName(b, lang))}</small></div></div>
+      <div class="cl">${badge(b)}<span>${E(clubName(D, b, lang))}</span></div></div>
       <div class="st">${t(lang, "round")} ${m.round} · ${CP.short(m.date)} · ${m.played ? (m.live ? t(lang, "live") : t(lang, "final")) : t(lang, "soon")}</div>
       ${m.jA || m.jB ? `<div style="text-align:center">${m.jA ? `<span class="tg">${E(clubName(D, a, lang))} ${t(lang, "joker")}</span>` : ""}${m.jB ? `<span class="tg">${E(clubName(D, b, lang))} ${t(lang, "joker")}</span>` : ""}</div>` : ""}
       ${m.shield ? `<div style="text-align:center"><span class="tg">${t(lang, "shield")} ${E(clubName(D, L.by[m.shield === "A" ? m.a : m.b], lang))}</span></div>` : ""}
@@ -200,7 +200,7 @@
   function admin(D) {
     inject(); const L = compute(D), x = "ar", cfg = D.config || {}, dates = L.rounds.map((_, i) => CP.addDays(START, i));
     const dsel = (k, v) => `<select data-lc="${k}"><option value="">—</option>${dates.map(d => `<option value="${d}" ${v === d ? "selected" : ""}>${CP.dayName(d, "ar")} ${CP.short(d)}</option>`).join("")}</select>`;
-    const baseTbl = `<table class="lgtb"><tr><th></th><th>الفرع / النادي</th><th>أساس الإيراد اليومي</th><th>ملاحظة</th><th>🃏 الجوكر</th><th>🛡️ الدرع</th></tr>${L.brs.map(b => `<tr><td>${clubIc(b)}</td><td>${E(bName(b, "ar"))}<br><small class="mut">${E(clubName(D, b, "ar"))}</small></td><td>${Math.round(L.base[b.id].rev)} <small class="mut">(فعلي ${Math.round(L.base[b.id].rawRev)})</small></td><td><small class="mut">${L.base[b.id].merged ? "يشمل مربع ب" : ""}${L.base[b.id].full ? "فرع مكتمل: الثبات = +3%" : ""}</small></td><td>${dsel("lg_joker_" + b.id, cfg["lg_joker_" + b.id])}</td><td>${dsel("lg_shield_" + b.id, cfg["lg_shield_" + b.id])}</td></tr>`).join("")}</table>`;
+    const baseTbl = `<table class="lgtb"><tr><th></th><th>الفرع / النادي</th><th>أساس الإيراد اليومي</th><th>ملاحظة</th><th>🃏 الجوكر</th><th>🛡️ الدرع</th></tr>${L.brs.map(b => `<tr><td>${clubIc(b)}</td><td>${E(bName(b, "ar"))}</td><td>${Math.round(L.base[b.id].rev)} <small class="mut">(فعلي ${Math.round(L.base[b.id].rawRev)})</small></td><td><small class="mut">${L.base[b.id].merged ? "يشمل مربع ب" : ""}${L.base[b.id].full ? "فرع مكتمل: الثبات = +3%" : ""}</small></td><td>${dsel("lg_joker_" + b.id, cfg["lg_joker_" + b.id])}</td><td>${dsel("lg_shield_" + b.id, cfg["lg_shield_" + b.id])}</td></tr>`).join("")}</table>`;
     const evs = `<table class="lgtb"><tr><th>اليوم</th><th>حدث اليوم (يظهر في أعلى شاشة الدوري)</th></tr>${dates.map(d => `<tr><td>${CP.dayName(d, "ar")} ${CP.short(d)}</td><td><input data-lc="lg_ev_${d}" value="${E(cfg["lg_ev_" + d] || "")}" placeholder="مثال: اليوم كل مبادرة تعاونية تُحسب مرتين" style="width:100%"></td></tr>`).join("")}</table>`;
     const fx = L.rounds.map((ms, i) => `<tr><td>${i + 1}</td><td>${CP.dayName(dates[i], "ar")} ${CP.short(dates[i])}</td><td>${ms.map(([a, b]) => `${clubIc(L.by[a])} ${E(bName(L.by[a], "ar"))} × ${E(bName(L.by[b], "ar"))} ${clubIc(L.by[b])}`).join("<br>")}</td></tr>`).join("");
     return `<div class="card"><h2>🏆 الدوري الكبير · إعداد وإدارة</h2><p class="mut" style="line-height:1.9">الأساس لكل فرع = متوسط أسبوع الحسم. الجوكر والدرع والحدث اليومي تُسجَّل من هنا لأن الموظفين لا يكتبون في الإعدادات. بعد التسجيل اضغط «حفظ».</p>
