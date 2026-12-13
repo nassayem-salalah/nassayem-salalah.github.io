@@ -107,8 +107,7 @@ function engData(wk) {
     const per = brs.map(b => { const mine = ents.filter(e => e.branchId === b.id), miss = mine.filter(e => e.kind === "mission").length, ini = mine.length - miss;
       const rq = reqM.length ? reqM.filter(m => (D.entries || []).some(e => e.branchId === b.id && e.refId === m.id && live(e))).length / reqM.length : null; return { b, n: mine.length, ini, miss, rq }; });
     let idx = null;
-    if (past) { const part = per.filter(x => x.n > 0).length / brs.length, vol = Math.min(1, per.reduce((s, x) => s + x.n, 0) / brs.length / 3), rqs = per.filter(x => x.rq !== null);
-      idx = Math.round((rqs.length ? part * .4 + (rqs.reduce((s, x) => s + x.rq, 0) / rqs.length) * .35 + vol * .25 : part * .55 + vol * .45) * 100); }
+    if (past) idx = Math.round(per.filter(x => x.n > 0).length / brs.length * 100);
     return { d, past, per, idx, total: per.reduce((s, x) => s + x.n, 0), reqN: reqM.length };
   });
   const done = days.filter(x => x.past && x.idx !== null);
@@ -121,13 +120,13 @@ function engCard() {
   const rows = E1.brs.map(b => { const cs = E1.days.map(x => x.per.find(p => p.b.id === b.id)), act = E1.days.filter(x => x.past), tot = cs.reduce((s, c) => s + c.n, 0), actd = cs.filter((c, k) => E1.days[k].past && c.n > 0).length, ms = cs.reduce((s, c) => s + c.miss, 0);
     return { b, cs, tot, actd, ms, pastN: act.length }; }).sort((a, c) => c.tot - a.tot);
   return `<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between"><h2 style="margin:0">📡 مؤشر التفاعل والنشاط</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${W.map(x => `<button class="btn ${x.k === wk ? "" : "sec"}" data-eng="${x.k}" style="padding:5px 12px">${x.k.replace("w", "أ")}</button>`).join("")}</div></div>
-  <p class="sub">يقيس تفاعل الشباب مع النظام يومياً (من 100): مشاركة الفروع بمبادرة أو مهمة (40%) + إنجاز المهام الأساسية المطلوبة (35%) + حجم النشاط مقابل 3 مبادرات لكل فرع (25%). إذا لم توجد مهمة أساسية في اليوم تُوزَّع نسبتها. المبادرات المرفوضة والملغاة لا تُحسب.</p>
+  <p class="sub">المؤشر اليومي = نسبة الفروع التي سجّلت مبادرة أو مهمة واحدة على الأقل في اليوم. مثال: 6 فروع من 8 = 75. المبادرات المرفوضة والملغاة لا تُحسب.</p>
   <div style="display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 12px"><div class="kpi" style="min-width:150px"><small>متوسط الأسبوع</small><b style="color:${E1.avg === null ? "#999" : col(E1.avg)}">${E1.avg === null ? "—" : E1.avg}</b><span class="mut">${delta === null ? "" : (delta >= 0 ? "▲ +" : "▼ ") + delta + " عن الأسبوع السابق"}</span></div>
   <div class="kpi" style="min-width:150px"><small>إجمالي الإدخالات</small><b>${E1.days.reduce((s, x) => s + x.total, 0)}</b><span class="mut">مبادرات + مهام</span></div></div>
   <div style="display:flex;align-items:flex-end;gap:10px;height:150px;padding:6px 0">${E1.days.map(x => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><b style="font-size:12px">${x.idx === null ? "" : x.idx}</b><div style="width:100%;max-width:46px;height:${x.idx === null ? 4 : Math.max(4, x.idx)}%;background:${x.idx === null ? "#e3e3e3" : col(x.idx)};border-radius:8px 8px 0 0"></div><small class="mut" style="margin-top:4px;text-align:center">${CP.dayName(x.d, "ar")}<br>${CP.short(x.d)}</small></div>`).join("")}</div>
   <div style="overflow-x:auto"><table class="lgtb" style="width:100%;border-collapse:collapse;font-size:13px;text-align:center"><tr><th style="text-align:start">الفرع</th>${E1.days.map(x => `<th>${CP.dayName(x.d, "ar").slice(0, 3)}<br><small>${CP.short(x.d)}</small></th>`).join("")}<th>الأيام النشطة</th><th>الإجمالي</th><th>مهام</th></tr>
   ${rows.map(r => `<tr><td style="text-align:start"><b>${E(r.b.name_ar)}</b></td>${r.cs.map((c, k) => cell(c.n, E1.days[k].past)).join("")}<td>${r.actd}/${r.pastN}</td><td><b>${r.tot}</b></td><td>${r.ms}</td></tr>`).join("")}</table></div>
-  <p class="mut" style="font-size:12px;margin:8px 0 0">الخلية = عدد إدخالات الفرع في اليوم (مبادرات + مهام): أخضر 3 فأكثر، أصفر 1–2، أحمر 0.</p></div>`;
+  <p class="mut" style="font-size:12px;margin:8px 0 0">الخلية = عدد إدخالات الفرع في اليوم: أخضر 3 فأكثر، أصفر 1–2، أحمر 0 (لم يتفاعل).</p></div>`;
 }
 
 function perfCard(SS) {
