@@ -286,5 +286,8 @@
     for (let i = 0; i < 40; i++) { const p = document.createElement("i"); p.style.cssText = "left:" + Math.random() * 100 + "%;background:hsl(" + Math.floor(30 + Math.random() * 40) + ",90%,60%);animation-delay:" + Math.random() * .4 + "s;animation-duration:" + (1.2 + Math.random() * 1.2) + "s;transform:rotate(" + Math.random() * 360 + "deg)"; c.appendChild(p); }
     setTimeout(() => c.remove(), 3000);
   }
-  window.CP = { teamBranches, seedActions: SEED.actions || [], api, demo: !API_URL, ROLES, THEMES, art, today, dayName, short, addDays, range, calc, salesStats, revenue, inMonth, missionOf, multOf, esc, fmt, pct, num, countUp, confetti, dow, shrink, proofUrl, proofLink };
+  /** إعدادات الدوري: صف خفي في جدول Actions (id=lgcfg) لأن لوحة الشباب لا تُظهر إلا 4 مفاتيح من الإعدادات */
+  function lgCfg(D) { const r = ((D && D.actions) || []).find(a => a.id === "lgcfg"); let o = {}; try { o = JSON.parse((r && r.ar) || "{}") || {}; } catch (e) { o = {}; }
+    return Object.assign({ open: 0, log: [], ev: {}, joker: {}, shield: {}, merge: {}, full: {} }, o); }
+  window.CP = { lgCfg, teamBranches, seedActions: SEED.actions || [], api, demo: !API_URL, ROLES, THEMES, art, today, dayName, short, addDays, range, calc, salesStats, revenue, inMonth, missionOf, multOf, esc, fmt, pct, num, countUp, confetti, dow, shrink, proofUrl, proofLink };
 })();

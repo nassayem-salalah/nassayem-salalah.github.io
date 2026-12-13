@@ -86,10 +86,10 @@
 .hvt{width:100%;border-collapse:collapse;font-size:13px}.hvt th,.hvt td{padding:7px 6px;border-bottom:1px solid var(--line,#d6e9e7);text-align:center}.hvt th:first-child,.hvt td:first-child{text-align:start}.hvt th{background:var(--soft,#e7f4f3);font-weight:800}.hvt tr.tt td{font-weight:800;background:var(--soft,#e7f4f3)}.hvt tr.me td{background:#fff6dc;font-weight:800}`;
   function inject() { if (document.getElementById("cphcss")) return; const s = document.createElement("style"); s.id = "cphcss"; s.textContent = css; document.head.appendChild(s); }
   const L = lang => TX[lang] || TX.ar;
-  const LEAGUE_OPEN = false; /* يُفتح يدوياً بقرار علي: يغيّرها المطوّر إلى true */
-  const cfgOpen = D => "2026-12-14T08:00:00+04:00";
-  function w3open(D) { const o = cfgOpen(D), dp = new URLSearchParams(location.search).get("date"); if (dp) return dp >= o.slice(0, 10); return LEAGUE_OPEN; }
-  function w3ms(D) { return LEAGUE_OPEN ? 0 : Infinity; }
+  /* لا فتح تلقائي أبداً: الدوري يفتح فقط حين تضغط الإدارة «فتح الدوري للكل» (يُخزَّن في صف lgcfg) */
+  const isOpen = D => String(CP.lgCfg(D).open) === "1";
+  function w3open(D) { return isOpen(D); }
+  function w3ms(D) { return isOpen(D) ? 0 : Infinity; }
   function cd(lang, ms) { const x = L(lang); if (ms <= 0) return x.open; if (ms === Infinity) return ({ ar: "ينتظر إشارة البداية ⏳", en: "Waiting for the start signal ⏳", bn: "শুরুর সংকেতের অপেক্ষায় ⏳" })[lang] || "⏳"; const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60; return `${x.opens} ${d ? d + " " + x.d + " " : ""}${h} ${x.h} ${mm} ${x.m}`; }
   function tiles(lang, D, o) {
     inject(); o = o || {}; const x = L(lang), op3 = w3open(D);

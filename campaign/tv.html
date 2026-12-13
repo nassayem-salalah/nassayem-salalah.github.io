@@ -46,9 +46,9 @@ li{list-style:none;font-size:3vh;margin:1.4vh 0}
 <div class="stage" id="stage"></div>
 <div class="foot"><div class="dots" id="dots"></div><span id="upd"></span></div>
 <div id="login"><h1>🔐 رمز الدخول</h1><p style="font-size:2.4vh;opacity:.8">يُدخل مرة واحدة ويُحفظ على هذا الجهاز</p><form id="pf" style="display:flex;flex-direction:column;gap:2vh;align-items:center"><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button>دخول</button></form><p id="lerr" style="color:#ff8a80;font-size:2.4vh"></p></div>
-<script src="cp-core.js?v=25"></script>
-<script src="cp-hub.js?v=11"></script>
-<script src="cp-league.js?v=13d"></script>
+<script src="cp-core.js?v=27"></script>
+<script src="cp-hub.js?v=12"></script>
+<script src="cp-league.js?v=14"></script>
 <script src="cp-weekly.js?v=13d"></script>
 <script>
 const $ = s => document.querySelector(s), f = v => Math.round(v).toLocaleString("en-US"), E = s => CP.esc(String(s == null ? "" : s));
@@ -78,7 +78,8 @@ function sMatches() {
   const day = L.opened ? td : "2026-12-14", ms = L.matches.filter(m => m.date === day);
   const head = L.opened ? `⚽ مباريات اليوم · الجولة ${L.curRound}` : "🏆 الدوري الكبير قريباً · الجولة الأولى";
   const rest = L.ids.filter(id => !ms.some(m => m.a === id || m.b === id));
-  return `<h1>${head}</h1>${ms.map(m => `<div class="m"><div class="c"><span style="font-size:6vh">${ic(m.a)}</span><div><b>${nm(m.a)}</b></div></div><div class="sc">${m.played ? m.pa + " – " + m.pb : "VS"}${m.live ? `<small>جارية</small>` : ""}</div><div class="c r"><div style="text-align:end"><b>${nm(m.b)}</b></div><span style="font-size:6vh">${ic(m.b)}</span></div></div>`).join("")}${rest.length ? `<p style="font-size:2.6vh;opacity:.8;margin-top:1vh">😴 يستريح اليوم: ${rest.map(nm).join("، ")}</p>` : ""}`;
+  const evx = L.evs[day] ? CPL.evHtml(L, day, "ar").replace(/<div class="ev">/, `<div style="font-size:3vh;background:rgba(255,255,255,.12);border-radius:2vh;padding:1.2vh 2vh;margin:1vh 0">`) : "";
+  return `<h1>${head}</h1>${evx}${ms.map(m => `<div class="m"><div class="c"><span style="font-size:6vh">${ic(m.a)}</span><div><b>${nm(m.a)}</b></div></div><div class="sc">${m.played ? m.pa + " – " + m.pb : "VS"}${m.live ? `<small>جارية</small>` : ""}</div><div class="c r"><div style="text-align:end"><b>${nm(m.b)}</b></div><span style="font-size:6vh">${ic(m.b)}</span></div></div>`).join("")}${rest.length ? `<p style="font-size:2.6vh;opacity:.8;margin-top:1vh">😴 يستريح اليوم: ${rest.map(nm).join("، ")}</p>` : ""}`;
 }
 function sTable() {
   const L = CPL.compute(D), nm = id => E(CPL.clubName(D, L.by[id], "ar"));

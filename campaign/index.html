@@ -26,14 +26,18 @@
   }, 7000);
 })();
 </script>
-<script src="cp-core.js?v=25"></script>
-<script src="cp-hub.js?v=11"></script>
-<script src="cp-league.js?v=13d"></script>
+<script src="cp-core.js?v=27"></script>
+<script src="cp-hub.js?v=12"></script>
+<script src="cp-league.js?v=14"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
 let LANG = localStorage.getItem("cp-lang") || "ar", D = null, S = null, MINE = null, TAB = "", STEP = "roles", PICK = null, CAT = "all", HUB = true, timer;
 try { S = JSON.parse(localStorage.getItem("cp-sess3")); } catch (e) {}
+/* معاينة الإدارة: ?pv=<فرع> داخل admin.html — للقراءة فقط، لا تلمس جلسة المتصفح ولا تُرسل شيئاً */
+const PVQ = new URLSearchParams(location.search), PV = PVQ.get("pv") || "";
+if (PV) { S = { role: "sales", id: PV, pin: sessionStorage.getItem("cp-admin") || "", name: "معاينة الإدارة", pv: 1 }; LANG = PVQ.get("lang") || "ar"; const w = PVQ.get("wk"); HUB = w === "w2" ? false : w === "w3" ? "league" : w === "all" ? "all" : true;
+  const o = CP.api; CP.api = (a, d) => ["board", "mine"].includes(a) ? o(a, d) : Promise.resolve({ ok: false, error: "preview" }); }
 /** اسم الموظف: محفوظ لكل فرع/دخول على حدة، وإن لم يُكتب يُؤخذ من اسم موظف الفرع في الإدارة */
 const NK = () => S ? "cp-by-" + S.role + "-" + S.id : "cp-by";
 const STAFF0 = { b6: "عبدالقادر سمنه" }; // افتراضي إلى أن تُكتب الأسماء في «رموز الشباب»
@@ -162,7 +166,7 @@ function quote(seed) {
 /* ================= data ================= */
 let LOADERR = "";
 const BK = "cp-board-v5";
-try { const c = JSON.parse(localStorage.getItem(BK)); if (c && c.ok && !c.minimal && S) D = c; else if (!S) localStorage.removeItem(BK); } catch (e) {}
+try { const c = JSON.parse(localStorage.getItem(BK)); if (!PV && c && c.ok && !c.minimal && S) D = c; else if (!S) localStorage.removeItem(BK); } catch (e) {}
 try { MINE = JSON.parse(localStorage.getItem("cp-mine-v5")); } catch (e) {}
 async function load(soft) {
   let ex = ""; const r = await CP.api("board", S ? auth() : {}).catch(e => { ex = String(e && e.message || e); return null; });
@@ -171,15 +175,15 @@ async function load(soft) {
     if (S) { const had = S; logout(); if (r.authFail) toast(LANG === "ar" ? "الرمز تغيّر، أدخل الرمز الجديد" : "PIN changed, sign in again"); return; }
     LOADERR = ""; D = r; render(soft); return;
   }
-  LOADERR = ""; D = r; try { localStorage.setItem(BK, JSON.stringify(r)); } catch (e) {}
+  LOADERR = ""; D = r; if (!PV) try { localStorage.setItem(BK, JSON.stringify(r)); } catch (e) {}
   if (S && ["sales", "sup"].includes(S.role)) await loadMine(); render(soft);
 }
 function ensureBn() { if (LANG !== "bn" || document.getElementById("bnf")) return; const l = document.createElement("link"); l.id = "bnf"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap"; document.head.appendChild(l); }
 async function loadMine() {
   const r = await CP.api("mine", auth()).catch(() => null);
-  if (r && r.ok) { MINE = r; try { localStorage.setItem("cp-mine-v5", JSON.stringify(r)); } catch (e) {} } else if (r && r.error === "pin") logout();
+  if (r && r.ok) { MINE = r; if (!PV) try { localStorage.setItem("cp-mine-v5", JSON.stringify(r)); } catch (e) {} } else if (r && r.error === "pin") logout();
 }
-const auth = o => Object.assign({ role: S.role, id: S.id, pin: S.pin, by: NAME() }, o || {});
+const auth = o => S.pv ? { role: "admin", id: "all", pin: S.pin, by: "معاينة" } : Object.assign({ role: S.role, id: S.id, pin: S.pin, by: NAME() }, o || {});
 const branchOf = id => D.branches.find(b => b.id === id);
 const teamOf = id => D.teams.find(x => x.id === id);
 const myTeamId = () => S ? (S.role === "sales" ? (branchOf(S.id) || {}).teamId : S.role === "sup" ? S.id : "") : "";
@@ -193,7 +197,7 @@ function extraMissions(bid) {
   const b = branchOf(bid) || {};
   return (D.missions || []).filter(m => m.date === TD() && N(m.active) !== 0 && !(m.scope === "all" && N(m.main) === 1) && (m.scope === "all" || m.scope === b.teamId || m.scope === bid));
 }
-function logout() { HUB = true; try { if (S) localStorage.removeItem("cp-cust-" + S.id); localStorage.removeItem(BK); localStorage.removeItem("cp-mine-v5"); } catch (e) {} CUST = null; D = D && D.minimal ? D : null; localStorage.removeItem("cp-sess3"); S = null; MINE = null; TAB = ""; STEP = "roles"; PICK = null; render(); }
+function logout() { if (PV) return; HUB = true; try { if (S) localStorage.removeItem("cp-cust-" + S.id); localStorage.removeItem(BK); localStorage.removeItem("cp-mine-v5"); } catch (e) {} CUST = null; D = D && D.minimal ? D : null; localStorage.removeItem("cp-sess3"); S = null; MINE = null; TAB = ""; STEP = "roles"; PICK = null; render(); }
 
 /* ================= shell ================= */
 function hero(title, subtitle, badges, teamId) {
@@ -206,7 +210,7 @@ function hero(title, subtitle, badges, teamId) {
   ${bd ? `<div class="heroinfo">${bd}</div>` : ""}</div></header>`;
 }
 function bindShell() {
-  $$("[data-lang]").forEach(b => b.onclick = () => { LANG = b.dataset.lang; localStorage.setItem("cp-lang", LANG); dirFix(); render(); });
+  $$("[data-lang]").forEach(b => b.onclick = () => { LANG = b.dataset.lang; if (!PV) localStorage.setItem("cp-lang", LANG); dirFix(); render(); });
   const hb = $("#hubB"); if (hb) hb.onclick = () => { HUB = true; render(); window.scrollTo({ top: 0 }); };
   const o = $("#out"); if (o) o.onclick = logout;
   const g = $("#gd"); if (g) g.onclick = openGuide;
@@ -795,8 +799,8 @@ function render(soft) {
     bindShell(); CPL.bind($("#app"), render); return; }
   if (HUB) { const hubT = { ar: ["اختر قالبك", "ختامها مسك · الأسابيع"], en: ["Choose your week", "Khitamuha Misk · Weeks"], bn: ["আপনার সপ্তাহ বেছে নিন", "খিতামুহা মিস্ক · সপ্তাহ"] }[LANG] || ["", ""];
     const nameOf = b => b["name_" + LANG] || b.name_ar, my = S.role === "sales" ? S.id : "";
-    $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${CPH.tiles(LANG, D, {})}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
-    bindShell(); CPH.bind($("#app"), LANG, D, { w2: () => { HUB = false; render(); window.scrollTo({ top: 0 }); }, w3: () => { HUB = "league"; render(); window.scrollTo({ top: 0 }); }, all: () => { HUB = HUB === "all" ? true : "all"; render(); } });
+    $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${CPH.tiles(LANG, D, PV ? { adminOpenW3: true } : {})}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
+    bindShell(); CPH.bind($("#app"), LANG, D, { w3preview: !!PV, w2: () => { HUB = false; render(); window.scrollTo({ top: 0 }); }, w3: () => { HUB = "league"; render(); window.scrollTo({ top: 0 }); }, all: () => { HUB = HUB === "all" ? true : "all"; render(); } });
     return; }
   const C = CP.calc(D); let h = "", post = () => {};
   if (S.role === "sales") {

@@ -13,9 +13,9 @@
 <body class="th-none">
 <div id="app"></div>
 <div class="demo-tag">بيانات تجريبية للعرض فقط</div>
-<script src="cp-core.js?v=25"></script>
-<script src="cp-hub.js?v=11"></script>
-<script src="cp-league.js?v=13d"></script>
+<script src="cp-core.js?v=27"></script>
+<script src="cp-hub.js?v=12"></script>
+<script src="cp-league.js?v=14"></script>
 <script src="cp-weekly.js?v=13d"></script>
 <script>
 /* صفحة عرض عامة: بيانات وهمية بالكامل، بلا رموز دخول ولا أي بيانات حقيقية.
@@ -48,7 +48,7 @@ document.documentElement.lang = LANG; document.documentElement.dir = LANG === "a
 const lt = { today: "today", table: "table", matches: "matches", rules: "rules" };
 if (V === "weekly" || V === "weeklybn") { document.getElementById("app").innerHTML = head("عرض أداء الأسبوع", "نسائم صلالة"); CPW.open(D, q.get("wk") || "w2", V === "weeklybn" ? "bn" : "ar"); }
 else if (V === "hub" || V === "hubopen") {
-  if (V === "hubopen") D.config.w3open = "2026-12-01T00:00:00+04:00";
+  if (V === "hubopen") D.actions.push({ id: "lgcfg", ar: JSON.stringify({ open: 1 }) });
   document.getElementById("app").innerHTML = head({ ar: "اختر قالبك", en: "Choose your week", bn: "আপনার সপ্তাহ বেছে নিন" }[LANG], "ختامها مسك · الأسابيع") + `<main class="wrap">${CPH.tiles(LANG, D, {})}</main>`;
   CPH.bind(document.getElementById("app"), LANG, D, { w2() {}, w3() {}, all() {} });
 } else {

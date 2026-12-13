@@ -52,8 +52,28 @@
     return out;
   }
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function flatCfg(D, g) {
+    const c = Object.assign({}, D.config || {}); g = g || CP.lgCfg(D);
+    Object.keys(g.joker || {}).forEach(k => { if (g.joker[k]) c["lg_joker_" + k] = g.joker[k]; else delete c["lg_joker_" + k]; });
+    Object.keys(g.shield || {}).forEach(k => { if (g.shield[k]) c["lg_shield_" + k] = g.shield[k]; else delete c["lg_shield_" + k]; });
+    Object.keys(g.merge || {}).forEach(k => c["lg_merge_" + k] = g.merge[k]); Object.keys(g.full || {}).forEach(k => c["lg_full_" + k] = g.full[k]);
+    return c;
+  }
+  /* أحداث اليوم: لكل حدث تأثير حقيقي على وزن الجولات */
+  const EVT = {
+    rev2: { ic: "💰", w: { rev: 2 }, ar: ["جولة الإيراد بنقطتين", "اليوم الفائز بجولة الإيراد يأخذ نقطتين بدل نقطة"], en: ["Revenue round is worth 2", "Today the revenue round winner gets 2 points instead of 1"], bn: ["আয়ের রাউন্ডে ২ পয়েন্ট", "আজ আয়ের রাউন্ড জিতলে ১ এর বদলে ২ পয়েন্ট"] },
+    init2: { ic: "📣", w: { init: 2 }, ar: ["جولة التنشيط بنقطتين", "اليوم الفائز بجولة التنشيط يأخذ نقطتين بدل نقطة"], en: ["Activation round is worth 2", "Today the activation round winner gets 2 points instead of 1"], bn: ["সক্রিয়করণ রাউন্ডে ২ পয়েন্ট", "আজ সক্রিয়করণ রাউন্ড জিতলে ১ এর বদলে ২ পয়েন্ট"] },
+    coop2: { ic: "🤝", w: { coop: 2 }, ar: ["جولة التعاون بنقطتين", "اليوم الفائز بجولة التعاون يأخذ نقطتين بدل نقطة"], en: ["Cooperation round is worth 2", "Today the cooperation round winner gets 2 points instead of 1"], bn: ["সহযোগিতা রাউন্ডে ২ পয়েন্ট", "আজ সহযোগিতা রাউন্ড জিতলে ১ এর বদলে ২ পয়েন্ট"] },
+    all2: { ic: "🔥", w: { rev: 2, init: 2, coop: 2 }, ar: ["مباراة الذهب: كل الجولات بنقطتين", "اليوم كل جولة تساوي نقطتين، فالمباراة قد تنقلب في أي لحظة"], en: ["Golden match: every round is worth 2", "Today every round is worth 2 points, so anything can flip"], bn: ["সোনালি ম্যাচ: সব রাউন্ডে ২ পয়েন্ট", "আজ প্রতিটি রাউন্ড ২ পয়েন্টের, তাই যেকোনো কিছু উল্টে যেতে পারে"] },
+    free: { ic: "✨", w: {}, ar: ["", ""], en: ["", ""], bn: ["", ""] }
+  };
+  const evMap = (D, g) => { const o = {}; Object.keys((D.config || {})).forEach(k => { if (/^lg_ev_\d{4}-/.test(k) && D.config[k]) o[k.slice(6)] = { t: "free", n: String(D.config[k]) }; }); Object.keys(g.ev || {}).forEach(d => { const v = g.ev[d]; if (v && (v.t || v.n)) o[d] = { t: v.t || "free", n: v.n || "" }; else delete o[d]; }); return o; };
+  function evHtml(L, date, lang, pre) {
+    const e = L.evs[date]; if (!e) return ""; const T = EVT[e.t] || EVT.free, tx = T[lang] || T.ar, txt = [tx[0] ? `${T.ic} ${tx[0]}` : "", e.n].filter(Boolean).join(" — ");
+    return txt ? `<div class="ev">${pre || "✨ <b>" + t(lang, "event") + ":</b>"} ${E(txt)}${tx[1] && e.t !== "free" ? `<br><small>${E(tx[1])}</small>` : ""}</div>` : "";
+  }
   function compute(D) {
-    const cfg = D.config || {}, td = CP.today(), allB = (D.branches || []).filter(b => String(b.active) !== "0").sort((a, b) => N(a.order) - N(b.order));
+    const g0 = CP.lgCfg(D), cfg = flatCfg(D, g0), td = CP.today(), allB = (D.branches || []).filter(b => String(b.active) !== "0").sort((a, b) => N(a.order) - N(b.order));
     const mergeOf = id => { const v = cfg["lg_merge_" + id]; return v !== undefined && v !== "" ? (v === "0" ? id : v) : (MERGE_DEFAULT[id] || id); };
     const brs = allB.filter(b => mergeOf(b.id) === b.id), grp = {}; allB.forEach(b => { const h = mergeOf(b.id); (grp[h] = grp[h] || []).push(b.id); });
     const ids = brs.map(b => b.id), by = {}; brs.forEach(b => by[b.id] = b);
@@ -75,6 +95,7 @@
       if (base[id].full && rev >= base[id].rev * (1 - STABLE_TOL) && gRev < STABLE_BONUS) { gRev = STABLE_BONUS; stable = true; }
       return { rev, ini, co, gRev, stable, sInit: Math.min(ini, CAP_INIT), sCoop: Math.min(co, CAP_COOP) };
     };
+    const evs = evMap(D, g0), wtOf = date => Object.assign({ rev: 1, init: 1, coop: 1 }, (EVT[(evs[date] || {}).t] || EVT.free).w);
     const cmp = (x, y, eps) => Math.abs(x - y) <= eps ? "D" : (x > y ? "A" : "B");
     const matches = [], rests = [], std = {}; ids.forEach(id => std[id] = { restPts: 0, id, pl: 0, w: 0, d: 0, l: 0, rf: 0, ra: 0, pts: 0, g: 0, form: [], streak: 0 });
     rounds.forEach((ms, ri) => {
@@ -84,11 +105,11 @@
       ms.forEach(([a, b]) => {
         const A = day(a, date), B = day(b, date), played = date <= td, isLive = date === td;
         const rr = { rev: cmp(A.gRev, B.gRev, DRAW_G), init: cmp(A.sInit, B.sInit, 0), coop: cmp(A.sCoop, B.sCoop, 0) };
-        let pa = 0, pb = 0; Object.values(rr).filter(w => typeof w === "string").forEach(w => { if (w === "A") pa += 1; else if (w === "B") pb += 1; else { pa += .5; pb += .5; } });
+        const wt = wtOf(date); let pa = 0, pb = 0; Object.keys(rr).forEach(k => { const w = rr[k], x = wt[k] || 1; if (w === "A") pa += x; else if (w === "B") pb += x; else { pa += x / 2; pb += x / 2; } });
         const jA = cfg["lg_joker_" + a] === date, jB = cfg["lg_joker_" + b] === date; if (jA) pa *= 2; if (jB) pb *= 2;
         let res = pa > pb ? "A" : (pa < pb ? "B" : "D"), shield = "";
         if (res === "B" && cfg["lg_shield_" + a] === date) { res = "D"; shield = "A"; } else if (res === "A" && cfg["lg_shield_" + b] === date) { res = "D"; shield = "B"; }
-        const m = { date, round: ri + 1, a, b, A, B, rr, pa, pb, res, jA, jB, shield, played, live: isLive };
+        const m = { wt, date, round: ri + 1, a, b, A, B, rr, pa, pb, res, jA, jB, shield, played, live: isLive };
         matches.push(m);
         if (played) { const sa = std[a], sb = std[b]; sa.pl++; sb.pl++; sa.rf += pa; sa.ra += pb; sb.rf += pb; sb.ra += pa; sa.g += A.gRev; sb.g += B.gRev;
           if (res === "A") { sa.w++; sa.pts += 3; sb.l++; sa.form.push("W"); sb.form.push("L"); } else if (res === "B") { sb.w++; sb.pts += 3; sa.l++; sa.form.push("L"); sb.form.push("W"); } else { sa.d++; sb.d++; sa.pts++; sb.pts++; sa.form.push("D"); sb.form.push("D"); } }
@@ -97,7 +118,7 @@
     const table = Object.values(std).map(s => { s.gd = s.rf - s.ra; let k = 0; for (let i = s.form.length - 1; i >= 0 && s.form[i] === "W"; i--) k++; s.streak = k; return s; })
       .sort((x, y) => y.pts - x.pts || y.gd - x.gd || y.rf - x.rf || y.g - x.g || ids.indexOf(x.id) - ids.indexOf(y.id));
     const lastDate = CP.addDays(START, rounds.length - 1), finished = td > lastDate;
-    return { td, brs, by, ids, rounds, matches, rests, table, base, finished, lastDate, cfg, curRound: Math.min(rounds.length, Math.max(1, CP.range(START, td).length)), opened: td >= START };
+    return { evs, td, brs, by, ids, rounds, matches, rests, table, base, finished, lastDate, cfg, curRound: Math.min(rounds.length, Math.max(1, CP.range(START, td).length)), opened: td >= START };
   }
   /* ---------- نصوص التعليق ---------- */
   function comment(D, m, lang, L) {
@@ -129,6 +150,7 @@
   function inject() { if (document.getElementById("cplcss")) return; const s = document.createElement("style"); s.id = "cplcss"; s.textContent = css; document.head.appendChild(s); }
   const pctS = g => (g >= 0 ? "+" : "") + Math.round(g * 100) + "%";
   function badge(b) { return `<div class="bdg" style="background:${clubCol(b)}">${clubIc(b)}</div>`; }
+  const wb = (m, k) => m.wt && m.wt[k] > 1 ? ` <b style="color:#d6741f">×${m.wt[k]}</b>` : "";
   function matchCard(D, L, m, lang, my, detail) {
     const a = L.by[m.a], b = L.by[m.b], me = my && (m.a === my || m.b === my), S = t(lang, "base");
     const row = (ic, nm, va, vb, w, fmt) => `<div class="rr"><div class="v ${w === "A" ? "w" : w === "D" ? "d" : ""}">${fmt(va)}</div><div class="n">${ic} ${nm}</div><div class="v ${w === "B" ? "w" : w === "D" ? "d" : ""}">${fmt(vb)}</div></div>`;
@@ -139,7 +161,7 @@
       <div class="st">${t(lang, "round")} ${m.round} · ${CP.short(m.date)} · ${m.played ? (m.live ? t(lang, "live") : t(lang, "final")) : t(lang, "soon")}</div>
       ${m.jA || m.jB ? `<div style="text-align:center">${m.jA ? `<span class="tg">${E(clubName(D, a, lang))} ${t(lang, "joker")}</span>` : ""}${m.jB ? `<span class="tg">${E(clubName(D, b, lang))} ${t(lang, "joker")}</span>` : ""}</div>` : ""}
       ${m.shield ? `<div style="text-align:center"><span class="tg">${t(lang, "shield")} ${E(clubName(D, L.by[m.shield === "A" ? m.a : m.b], lang))}</span></div>` : ""}
-      ${m.played && detail !== false ? row("💰", t(lang, "rev"), m.A.gRev, m.B.gRev, m.rr.rev, g) + row("📣", t(lang, "init"), m.A.sInit, m.B.sInit, m.rr.init, ptsF) + row("🤝", t(lang, "coop"), m.A.sCoop, m.B.sCoop, m.rr.coop, ptsF) : ""}
+      ${m.played && detail !== false ? row("💰", t(lang, "rev") + wb(m, "rev"), m.A.gRev, m.B.gRev, m.rr.rev, g) + row("📣", t(lang, "init") + wb(m, "init"), m.A.sInit, m.B.sInit, m.rr.init, ptsF) + row("🤝", t(lang, "coop") + wb(m, "coop"), m.A.sCoop, m.B.sCoop, m.rr.coop, ptsF) : ""}
       ${m.played && m.res !== undefined ? `<div class="cm">${E(comment(D, m, lang, L))}</div>` : ""}</div>`;
   }
   const RT = { ar: { h: "😴 يستريح اليوم", n: "نشاط الراحة", ok: "✅ نقطة النشاط محسوبة", no: "حقق 10 نقاط تنشيط/تعاون اليوم واربح نقطة", pt: "نقطة" }, en: { h: "😴 Resting today", n: "Rest-day activity", ok: "✅ Activity point earned", no: "Earn 10 activation/cooperation points today to win a point", pt: "pts" }, bn: { h: "😴 আজ বিশ্রামে", n: "বিশ্রামের দিনের কার্যক্রম", ok: "✅ কার্যক্রমের পয়েন্ট পাওয়া গেছে", no: "আজ ১০ সক্রিয়করণ/সহযোগিতা পয়েন্ট করে ১ পয়েন্ট জিতুন", pt: "পয়েন্ট" } };
@@ -147,8 +169,8 @@
   let LT = "today";
   function screen(D, lang, my) {
     inject(); const L = compute(D), x = lang; D.__L = L; const tab = LT;
-    const ev = (D.config || {})["lg_ev_" + L.td], rnd = L.curRound;
-    const head = `<div class="lgh"><h2>🏆 ${t(x, "title")}</h2><small>${t(x, "round")} ${rnd} ${t(x, "of")} ${L.rounds.length} · ${CP.dayName(L.td, x)} ${CP.short(L.td)}</small>${ev ? `<div class="ev">✨ <b>${t(x, "event")}:</b> ${E(ev)}</div>` : ""}<div class="ev" style="background:rgba(255,255,255,.1)">${t(x, "coopNote")}</div></div>`;
+    const rnd = L.curRound, nx = CP.addDays(L.td, 1);
+    const head = `<div class="lgh"><h2>🏆 ${t(x, "title")}</h2><small>${t(x, "round")} ${rnd} ${t(x, "of")} ${L.rounds.length} · ${CP.dayName(L.td, x)} ${CP.short(L.td)}</small>${evHtml(L, L.td, x)}${nx <= L.lastDate ? evHtml(L, nx, x, ({ ar: "⏭️ <b>غداً:</b>", en: "⏭️ <b>Tomorrow:</b>", bn: "⏭️ <b>কাল:</b>" })[x]) : ""}<div class="ev" style="background:rgba(255,255,255,.1)">${t(x, "coopNote")}</div></div>`;
     const tabs = `<div class="lgt">${[["today", t(x, "today")], ["table", t(x, "table")], ["matches", t(x, "matches")], ["rules", "📜 " + t(x, "rules")]].map(([k, v]) => `<button data-lt="${k}" class="${tab === k ? "on" : ""}">${v}</button>`).join("")}</div>`;
     let body = "";
     if (L.finished) { const c = L.table[0], b = L.by[c.id]; body += `<div class="card cup"><div class="em">🏆</div><h2>${t(x, "champ")}</h2><div style="display:flex;justify-content:center;margin:8px 0">${badge(b)}</div><b style="font-size:20px">${E(clubName(D, b, x))}</b><p class="mut">${E(bName(b, x))} · ${c.pts} ${t(x, "pts")}</p><p>${t(x, "champSub")}</p></div>`; }
@@ -205,22 +227,38 @@
   };
   function rules(lang) { inject(); return (RULES[lang] || RULES.ar).map(([h, items]) => `<div class="lgr"><h3>${h}</h3><ul>${items.map(i => `<li>${E(i)}</li>`).join("")}</ul></div>`).join(""); }
   /* ---------- لوحة الإدارة ---------- */
+  let AD = null;
   function admin(D) {
-    inject(); const L = compute(D), x = "ar", cfg = D.config || {}, dates = L.rounds.map((_, i) => CP.addDays(START, i));
+    inject(); AD = D; const L = compute(D), x = "ar", cfg = L.cfg, g = CP.lgCfg(D), isOpen = String(g.open) === "1", dates = L.rounds.map((_, i) => CP.addDays(START, i));
     const dsel = (k, v) => `<select data-lc="${k}"><option value="">—</option>${dates.map(d => `<option value="${d}" ${v === d ? "selected" : ""}>${CP.dayName(d, "ar")} ${CP.short(d)}</option>`).join("")}</select>`;
     const baseTbl = `<table class="lgtb"><tr><th></th><th>الفرع / النادي</th><th>أساس الإيراد اليومي</th><th>ملاحظة</th><th>🃏 الجوكر</th><th>🛡️ الدرع</th></tr>${L.brs.map(b => `<tr><td>${clubIc(b)}</td><td>${E(bName(b, "ar"))}</td><td>${Math.round(L.base[b.id].rev)} <small class="mut">(فعلي ${Math.round(L.base[b.id].rawRev)})</small></td><td><small class="mut">${L.base[b.id].merged ? "يشمل مربع ب" : ""}${L.base[b.id].full ? "فرع مكتمل: الثبات = +3%" : ""}</small></td><td>${dsel("lg_joker_" + b.id, cfg["lg_joker_" + b.id])}</td><td>${dsel("lg_shield_" + b.id, cfg["lg_shield_" + b.id])}</td></tr>`).join("")}</table>`;
-    const evs = `<table class="lgtb"><tr><th>اليوم</th><th>حدث اليوم (يظهر في أعلى شاشة الدوري)</th></tr>${dates.map(d => `<tr><td>${CP.dayName(d, "ar")} ${CP.short(d)}</td><td><input data-lc="lg_ev_${d}" value="${E(cfg["lg_ev_" + d] || "")}" placeholder="مثال: اليوم كل مبادرة تعاونية تُحسب مرتين" style="width:100%"></td></tr>`).join("")}</table>`;
+    const evOpts = sel => `<option value="">— بلا حدث —</option>` + Object.keys(EVT).map(k => `<option value="${k}" ${sel === k ? "selected" : ""}>${EVT[k].ic} ${k === "free" ? "حدث نصي فقط (بلا تأثير)" : EVT[k].ar[0]}</option>`).join("");
+    const evs = `<table class="lgtb"><tr><th>اليوم</th><th>نوع الحدث</th><th>ملاحظة تظهر للشباب (اختياري)</th><th>المعاينة</th></tr>${dates.map(d => { const e = L.evs[d] || {}; return `<tr><td>${CP.dayName(d, "ar")} ${CP.short(d)}</td><td><select data-evt="${d}">${evOpts(e.t || "")}</select></td><td><input data-evn="${d}" value="${E(e.n || "")}" placeholder="مثال: من يكسب اليوم يحصل على تقدير في المجموعة" style="width:100%"></td><td style="text-align:start;font-size:12px">${e.t || e.n ? evHtml(L, d, "ar", "").replace('class="ev"', 'style="color:#7b2a2a"') : "<small class='mut'>—</small>"}</td></tr>`; }).join("")}</table>`;
+    const logT = (g.log || []).slice().reverse().map(r => `<tr><td>${r.a === "open" ? "🟢 فتح للكل" : "🔒 إغلاق"}</td><td>${E(new Date(r.t).toLocaleString("ar-OM", { dateStyle: "medium", timeStyle: "short" }))}</td><td>${E(r.by || "الإدارة")}</td></tr>`).join("");
+    const openCard = `<div class="card" style="border:2px solid ${isOpen ? "#2fa65a" : "#d9534f"}"><h2>${isOpen ? "🟢 الدوري مفتوح لكل الفروع" : "🔒 الدوري مغلق للشباب"}</h2><p class="mut" style="line-height:1.9">${isOpen ? "الشباب يرون الآن الدوري كاملاً من الصفحة الرئيسية." : "الشباب يرون «ينتظر إشارة البداية». لا يفتح تلقائياً أبداً؛ يفتح فقط عندما تضغط الزر."}</p><p><button class="btn" id="lgopen" style="${isOpen ? "background:#a33" : "background:#2a8f4f"}">${isOpen ? "🔒 إغلاق الدوري" : "🚀 فتح الدوري للكل"}</button> <span id="lgomsg" class="mut"></span></p>${logT ? `<h4 style="margin:12px 0 4px">سجل الفتح والإغلاق</h4><table class="lgtb"><tr><th>الإجراء</th><th>الوقت</th><th>بواسطة</th></tr>${logT}</table>` : `<p class="mut"><small>لا يوجد سجل بعد.</small></p>`}</div>`;
     const fx = L.rounds.map((ms, i) => `<tr><td>${i + 1}</td><td>${CP.dayName(dates[i], "ar")} ${CP.short(dates[i])}</td><td>${ms.map(([a, b]) => `${clubIc(L.by[a])} ${E(bName(L.by[a], "ar"))} × ${E(bName(L.by[b], "ar"))} ${clubIc(L.by[b])}`).join("<br>")}</td></tr>`).join("");
-    return `<div class="card"><h2>🏆 الدوري الكبير · إعداد وإدارة</h2><p class="mut" style="line-height:1.9">الأساس لكل فرع = متوسط أسبوع الحسم. الجوكر والدرع والحدث اليومي تُسجَّل من هنا لأن الموظفين لا يكتبون في الإعدادات. بعد التسجيل اضغط «حفظ».</p>
+    return openCard + `<div class="card"><h2>🏆 الدوري الكبير · إعداد وإدارة</h2><p class="mut" style="line-height:1.9">الأساس لكل فرع = متوسط أسبوع الحسم. الجوكر والدرع والحدث اليومي تُسجَّل من هنا لأن الموظفين لا يكتبون في الإعدادات. بعد التسجيل اضغط «حفظ».</p>
     <div style="overflow-x:auto">${baseTbl}</div><p><button class="btn" data-pw="w3">📺 عرض أسبوع الدوري</button> <button class="btn" id="lgsave">💾 حفظ الجوكر والدرع والأحداث</button> <button class="btn sec" id="lgact">🔄 تفعيل مبادرات التعاون في قائمة النقاط</button> <span id="lgmsg" class="mut"></span></p></div>
-    <div class="card"><h3>✨ حدث اليوم</h3><div style="overflow-x:auto">${evs}</div></div>
+    <div class="card"><h3>✨ حدث اليوم</h3><p class="mut" style="line-height:1.9">اختر لكل يوم حدثاً له تأثير حقيقي على النقاط (يظهر للشباب في أعلى شاشة الدوري، ويظهر «غداً» قبله بيوم). ثم اضغط «حفظ» في الأعلى.</p><div style="overflow-x:auto">${evs}</div></div>
     <div class="card"><h3>📅 جدول المباريات (ثابت)</h3><div style="overflow-x:auto"><table class="lgtb"><tr><th>#</th><th>اليوم</th><th>المباريات</th></tr>${fx}</table></div></div>
     <div class="card"><h3>📊 الترتيب الآن</h3>${(() => { D.__keep = LT; LT = "table"; const h = screen(D, "ar", ""); LT = D.__keep; return h.replace(/^[\s\S]*?(<div class="card" style="padding:8px)/, "$1"); })()}</div>
     <div class="card"><h3>📜 ورقة السياسات</h3>${rules("ar")}</div>`;
   }
+  async function saveG(A, g) { return A("upsert", { table: "Actions", row: { id: "lgcfg", ic: "⚙️", ar: JSON.stringify(g), en: "إعدادات الدوري — لا تُعدَّل يدوياً", bn: "", pts: 0, cap: 0, cat: "auto", proof: "any", active: 0, order: 999 } }); }
   function adminBind(root, A, refresh, toast) {
-    const sv = root.querySelector("#lgsave"); if (sv) sv.onclick = async () => { const values = {}; root.querySelectorAll("[data-lc]").forEach(i => values[i.dataset.lc] = i.value.trim()); const r = await A("setConfig", { values }); toast(r && r.ok === false ? "تعذّر الحفظ" : "تم الحفظ ✅"); await refresh(); };
+    const op = root.querySelector("#lgopen"); if (op) op.onclick = async () => {
+      const g = CP.lgCfg(AD), to = String(g.open) === "1" ? 0 : 1;
+      if (!confirm(to ? "هل تريد فتح الدوري الآن لكل الفروع؟ سيراه الشباب فوراً (خلال دقيقة)." : "هل تريد إغلاق الدوري عن الشباب؟")) return;
+      op.disabled = true; g.open = to; g.log = (g.log || []).concat([{ t: new Date().toISOString(), a: to ? "open" : "close", by: "الإدارة" }]).slice(-20);
+      const r = await saveG(A, g); toast(r && r.ok ? (to ? "فُتح الدوري للكل 🚀" : "أُغلق الدوري 🔒") : "تعذّر الحفظ"); await refresh(); };
+    const sv = root.querySelector("#lgsave"); if (sv) sv.onclick = async () => {
+      const g = CP.lgCfg(AD); g.joker = {}; g.shield = {}; g.ev = {}; const legacy = {};
+      root.querySelectorAll("[data-lc]").forEach(i => { const k = i.dataset.lc, v = i.value.trim(); if (/^lg_joker_/.test(k)) g.joker[k.slice(9)] = v; else if (/^lg_shield_/.test(k)) g.shield[k.slice(10)] = v; });
+      root.querySelectorAll("[data-evt]").forEach(i => { const d = i.dataset.evt, n = (root.querySelector(`[data-evn="${d}"]`) || {}).value || ""; if (i.value || n.trim()) g.ev[d] = { t: i.value || "free", n: n.trim() }; });
+      Object.keys(AD.config || {}).forEach(k => { if (/^lg_(joker|shield|ev)_/.test(k) && AD.config[k]) legacy[k] = ""; });
+      const r = await saveG(A, g); if (Object.keys(legacy).length) await A("setConfig", { values: legacy });
+      toast(r && r.ok === false ? "تعذّر الحفظ" : "تم الحفظ ✅"); await refresh(); };
     const ac = root.querySelector("#lgact"); if (ac) ac.onclick = async () => { ac.disabled = true; let n = 0; const list = (CP.seedActions || []).filter(a => /^h\d/.test(a.id)); for (const row of list) { const r = await A("upsert", { table: "Actions", row }); if (r && r.ok) n++; } toast(`تم تفعيل ${n} من ${list.length} مبادرة تعاونية ✅`); ac.disabled = false; await refresh(); };
   }
-  window.CPL = { compute, screen, bind, rules, admin, adminBind, TX, COOP_IDS, clubName };
+  window.CPL = { EVT, evHtml, compute, screen, bind, rules, admin, adminBind, TX, COOP_IDS, clubName };
 })();
