@@ -49,7 +49,7 @@ body.sk-w3 .nav button.on{background:#0b2a5b;color:#f5b301}
 <body class="th-none">
 <div id="app"></div>
 <script src="cp-core.js?v=28"></script>
-<script src="cp-hub.js?v=12"></script>
+<script src="cp-hub.js?v=13"></script>
 <script src="cp-league.js?v=18"></script>
 <script src="cp-weekly.js?v=18d"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
@@ -601,7 +601,7 @@ function render() {
   if (!D) return login();
   if (HUBA) {
     { const st = document.getElementById("wkskin"); if (st) st.textContent = ""; document.body.className = document.body.className.replace(/\bsk-\w+/g, "").trim(); }
-    $("#app").innerHTML = hero("اختر القالب") + `<main class="wrap wide" style="min-height:calc(100vh - 150px);display:flex;align-items:center;justify-content:center;padding:20px 0">${CPH.tiles("ar", D, { adm: true, adminOpenW1: true, adminOpenW3: true })}<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px"><button class="btn" data-pw="w2">📺 عرض أداء أسبوع الحسم</button><button class="btn sec" data-pw="w1">📺 أسبوع الانطلاق</button><button class="btn sec" data-pw="w3">📺 أسبوع الدوري</button></div></main>`;
+    $("#app").innerHTML = hero("اختر القالب") + `<main class="wrap wide" style="min-height:calc(100vh - 150px);display:flex;align-items:center;justify-content:center;padding:20px 0">${CPH.tiles("ar", D, { adm: true, adminOpenW1: true, adminOpenW3: true, adminOpenW2: true })}<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px"><button class="btn" data-pw="w2">📺 عرض أداء أسبوع الحسم</button><button class="btn sec" data-pw="w1">📺 أسبوع الانطلاق</button><button class="btn sec" data-pw="w3">📺 أسبوع الدوري</button></div></main>`;
     const go = (wk) => () => { SW = wk || "all"; HUBA = false; TAB = wk ? "wk" : "over"; WK = wk; ASOF = wk === "w1" ? "2026-12-06" : ""; PERF = false; render(); window.scrollTo({ top: 0 }); };
     $$("[data-pw]").forEach(b => b.onclick = () => CPW.open(D, b.dataset.pw));
     CPH.bind($("#app"), "ar", D, { w3preview: true, w1: go("w1"), w2: go("w2"), all: go(""), w3: () => { SW = "w3"; HUBA = false; TAB = "over"; render(); window.scrollTo({ top: 0 }); } });

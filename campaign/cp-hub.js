@@ -14,6 +14,7 @@
       all: ["كل الأسابيع", "الشهر كاملاً", "الإيراد والأداء، رقم يحكي قصة", "لوحة الشهر"],
       opens: "يفتح بعد", d: "يوم", h: "ساعة", m: "دقيقة", open: "مفتوح الآن", closed: "هذا الأسبوع انتهى، وحكايته محفوظة في صندوق مغلق 🎁\nسيُفتح في الحفل الختامي… انتظروا المفاجأة!",
       teaserT: "الدوري الكبير", teaser: "شيء كبير قادم قريباً جداً! 🔥\nاللعبة كلها تتغير: منافسة جديدة، وكل يوم له معركة.\nجهّز فريقك ولا تفوّت اللحظة!",
+      w2c: ["انتهى · النتائج قريباً", "انتهى أسبوع الحسم 🔒\nنراجع كل الأرقام والتقرير بدقة،\nوتُعلن النتائج هنا قريباً. ترقبوها!"],
       close: "إغلاق", wk: ["أ1", "أ2", "أ3", "أ4"], tot: "المجموع", br: "الفرع", pts: "⭐ النقاط حسب الأسبوع", rev: "💰 الإيراد حسب الأسبوع (ر.ع)", hint: "الأسبوع الثالث والرابع يظهران بالأرقام عند بدئهما."
     },
     en: {
@@ -23,6 +24,7 @@
       all: ["All Weeks", "Whole month", "Revenue and results, every number tells a story", "Month board"],
       opens: "Opens in", d: "d", h: "h", m: "m", open: "Open now", closed: "This week is over, and its story is sealed in a locked box 🎁\nIt opens at the final celebration. Wait for the surprise!",
       teaserT: "The Grand League", teaser: "Something big is arriving very soon! 🔥\nThe whole game changes: a new competition, and every day is a battle.\nGet your team ready and do not miss the moment!",
+      w2c: ["Over · results soon", "Decisive Week is over 🔒\nWe are checking every number and report,\nand the results will be announced here soon. Stay tuned!"],
       close: "Close", wk: ["W1", "W2", "W3", "W4"], tot: "Total", br: "Branch", pts: "⭐ Points by week", rev: "💰 Revenue by week (OMR)", hint: "Weeks 3 and 4 fill in when they start."
     },
     bn: {
@@ -32,6 +34,7 @@
       all: ["সব সপ্তাহ", "পুরো মাস", "আয় ও ফলাফল, প্রতিটি সংখ্যা একটি গল্প", "মাসের বোর্ড"],
       opens: "খুলতে বাকি", d: "দিন", h: "ঘণ্টা", m: "মিনিট", open: "এখন চালু", closed: "এই সপ্তাহ শেষ, তার গল্প একটি তালাবদ্ধ বাক্সে 🎁\nশেষ উৎসবে খুলবে। চমকের অপেক্ষায় থাকুন!",
       teaserT: "মহা লিগ", teaser: "খুব শিগগিরই বড় কিছু আসছে! 🔥\nপুরো খেলা বদলে যাবে: নতুন প্রতিযোগিতা, প্রতিদিন একটি লড়াই।\nদল তৈরি রাখুন, সকালটা মিস করবেন না!",
+      w2c: ["শেষ · ফল শিগগিরই", "নিষ্পত্তি সপ্তাহ শেষ 🔒\nআমরা সব সংখ্যা ও প্রতিবেদন যাচাই করছি,\nফল শিগগিরই এখানে ঘোষণা হবে। অপেক্ষায় থাকুন!"],
       close: "বন্ধ", wk: ["স১", "স২", "স৩", "স৪"], tot: "মোট", br: "শাখা", pts: "⭐ সপ্তাহ অনুযায়ী পয়েন্ট", rev: "💰 সপ্তাহ অনুযায়ী আয় (OMR)", hint: "সপ্তাহ ৩ ও ৪ শুরু হলে সংখ্যা আসবে।"
     }
   };
@@ -93,9 +96,10 @@
   function cd(lang, ms) { const x = L(lang); if (ms <= 0) return x.open; if (ms === Infinity) return ({ ar: "ينتظر إشارة البداية ⏳", en: "Waiting for the start signal ⏳", bn: "শুরুর সংকেতের অপেক্ষায় ⏳" })[lang] || "⏳"; const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60; return `${x.opens} ${d ? d + " " + x.d + " " : ""}${h} ${x.h} ${mm} ${x.m}`; }
   function tiles(lang, D, o) {
     inject(); o = o || {}; const x = L(lang), op3 = w3open(D);
+    const w2done = CP.today() > "2026-12-13" && !o.adminOpenW2;
     const one = k => {
-      const t = x[k], lock = k === "w1" && !o.adminOpenW1 || (k === "w3" && !op3 && !o.adminOpenW3), status = k === "w3" ? (op3 ? x.open : cd(lang, w3ms(D))) : t[3];
-      return `<button class="t ${k} ${lock ? "lock" : ""} ${o.cur === k ? "on" : ""} ${k === "w2" || (k === "w3" && op3) ? "glow" : ""}" data-hub="${k}" style="${SKIN[k]}">${ART[k]}<b>${t[0]}</b><small>${t[1]}</small><em>${t[2]}</em><span class="chip" ${k === "w3" && !op3 ? 'data-cd="1"' : ""}>${status}</span></button>`;
+      const t = x[k], lock = k === "w1" && !o.adminOpenW1 || (k === "w2" && w2done) || (k === "w3" && !op3 && !o.adminOpenW3), status = k === "w3" ? (op3 ? x.open : cd(lang, w3ms(D))) : k === "w2" && w2done ? x.w2c[0] : t[3];
+      return `<button class="t ${k} ${lock ? "lock" : ""} ${o.cur === k ? "on" : ""} ${(k === "w2" && !w2done) || (k === "w3" && op3) ? "glow" : ""}" data-hub="${k}" style="${SKIN[k]}">${ART[k]}<b>${t[0]}</b><small>${t[1]}</small><em>${t[2]}</em><span class="chip" ${k === "w3" && !op3 ? 'data-cd="1"' : ""}>${status}</span></button>`;
     };
     return `<div class="hb ${o.compact ? "adm" : ""} ${o.adm ? "big" : ""}">${(o.adm ? ["all", "w1", "w2", "w3"] : ["w1", "w2", "w3", "all"]).map(one).join("")}</div>`;
   }
@@ -106,6 +110,7 @@
     (root || document).querySelectorAll("[data-hub]").forEach(b => b.onclick = () => {
       const k = b.dataset.hub;
       if (k === "w1" && !h.w1) return modal(`<div style="font-size:42px">🔒</div><h3>${x.w1[0]}</h3><p style="white-space:pre-line">${x.closed}</p>`, lang);
+      if (k === "w2" && CP.today() > "2026-12-13" && !h.w3preview) return modal(`<div style="font-size:42px">🔒</div><h3>${x.w2[0]}</h3><p style="white-space:pre-line">${x.w2c[1]}</p>`, lang);
       if (k === "w3" && !w3open(D) && !h.w3preview) return modal(`<div style="font-size:46px">🏆🔥</div><h3>${x.teaserT}</h3><p style="white-space:pre-line">${x.teaser}</p><p style="font-weight:800;color:#8a3b12">${cd(lang, w3ms(D))}</p>`, lang);
       (h[k] || h.w2)();
     });
