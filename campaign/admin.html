@@ -47,9 +47,9 @@ body.sk-w3 .nav button.on{background:#0b2a5b;color:#f5b301}
 </head>
 <body class="th-none">
 <div id="app"></div>
-<script src="cp-core.js?v=27"></script>
+<script src="cp-core.js?v=28"></script>
 <script src="cp-hub.js?v=12"></script>
-<script src="cp-league.js?v=16"></script>
+<script src="cp-league.js?v=17"></script>
 <script src="cp-weekly.js?v=13d"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
@@ -463,7 +463,7 @@ function vFollow() {
   const roles = [["admin", "الإدارة", ["all"]], ["sup", "الإشراف", D.teams.map(t => t.id)], ["mkt", "التسويق", ["all"]]];
   const pr = (role, scopes, d) => { const ts = D.tasks.filter(t => t.role === role && t.date === d); if (!ts.length) return null; let done = 0, tot = 0; ts.forEach(t => scopes.forEach(s => { tot++; if (cm[t.id + "|" + s]) done++; })); return done / tot; };
   const dm = D.missions.filter(m => N(m.main) === 1 && N(m.active) !== 0);
-  return `<div class="card"><h2>🎯 من أنجز المهمة الرئيسية؟</h2><div class="tw"><table class="hm"><tr><th>الفرع</th>${dm.map(m => `<th>${CP.short(m.date)}</th>`).join("")}</tr>${D.branches.map(b => `<tr><td><b>${E(b.name_ar)}</b></td>${dm.map(m => { const e = (D.entries || []).find(x => x.refId === m.id && x.branchId === b.id && ["ok", "pending"].includes(x.status)); return `<td>${e ? (e.status === "ok" ? "✅" : "⏳") : m.date < TD() ? "✗" : ""}</td>`; }).join("")}</tr>`).join("")}</table></div></div>
+  return `${dm.length ? `<div class="card"><h2>🎯 من أنجز المهمة الرئيسية؟</h2><div class="tw"><table class="hm"><tr><th>الفرع</th>${dm.map(m => `<th>${CP.short(m.date)}</th>`).join("")}</tr>${D.branches.map(b => `<tr><td><b>${E(b.name_ar)}</b></td>${dm.map(m => { const e = (D.entries || []).find(x => x.refId === m.id && x.branchId === b.id && ["ok", "pending"].includes(x.status)); return `<td>${e ? (e.status === "ok" ? "✅" : "⏳") : m.date < TD() ? "✗" : ""}</td>`; }).join("")}</tr>`).join("")}</table></div></div>` : ""}
   ${(() => { const R = (D.missions || []).filter(m => N(m.required) && N(m.active) !== 0 && m.date <= TD()).sort((x, y) => x.date.localeCompare(y.date)); if (!R.length) return "";
     const by = {}; R.forEach(m => (by[m.scope] = by[m.scope] || []).push(m));
     return `<div class="card"><h2>🔴 المهام الإلزامية</h2><div class="tw"><table class="hm"><tr><th>الفرع</th><th>المطلوب</th><th>✅</th><th>⏳</th><th>✗ فائتة</th><th>اليوم</th><th>آخر 7 أيام</th></tr>${Object.entries(by).map(([bid, ms]) => { const st = m => { const e = (D.entries || []).find(x => x.refId === m.id && ["ok", "pending"].includes(x.status)); return e ? e.status : m.date < TD() ? "miss" : "today"; }; const s = ms.map(st);
@@ -542,7 +542,10 @@ function openAs(id, w, lang) {
   ov.querySelectorAll("[data-pl]").forEach(x => x.onclick = () => openAs(id, w, x.dataset.pl));
   ov.querySelectorAll("[data-pw2]").forEach(x => x.onclick = () => openAs(id, x.dataset.pw2, lang));
 }
-function tabsFor() { const w = curW(); const TABS0 = TABS; const TABS_ = w === "w3" ? TABS0 : TABS0.filter(t => t[0] !== "league"); if (w === "all") return TABS_.filter(t => t[0] !== "wk"); if (w !== "w3") { const f = ["wk", "over", "init"]; return f.map(k => TABS_.find(t => t[0] === k)).concat(TABS_.filter(t => !f.includes(t[0]))); } const first = ["wk", "league", "init", "review", "rank", "missions", "sales", "follow"]; return first.map(k => TABS.find(t => t[0] === k)).filter(Boolean).concat(TABS.filter(t => !first.includes(t[0]))); }
+function tabsFor() { const w = curW(), T = k => TABS.find(t => t[0] === k);
+  if (w === "w3") return ["over", "league", "init", "review", "follow", "help", "set", "exp", "missions", "sales"].map(T);
+  const base = TABS.filter(t => t[0] !== "league"); if (w === "all") return base.filter(t => t[0] !== "wk");
+  const f = ["wk", "over", "init"]; return f.map(T).concat(base.filter(t => !f.includes(t[0]) && !["pins", "cust"].includes(t[0]))); }
 /* ---------- استقلالية الأسابيع ---------- */
 const WKR = k => (CPW.WEEKS.find(w => w.k === k) || null);
 function DW() { const w = WKR(SW); if (!w) return D; const inR = d => d >= w.from && d <= w.to;
@@ -573,6 +576,24 @@ function vInit() {
   return `<div class="card"><h2>💡 المبادرات والتنشيط والتعاون · ${E(w.ar)}</h2><p class="mut" style="font-size:12.5px">كل ما سجّله الشباب في هذا الأسبوع. المبادرات التلقائية (العقود) غير مشمولة في الجدول.</p><div class="tw"><table class="hm"><tr><th>الفرع</th><th>📣 تنشيط (نقاط)</th><th>عدد</th><th>🤝 تعاون (نقاط)</th><th>عدد</th><th>⏳ بانتظار</th><th>✗ مرفوض</th></tr>${sm.map(x => `<tr><td><b>${E(x.b.name_ar)}</b></td><td><b>${fm(x.ini)}</b></td><td>${x.nI}</td><td><b>${fm(x.co)}</b></td><td>${x.nC}</td><td>${x.pend}</td><td>${x.rej}</td></tr>`).join("")}</table></div></div>
   ${days.map(d => { const L = es.filter(e => e.date === d && cls(e) !== "auto"); if (!L.length) return ""; return `<div class="card"><details ${d === TD() || d === days[0] ? "open" : ""}><summary><b>${CP.dayName(d, "ar")} ${CP.short(d)}</b> · ${L.length} إدخال</summary><div class="tw"><table class="hm"><tr><th>الفرع</th><th>النوع</th><th>الإنجاز</th><th>النقاط</th><th>الحالة</th></tr>${L.map(e => `<tr><td>${E((br.find(b => b.id === e.branchId) || {}).name_ar || e.branchId)}</td><td>${({ init: "📣 تنشيط", coop: "🤝 تعاون", book: "📅 حجز" })[cls(e)] || ""}</td><td>${E(entName(e))}</td><td>${fm(N(e.pts))}</td><td>${st(e)}</td></tr>`).join("")}</table></div></details></div>`; }).join("") || '<div class="card"><p class="mut">لا توجد إدخالات في هذا الأسبوع بعد.</p></div>'}`;
 }
+
+function vOverL() {
+  const w = WKR("w3"), es = (D.entries || []).filter(e => e.date >= w.from && e.date <= w.to && e.status !== "void" && e.kind !== "auto" && !/^c_/.test(e.refId || ""));
+  const k = (t, v, sub) => `<div class="card" style="flex:1;min-width:140px;text-align:center"><div class="mut" style="font-size:12px">${t}</div><div style="font-size:26px;font-weight:900;color:var(--p)">${v}</div><div style="font-size:12px">${sub || ""}</div></div>`;
+  const td = TD(), tdE = es.filter(e => e.date === td);
+  return `<div style="display:flex;gap:10px;flex-wrap:wrap">${k("⏳ بانتظار التحقق", es.filter(e => e.status === "pending").length, "هذا الأسبوع")}${k("إدخالات اليوم", tdE.length, "كل الأندية")}${k("✅ معتمد", es.filter(e => e.status === "ok").length, "هذا الأسبوع")}${k("✗ مرفوض", es.filter(e => e.status === "rejected").length, "هذا الأسبوع")}</div>` + CPL.overview(D) + vWk();
+}
+function vHelpL() {
+  const url = location.href.replace(/admin\.html.*$/, "");
+  return `<div class="card"><h2>📖 دليل المدير · الدوري الكبير</h2>
+  <details open><summary>1) الفكرة باختصار</summary><p>7 أندية (كل فرع نادٍ، وعوقد مربع ب يلعب مع عوقد). كل يوم مباراة بين ناديين من الاثنين 14 إلى الأحد 20 ديسمبر. المباراة 3 جولات: 💰 نمو الإيراد، 📣 التنشيط، 🤝 التعاون. الفائز بجولة يأخذ نقطة، والتعادل نصف نقطة، ومجموع الجولات هو نتيجة المباراة. الفوز 3 نقاط في الترتيب والتعادل نقطة. لا يوجد حدّ يومي للنقاط، فمن يشتغل أكثر يربح أكثر.</p></details>
+  <details><summary>2) روتينك كل صباح (نحو 10 دقائق)</summary><ol><li><b>رفع إيراد أمس</b> من NetSuite (تبويب «المبيعات والعقود»، أو اطلب مني «حدّث الإيراد»). بدونه تبقى نتيجة أمس «جارية».</li><li><b>التحقق</b>: اعتمد أو ارفض إدخالات أمس. المرفوض يسقط من النقاط وقد تتغير النتيجة.</li><li><b>تبويب الدوري</b>: راجع حدث اليوم، وسجّل الجوكر أو الدرع إن وُجد، ثم احفظ.</li><li><b>نظرة عامة</b>: خذ لقطة للترتيب وانشرها في المجموعة (نحو الساعة 9).</li><li><b>المتابعة</b>: الخانات الحمراء هي أندية لم تسجّل شيئاً، فتواصل معها.</li></ol></details>
+  <details><summary>3) كيف تُحسب الجولات؟</summary><ul><li><b>الإيراد</b>: ارتفاع إيراد النادي اليوم عن أساسه (متوسط أسبوع الحسم). فرق أقل من نقطتين مئويتين = تعادل.</li><li><b>الفرع الممتلئ دائماً</b> (السعادة نستو): إن حافظ على إيراده قريباً من أساسه يأخذ زيادة استقرار 3%.</li><li><b>التنشيط</b>: مبادرات لفرعه + المبادرة الشخصية + مهام اليوم، بلا حدّ يومي.</li><li><b>التعاون</b>: مبادرات «ساعد فرعاً آخر» (40 مبادرة)، بلا حدّ يومي.</li><li>الحجوزات والعقود التلقائية لا تدخل في الدوري.</li></ul></details>
+  <details><summary>4) يوم الراحة والجوكر والدرع والأحداث</summary><ul><li><b>الراحة</b>: كل نادٍ يستريح يوماً. إن سجّل فيه 10 نقاط تنشيط/تعاون يربح نقطة في الترتيب.</li><li><b>الجوكر 🃏</b>: يضاعف نقاط جولات مباراة واحدة للنادي. <b>الدرع 🛡️</b>: يحوّل خسارة يوم واحد إلى تعادل.</li><li><b>حدث اليوم</b>: لكل يوم حدث يغيّر وزن جولة (مثلاً الإيراد بنقطتين) ويظهر للشباب مع ملاحظة مكتوبة.</li></ul></details>
+  <details><summary>5) متى يُفتح الدوري ومتى تظهر النتيجة النهائية؟</summary><p>الدوري <b>مغلق</b> للشباب حتى تضغط «🚀 فتح للكل» في تبويب «الدوري» (ويمكنك إغلاقه من نفس المكان). نتيجة اليوم «جارية» طوال اليوم، وتصير <b>نهائية صباح الغد</b> بعد رفع الإيراد واعتماد الإدخالات. بطل الدوري هو الأعلى نقاطاً بعد مباريات الأحد 20 ديسمبر.</p></details>
+  <details><summary>6) أدوات تساعدك</summary><ul><li><b>👁️ شاهد كما يرى الفرع</b>: الشريط فوق التبويبات يفتح لك شاشة أي فرع للقراءة فقط.</li><li><b>🧪 تجربة تلقائية</b> في تبويب «الدوري»: تشغّل القواعد على أيام 7 إلى 13 ديسمبر دون أن تؤثر على الدوري الحقيقي.</li><li><b>📚 ما الذي يحسبه الدوري؟</b> قائمة كل مبادرات التنشيط والتعاون ونقاطها.</li></ul></details>
+  <details><summary>7) الروابط</summary><p>رابط الجميع: <b dir="ltr">${E(url)}</b><br>رابط الإدارة: <b dir="ltr">${E(url)}admin.html</b><br>شاشة العرض: <b dir="ltr">${E(url)}tv.html</b><br>رموز الشباب والعملاء تجدها في «كل الأسابيع» من الصفحة الرئيسية للإدارة.</p></details></div>`;
+}
 /* ---------- render & bind ---------- */
 function bindHero() { $("#rf").onclick = refresh; const o = $("#out"); if (o) o.onclick = () => { sessionStorage.removeItem("cp-admin"); PIN = ""; D = null; HUBA = true; render(); }; }
 function render() {
@@ -582,11 +603,11 @@ function render() {
     $("#app").innerHTML = hero("اختر القالب") + `<main class="wrap wide" style="min-height:calc(100vh - 150px);display:flex;align-items:center;justify-content:center;padding:20px 0">${CPH.tiles("ar", D, { adm: true, adminOpenW1: true, adminOpenW3: true })}<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px"><button class="btn" data-pw="w2">📺 عرض أداء أسبوع الحسم</button><button class="btn sec" data-pw="w1">📺 أسبوع الانطلاق</button><button class="btn sec" data-pw="w3">📺 أسبوع الدوري</button></div></main>`;
     const go = (wk) => () => { SW = wk || "all"; HUBA = false; TAB = wk ? "wk" : "over"; WK = wk; ASOF = wk === "w1" ? "2026-12-06" : ""; PERF = false; render(); window.scrollTo({ top: 0 }); };
     $$("[data-pw]").forEach(b => b.onclick = () => CPW.open(D, b.dataset.pw));
-    CPH.bind($("#app"), "ar", D, { w3preview: true, w1: go("w1"), w2: go("w2"), all: go(""), w3: () => { SW = "w3"; HUBA = false; TAB = "wk"; render(); window.scrollTo({ top: 0 }); } });
+    CPH.bind($("#app"), "ar", D, { w3preview: true, w1: go("w1"), w2: go("w2"), all: go(""), w3: () => { SW = "w3"; HUBA = false; TAB = "over"; render(); window.scrollTo({ top: 0 }); } });
     bindHero(); return;
   }
   const C = CP.calc(D), SS = CP.salesStats(D, TAB === "over" && ASOF ? ASOF : TD()), pend = pending().length;
-  const body = { over: () => vOver(C, SS), league: () => CPL.admin(D) + "", review: vReview, pins: vPins, cust: vCust, sales: () => vSales(SS), missions: vMissions, rank: () => scoped(() => vRank(CP.calc(D))), follow: () => scoped(vFollow), wk: vWk, init: () => scoped(vInit), set: vSet, exp: vExp, help: vHelp }[TAB]();
+  const body = { over: () => curW() === "w3" ? vOverL() : vOver(C, SS), league: () => CPL.admin(D) + "", review: vReview, pins: vPins, cust: vCust, sales: () => vSales(SS), missions: vMissions, rank: () => scoped(() => vRank(CP.calc(D))), follow: () => (curW() === "w3" ? CPL.followL(D) : "") + scoped(vFollow), wk: vWk, init: () => scoped(vInit), set: vSet, exp: vExp, help: () => curW() === "w3" ? vHelpL() : vHelp() }[TAB]();
   $("#app").innerHTML = hero(CP.dayName(TD(), "ar") + " " + CP.short(TD())) + `${wkBand()}${branchStrip()}<div class="nav"><div class="in">${tabsFor().map(x => `<button data-t="${x[0]}" class="${TAB === x[0] ? "on" : ""}">${x[1]}${x[0] === "review" && pend ? `<span class="dot">${pend}</span>` : ""}</button>`).join("")}</div></div><main class="wrap wide">${body}</main>`;
   applySkin(); $$("[data-as]").forEach(b => b.onclick = () => openAs(b.dataset.as, curW(), "ar"));
   $$("[data-pw]").forEach(b => b.onclick = () => CPW.open(D, b.dataset.pw));
