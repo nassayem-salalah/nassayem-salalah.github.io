@@ -8,7 +8,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cp-theme.css?v=26">
+<link rel="stylesheet" href="cp-theme.css?v=27">
 <style>
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .nav .in{display:flex;gap:4px;padding:6px 10px;max-width:1240px;margin:auto}
@@ -43,14 +43,15 @@ body.sk-w3 .nav button.on{background:#0b2a5b;color:#f5b301}
 #pvov .pvh{width:100%;max-width:520px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;color:#fff}#pvov .pvh b{font-size:15px}#pvov .pvh span{opacity:.75;font-size:12px}
 #pvov .pvh button{border:0;border-radius:99px;padding:5px 12px;font:inherit;font-weight:800;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}#pvov .pvh button.on{background:#f5b301;color:#0b1b3a}#pvov .pvh .x{margin-inline-start:auto;background:#d9534f}
 #pvov iframe{flex:1;width:100%;max-width:430px;border:0;border-radius:18px 18px 0 0;background:#fff}
+.bph{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-inline-end:6px;border:1.5px solid rgba(255,255,255,.8);box-shadow:0 1px 4px rgba(0,0,0,.3)}
 </style>
 </head>
 <body class="th-none">
 <div id="app"></div>
 <script src="cp-core.js?v=28"></script>
 <script src="cp-hub.js?v=12"></script>
-<script src="cp-league.js?v=17"></script>
-<script src="cp-weekly.js?v=13d"></script>
+<script src="cp-league.js?v=18"></script>
+<script src="cp-weekly.js?v=15d"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -531,7 +532,7 @@ function wkBand() {
   return `<section class="wkband wk-${w}"><div class="em">${k.em}</div><div><h2>${k.t} · ${k.d}</h2><p>${k.p}</p></div><span class="chip">${st}</span></section>`;
 }
 function branchStrip() {
-  const w = curW(); return `<div class="brs"><b>👁️ شاهد كما يرى الفرع:</b>${(D.branches || []).filter(b => String(b.active) !== "0").sort((a, b) => N(a.order) - N(b.order)).map(b => `<button data-as="${b.id}">${E(b.name_ar)}</button>`).join("")}</div>`;
+  const w = curW(); return `<div class="brs"><b>👁️ شاهد كما يرى الفرع:</b>${(D.branches || []).filter(b => String(b.active) !== "0").sort((a, b) => N(a.order) - N(b.order)).map(b => `<button data-as="${b.id}"><img class="bph" src="img/${b.id}.jpg" alt="" onerror="this.remove()">${E(b.name_ar)}</button>`).join("")}</div>`;
 }
 function openAs(id, w, lang) {
   const b = (D.branches || []).find(x => x.id === id) || { name_ar: id }; let ov = document.getElementById("pvov"); if (ov) ov.remove();

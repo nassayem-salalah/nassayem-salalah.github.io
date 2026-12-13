@@ -9,7 +9,7 @@
 <link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="cp-theme.css?v=25">
+<link rel="stylesheet" href="cp-theme.css?v=27">
 </head>
 <body class="th-none">
 <div id="app"></div>
@@ -28,7 +28,7 @@
 </script>
 <script src="cp-core.js?v=28"></script>
 <script src="cp-hub.js?v=12"></script>
-<script src="cp-league.js?v=17"></script>
+<script src="cp-league.js?v=18"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -205,7 +205,7 @@ function hero(title, subtitle, badges, teamId) {
   document.body.className = th.cls;
   const bd = (badges || []).map(b => `<div class="badge2"><b data-cu="${E(b[1])}">${E(b[1])}</b><span>${E(b[0])}</span></div>`).join("");
   const lg = [["ar", "ع"], ["en", "EN"], ["bn", "বাং"]].map(x => `<button class="pill ${LANG === x[0] ? "on" : ""}" data-lang="${x[0]}">${x[1]}</button>`).join("");
-  return `<header class="hero"><div class="hero-bg"></div>${CP.art(teamId)}<div class="wrap"><div class="row"><div class="logo"><img src="../logo.png" alt=""></div><div><h1>${E(title)}</h1><small>${E(subtitle)}</small></div></div>
+  return `<header class="hero"><div class="hero-bg"></div>${CP.art(teamId)}<div class="wrap"><div class="row"><div class="logo"><img src="../logo.png" alt=""></div><div><h1>${E(title)}</h1><small>${E(subtitle)}</small></div>${S && S.role === "sales" && S.id ? `<img class="bphero" src="img/${E(S.id)}.jpg" alt="" onerror="this.remove()">` : ""}</div>
   <div class="toolrow">${lg}<span style="flex:1"></span>${S && HUB !== true ? `<button class="pill" id="hubB">🧩</button>` : ""}${S ? `<button class="pill" id="gd">📖 ${t("guide")}</button><button class="pill" id="out">${t("out")}</button>` : ""}</div>
   ${bd ? `<div class="heroinfo">${bd}</div>` : ""}</div></header>`;
 }

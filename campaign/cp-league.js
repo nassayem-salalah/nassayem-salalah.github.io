@@ -40,7 +40,7 @@
   const t = (lang, k) => (TX[lang] || TX.ar)[k] || TX.ar[k] || k;
   const bName = (b, lang) => b ? (b["name_" + lang] || b.name_ar) : "";
   const clubName = (D, b, lang) => bName(b, lang);
-  const clubIc = b => CLUB[b.id] ? CLUB[b.id][3] : "🏅", clubCol = b => CLUB[b.id] ? CLUB[b.id][4] : "#456";
+  const phSrc = id => "img/" + id + ".jpg", clubEm = b => CLUB[b.id] ? CLUB[b.id][3] : "🏅", clubIc = b => `<img class="cph" src="${phSrc(b.id)}" alt="" onerror="this.outerHTML='${clubEm(b)}'">`, clubCol = b => CLUB[b.id] ? CLUB[b.id][4] : "#456";
 
   /* ---------- المحرك ---------- */
   function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -135,22 +135,22 @@
     return ({ ar: `${w} يتقدّم على ${lo} (${sc})${hot} — وغداً فرصة جديدة للجميع 💪`, en: `${w} edges ${lo} (${sc})${hot} — a fresh chance for everyone tomorrow 💪`, bn: `${w} এগিয়ে ${lo} এর বিপরীতে (${sc})${hot} — কাল সবার জন্য নতুন সুযোগ 💪` })[lang];
   }
   /* ---------- الشاشات ---------- */
-  const css = `.lgh{border-radius:22px;color:#fff;padding:18px 16px;background:linear-gradient(155deg,#2c0f22,#7b2a2a 55%,#d6741f);box-shadow:0 12px 28px rgba(60,20,20,.28);margin-bottom:12px;position:relative;overflow:hidden}
+  const css = `.lgh{border-radius:22px;color:#fff;padding:18px 16px;background:radial-gradient(120% 120% at 15% 0%,#0d5663,#07363f 45%,#041a22);border:1px solid rgba(245,197,66,.45);box-shadow:0 12px 28px rgba(4,26,34,.35);margin-bottom:12px;position:relative;overflow:hidden}.lgh .lgl{display:block;height:34px;width:auto;margin:0 0 10px;opacity:.95}.lgh h2{font-family:Alexandria,inherit!important;color:#f5c542!important}
 .lgh h2{margin:0 0 2px;font-size:22px;color:#fff}.lgh small{opacity:.9}.lgh .ev{margin-top:10px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:8px 12px;font-size:13.5px;line-height:1.7}
-.lgt{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}.lgt button{border:0;background:#fff;border:1px solid var(--line,#d6e9e7);padding:8px 16px;border-radius:99px;font:inherit;font-weight:800;color:#6b3a1a;cursor:pointer;white-space:nowrap}.lgt button.on{background:#7b2a2a;color:#fff;border-color:#7b2a2a}
-.mc{background:#fff;border-radius:20px;padding:14px;box-shadow:0 6px 18px rgba(30,30,40,.1);margin-bottom:12px;border:1px solid #f0e4da}.mc.me{outline:3px solid #ffd36b}
+.lgt{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}.lgt button{border:0;background:#fff;border:1px solid var(--line,#d6e9e7);padding:8px 16px;border-radius:99px;font:inherit;font-weight:800;color:#07363f;cursor:pointer;white-space:nowrap}.lgt button.on{background:#17c3d4;color:#032126;border-color:#17c3d4}
+.mc{background:#fff;border-radius:20px;padding:14px;box-shadow:0 6px 18px rgba(4,40,48,.1);margin-bottom:12px;border:1px solid #d5e6e7;border-top:4px solid #17c3d4}.mc.me{outline:3px solid #f5c542}
 .mc .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}.mc .cl{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:14px}
-.bdg{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.2)}.mc .sc{font-size:30px;font-weight:900;color:#7b2a2a;letter-spacing:2px}
+.bdg{width:64px;height:64px;border-radius:50%;border:3px solid #17c3d4;position:relative;box-shadow:0 4px 12px rgba(0,0,0,.25);background:#07363f}.bdg img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}.bdg .bem{position:absolute;inset-inline-end:-6px;bottom:-4px;font-style:normal;font-size:16px;background:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}.cph{width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-inline-end:2px;border:1.5px solid #d5e6e7}.mc .sc{font-size:30px;font-weight:900;color:#07363f;letter-spacing:2px;font-family:Alexandria,inherit}
 .mc .st{text-align:center;font-size:12px;margin-top:6px;color:#7a6a5a}.mc .rr{display:grid;grid-template-columns:1fr 92px 1fr;gap:6px;align-items:center;margin-top:8px;font-size:13px}.mc .rr .n{text-align:center;font-weight:800;color:#6b3a1a}
-.mc .rr .v{padding:5px 8px;border-radius:10px;background:#f6f1ec;text-align:center}.mc .rr .v.w{background:#d6f3df;color:#0d6b34;font-weight:800}.mc .rr .v.d{background:#fff3cf}
-.mc .cm{margin-top:10px;font-size:13px;line-height:1.8;color:#5a3a2a;background:#fff8ef;border-radius:12px;padding:8px 10px}.mc .tg{display:inline-block;margin:6px 4px 0;font-size:11.5px;background:#fff0c9;border-radius:99px;padding:2px 9px;font-weight:800}
-.lgtb{width:100%;border-collapse:collapse;font-size:13px}.lgtb th,.lgtb td{padding:8px 5px;border-bottom:1px solid #f0e4da;text-align:center}.lgtb td:nth-child(2),.lgtb th:nth-child(2){text-align:start}.lgtb th{background:#fff4e8;color:#6b3a1a}.lgtb tr.me td{background:#fff6dc;font-weight:800}.lgtb tr.top td:first-child{color:#d6741f;font-weight:900}
+.mc .rr .v{padding:5px 8px;border-radius:10px;background:#f6f1ec;text-align:center}.mc .rr .v.w{background:#d6f3df;color:#0d6b34;font-weight:800}.mc .rr .v.d{background:#fff3cf}.mc .rr .v{background:#eef6f7}
+.mc .cm{margin-top:10px;font-size:13px;line-height:1.8;color:#07363f;background:#eef8f9;border-radius:12px;padding:8px 10px}.mc .tg{display:inline-block;margin:6px 4px 0;font-size:11.5px;background:#fff0c9;border-radius:99px;padding:2px 9px;font-weight:800}
+.lgtb{width:100%;border-collapse:collapse;font-size:13px}.lgtb th,.lgtb td{padding:8px 5px;border-bottom:1px solid #d5e6e7;text-align:center}.lgtb td:nth-child(2),.lgtb th:nth-child(2){text-align:start}.lgtb th{background:#e3f4f6;color:#07363f}.lgtb tr.me td{background:#fff6dc;font-weight:800}.lgtb tr.top td:first-child{color:#b88a00;font-weight:900}
 .fm i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 1.5px}.fm .W{background:#2fa65a}.fm .D{background:#f0b429}.fm .L{background:#d9534f}
-.lgr{border-radius:16px;background:#fff;padding:14px 16px;margin-bottom:10px;border:1px solid #f0e4da;line-height:1.95;font-size:14px}.lgr h3{margin:0 0 6px;font-size:16px;color:#7b2a2a}.lgr ul{margin:6px 0;padding-inline-start:20px}
+.lgr{border-radius:16px;background:#fff;padding:14px 16px;margin-bottom:10px;border:1px solid #d5e6e7;border-inline-start:5px solid #17c3d4;line-height:1.95;font-size:14px}.lgr h3{margin:0 0 6px;font-size:16px;color:#07363f;font-family:Alexandria,inherit}.lgr ul{margin:6px 0;padding-inline-start:20px}
 .cup{text-align:center;padding:18px 10px}.cup .em{font-size:64px}`;
-  function inject() { if (document.getElementById("cplcss")) return; const s = document.createElement("style"); s.id = "cplcss"; s.textContent = css; document.head.appendChild(s); }
+  function inject() { if (!document.getElementById("cplfont")) { const l = document.createElement("link"); l.id = "cplfont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&display=swap"; document.head.appendChild(l); } if (document.getElementById("cplcss")) return; const s = document.createElement("style"); s.id = "cplcss"; s.textContent = css; document.head.appendChild(s); }
   const pctS = g => (g >= 0 ? "+" : "") + Math.round(g * 100) + "%";
-  function badge(b) { return `<div class="bdg" style="background:${clubCol(b)}">${clubIc(b)}</div>`; }
+  function badge(b) { return `<div class="bdg" style="border-color:${clubCol(b)}"><img src="${phSrc(b.id)}" alt="" onerror="this.style.display='none'"><i class="bem">${clubEm(b)}</i></div>`; }
   const wb = (m, k) => m.wt && m.wt[k] > 1 ? ` <b style="color:#d6741f">×${m.wt[k]}</b>` : "";
   function matchCard(D, L, m, lang, my, detail) {
     const a = L.by[m.a], b = L.by[m.b], me = my && (m.a === my || m.b === my), S = t(lang, "base");
@@ -171,7 +171,7 @@
   function screen(D, lang, my, opt) {
     inject(); const L = compute(D, opt), x = lang; D.__L = L; const tab = LT;
     const rnd = L.curRound, nx = CP.addDays(L.td, 1);
-    const head = `<div class="lgh"><h2>🏆 ${t(x, "title")}</h2><small>${t(x, "round")} ${rnd} ${t(x, "of")} ${L.rounds.length} · ${CP.dayName(L.td, x)} ${CP.short(L.td)}</small>${evHtml(L, L.td, x)}${nx <= L.lastDate ? evHtml(L, nx, x, ({ ar: "⏭️ <b>غداً:</b>", en: "⏭️ <b>Tomorrow:</b>", bn: "⏭️ <b>কাল:</b>" })[x]) : ""}<div class="ev" style="background:rgba(255,255,255,.1)">${t(x, "coopNote")}</div></div>`;
+    const head = `<div class="lgh"><img class="lgl" src="img/logo-h.png" alt="">${""}<h2>🏆 ${t(x, "title")}</h2><small>${t(x, "round")} ${rnd} ${t(x, "of")} ${L.rounds.length} · ${CP.dayName(L.td, x)} ${CP.short(L.td)}</small>${evHtml(L, L.td, x)}${nx <= L.lastDate ? evHtml(L, nx, x, ({ ar: "⏭️ <b>غداً:</b>", en: "⏭️ <b>Tomorrow:</b>", bn: "⏭️ <b>কাল:</b>" })[x]) : ""}<div class="ev" style="background:rgba(255,255,255,.1)">${t(x, "coopNote")}</div></div>`;
     const tabs = `<div class="lgt">${[["today", t(x, "today")], ["table", t(x, "table")], ["matches", t(x, "matches")], ["rules", "📜 " + t(x, "rules")]].map(([k, v]) => `<button data-lt="${k}" class="${tab === k ? "on" : ""}">${v}</button>`).join("")}</div>`;
     let body = "";
     if (L.finished) { const c = L.table[0], b = L.by[c.id]; body += `<div class="card cup"><div class="em">🏆</div><h2>${t(x, "champ")}</h2><div style="display:flex;justify-content:center;margin:8px 0">${badge(b)}</div><b style="font-size:20px">${E(clubName(D, b, x))}</b><p class="mut">${E(bName(b, x))} · ${c.pts} ${t(x, "pts")}</p><p>${t(x, "champSub")}</p></div>`; }

@@ -244,3 +244,5 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 .minbox{display:flex;align-items:center;gap:10px;background:var(--ambbg);border-radius:14px;padding:10px 12px}.minbox b{font-size:24px;color:var(--amb)}.minbox span{font-weight:800}
 .minbox.ok{background:var(--okbg)}.minbox.ok b{color:var(--ok)}
 .wa-btn.en{background:#128c7e}.cu-b .wa-btn{font-size:13px;padding:10px 6px}
+
+.bphero{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.85);box-shadow:0 3px 10px rgba(0,0,0,.35);margin-inline-start:auto;flex:none}
