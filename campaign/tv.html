@@ -47,9 +47,9 @@ li{list-style:none;font-size:3vh;margin:1.4vh 0}
 <div class="foot"><div class="dots" id="dots"></div><span id="upd"></span></div>
 <div id="login"><h1>🔐 رمز الدخول</h1><p style="font-size:2.4vh;opacity:.8">يُدخل مرة واحدة ويُحفظ على هذا الجهاز</p><form id="pf" style="display:flex;flex-direction:column;gap:2vh;align-items:center"><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button>دخول</button></form><p id="lerr" style="color:#ff8a80;font-size:2.4vh"></p></div>
 <script src="cp-core.js?v=25"></script>
-<script src="cp-hub.js?v=10"></script>
-<script src="cp-league.js?v=13c"></script>
-<script src="cp-weekly.js?v=13b"></script>
+<script src="cp-hub.js?v=11"></script>
+<script src="cp-league.js?v=13d"></script>
+<script src="cp-weekly.js?v=13d"></script>
 <script>
 const $ = s => document.querySelector(s), f = v => Math.round(v).toLocaleString("en-US"), E = s => CP.esc(String(s == null ? "" : s));
 const ROTATE = 20000, REFRESH = 60000;
@@ -76,7 +76,7 @@ function sMatches() {
   const L = CPL.compute(D), td = tdate(), nm = id => E(CPL.clubName(D, L.by[id], "ar")), bn = id => E(L.by[id].name_ar), ic = id => ({ b1: "🐯", b2: "🦅", b3: "🦁", b4: "🛡️", b5: "☁️", b6: "🏔️", b7: "⭐", b8: "☄️" })[id] || "⚽";
   if (L.finished) { const c = L.table[0]; return `<div class="big">🏆</div><h1 style="text-align:center">بطل الدوري الكبير</h1><h1 style="text-align:center;color:#fff;font-size:8vh">${ic(c.id)} ${nm(c.id)}</h1><p style="text-align:center;font-size:3.4vh">${c.pts} نقطة</p>`; }
   const day = L.opened ? td : "2026-12-14", ms = L.matches.filter(m => m.date === day);
-  const head = L.opened ? `⚽ مباريات اليوم · الجولة ${L.curRound}` : "🏆 الدوري الكبير ينطلق الاثنين 14 ديسمبر · الجولة الأولى";
+  const head = L.opened ? `⚽ مباريات اليوم · الجولة ${L.curRound}` : "🏆 الدوري الكبير قريباً · الجولة الأولى";
   const rest = L.ids.filter(id => !ms.some(m => m.a === id || m.b === id));
   return `<h1>${head}</h1>${ms.map(m => `<div class="m"><div class="c"><span style="font-size:6vh">${ic(m.a)}</span><div><b>${nm(m.a)}</b></div></div><div class="sc">${m.played ? m.pa + " – " + m.pb : "VS"}${m.live ? `<small>جارية</small>` : ""}</div><div class="c r"><div style="text-align:end"><b>${nm(m.b)}</b></div><span style="font-size:6vh">${ic(m.b)}</span></div></div>`).join("")}${rest.length ? `<p style="font-size:2.6vh;opacity:.8;margin-top:1vh">😴 يستريح اليوم: ${rest.map(nm).join("، ")}</p>` : ""}`;
 }
