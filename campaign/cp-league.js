@@ -72,7 +72,8 @@
     const e = L.evs[date]; if (!e) return ""; const T = EVT[e.t] || EVT.free, tx = T[lang] || T.ar, nn = String(e.n || "").split("||").map(z => z.trim()), note = nn[{ ar: 0, en: 1, bn: 2 }[lang] || 0] || nn[0] || "", txt = [tx[0] ? `${T.ic} ${tx[0]}` : "", note].filter(Boolean).join(" — ");
     return txt ? `<div class="ev">${pre || "✨ <b>" + t(lang, "event") + ":</b>"} ${E(txt)}${tx[1] && e.t !== "free" ? `<br><small>${E(tx[1])}</small>` : ""}</div>` : "";
   }
-  function compute(D) {
+  function compute(D, opt) {
+    const ST = (opt && opt.start) || START;
     const g0 = CP.lgCfg(D), cfg = flatCfg(D, g0), td = CP.today(), allB = (D.branches || []).filter(b => String(b.active) !== "0").sort((a, b) => N(a.order) - N(b.order));
     const mergeOf = id => { const v = cfg["lg_merge_" + id]; return v !== undefined && v !== "" ? (v === "0" ? id : v) : (MERGE_DEFAULT[id] || id); };
     const brs = allB.filter(b => mergeOf(b.id) === b.id), grp = {}; allB.forEach(b => { const h = mergeOf(b.id); (grp[h] = grp[h] || []).push(b.id); });
@@ -99,7 +100,7 @@
     const cmp = (x, y, eps) => Math.abs(x - y) <= eps ? "D" : (x > y ? "A" : "B");
     const matches = [], rests = [], std = {}; ids.forEach(id => std[id] = { restPts: 0, id, pl: 0, w: 0, d: 0, l: 0, rf: 0, ra: 0, pts: 0, g: 0, form: [], streak: 0 });
     rounds.forEach((ms, ri) => {
-      const date = CP.addDays(START, ri);
+      const date = CP.addDays(ST, ri);
       ids.filter(id => !ms.some(m => m[0] === id || m[1] === id)).forEach(id => { const d0 = day(id, date), act = d0.sInit + d0.sCoop, ok = act >= REST_MIN, played = date <= td;
         rests.push({ date, round: ri + 1, id, act, ok, played, live: date === td }); if (played && ok) { std[id].pts += 1; std[id].restPts++; } });
       ms.forEach(([a, b]) => {
@@ -117,8 +118,8 @@
     });
     const table = Object.values(std).map(s => { s.gd = s.rf - s.ra; let k = 0; for (let i = s.form.length - 1; i >= 0 && s.form[i] === "W"; i--) k++; s.streak = k; return s; })
       .sort((x, y) => y.pts - x.pts || y.gd - x.gd || y.rf - x.rf || y.g - x.g || ids.indexOf(x.id) - ids.indexOf(y.id));
-    const lastDate = CP.addDays(START, rounds.length - 1), finished = td > lastDate;
-    return { evs, td, brs, by, ids, rounds, matches, rests, table, base, finished, lastDate, cfg, curRound: Math.min(rounds.length, Math.max(1, CP.range(START, td).length)), opened: td >= START };
+    const lastDate = CP.addDays(ST, rounds.length - 1), finished = td > lastDate;
+    return { evs, td, brs, by, ids, rounds, matches, rests, table, base, finished, lastDate, cfg, curRound: Math.min(rounds.length, Math.max(1, CP.range(ST, td).length)), opened: td >= ST };
   }
   /* ---------- نصوص التعليق ---------- */
   function comment(D, m, lang, L) {
@@ -167,8 +168,8 @@
   const RT = { ar: { h: "😴 يستريح اليوم", n: "نشاط الراحة", ok: "✅ نقطة النشاط محسوبة", no: "حقق 10 نقاط تنشيط/تعاون اليوم واربح نقطة", pt: "نقطة" }, en: { h: "😴 Resting today", n: "Rest-day activity", ok: "✅ Activity point earned", no: "Earn 10 activation/cooperation points today to win a point", pt: "pts" }, bn: { h: "😴 আজ বিশ্রামে", n: "বিশ্রামের দিনের কার্যক্রম", ok: "✅ কার্যক্রমের পয়েন্ট পাওয়া গেছে", no: "আজ ১০ সক্রিয়করণ/সহযোগিতা পয়েন্ট করে ১ পয়েন্ট জিতুন", pt: "পয়েন্ট" } };
   function restCard(L, lang) { const r = (L.rests || []).filter(q => q.date === L.td); if (!r.length) return ""; const q = RT[lang] || RT.ar; return r.map(z => `<div class="card" style="margin-top:10px;border:2px dashed #d6741f"><b>${q.h}: ${E(clubName(null, L.by[z.id], lang))}</b><p class="mut" style="margin-top:4px">${q.n}: <b>${z.act}</b> / 10 ${q.pt} · ${z.ok ? q.ok : q.no}</p></div>`).join(""); }
   let LT = "today";
-  function screen(D, lang, my) {
-    inject(); const L = compute(D), x = lang; D.__L = L; const tab = LT;
+  function screen(D, lang, my, opt) {
+    inject(); const L = compute(D, opt), x = lang; D.__L = L; const tab = LT;
     const rnd = L.curRound, nx = CP.addDays(L.td, 1);
     const head = `<div class="lgh"><h2>🏆 ${t(x, "title")}</h2><small>${t(x, "round")} ${rnd} ${t(x, "of")} ${L.rounds.length} · ${CP.dayName(L.td, x)} ${CP.short(L.td)}</small>${evHtml(L, L.td, x)}${nx <= L.lastDate ? evHtml(L, nx, x, ({ ar: "⏭️ <b>غداً:</b>", en: "⏭️ <b>Tomorrow:</b>", bn: "⏭️ <b>কাল:</b>" })[x]) : ""}<div class="ev" style="background:rgba(255,255,255,.1)">${t(x, "coopNote")}</div></div>`;
     const tabs = `<div class="lgt">${[["today", t(x, "today")], ["table", t(x, "table")], ["matches", t(x, "matches")], ["rules", "📜 " + t(x, "rules")]].map(([k, v]) => `<button data-lt="${k}" class="${tab === k ? "on" : ""}">${v}</button>`).join("")}</div>`;
@@ -237,8 +238,24 @@
     const logT = (g.log || []).slice().reverse().map(r => `<tr><td>${r.a === "open" ? "🟢 فتح للكل" : "🔒 إغلاق"}</td><td>${E(new Date(r.t).toLocaleString("ar-OM", { dateStyle: "medium", timeStyle: "short" }))}</td><td>${E(r.by || "الإدارة")}</td></tr>`).join("");
     const openCard = `<div class="card" style="border:2px solid ${isOpen ? "#2fa65a" : "#d9534f"}"><h2>${isOpen ? "🟢 الدوري مفتوح لكل الفروع" : "🔒 الدوري مغلق للشباب"}</h2><p class="mut" style="line-height:1.9">${isOpen ? "الشباب يرون الآن الدوري كاملاً من الصفحة الرئيسية." : "الشباب يرون «ينتظر إشارة البداية». لا يفتح تلقائياً أبداً؛ يفتح فقط عندما تضغط الزر."}</p><p><button class="btn" id="lgopen" style="${isOpen ? "background:#a33" : "background:#2a8f4f"}">${isOpen ? "🔒 إغلاق الدوري" : "🚀 فتح الدوري للكل"}</button> <span id="lgomsg" class="mut"></span></p>${logT ? `<h4 style="margin:12px 0 4px">سجل الفتح والإغلاق</h4><table class="lgtb"><tr><th>الإجراء</th><th>الوقت</th><th>بواسطة</th></tr>${logT}</table>` : `<p class="mut"><small>لا يوجد سجل بعد.</small></p>`}</div>`;
     const fx = L.rounds.map((ms, i) => `<tr><td>${i + 1}</td><td>${CP.dayName(dates[i], "ar")} ${CP.short(dates[i])}</td><td>${ms.map(([a, b]) => `${clubIc(L.by[a])} ${E(bName(L.by[a], "ar"))} × ${E(bName(L.by[b], "ar"))} ${clubIc(L.by[b])}`).join("<br>")}</td></tr>`).join("");
-    return openCard + `<div class="card"><h2>🏆 الدوري الكبير · إعداد وإدارة</h2><p class="mut" style="line-height:1.9">الأساس لكل فرع = متوسط أسبوع الحسم. الجوكر والدرع والحدث اليومي تُسجَّل من هنا لأن الموظفين لا يكتبون في الإعدادات. بعد التسجيل اضغط «حفظ».</p>
-    <div style="overflow-x:auto">${baseTbl}</div><p><button class="btn" data-pw="w3">📺 عرض أسبوع الدوري</button> <button class="btn" id="lgsave">💾 حفظ الجوكر والدرع والأحداث</button> <button class="btn sec" id="lgact">🔄 تفعيل مبادرات التعاون في قائمة النقاط</button> <span id="lgmsg" class="mut"></span></p></div>
+    const actsAll = (D.actions || []).filter(a => a.cat !== "auto" && a.cat !== "book" && !COOP_IDS.includes(a.id) && String(a.active) !== "0");
+    const catN = { out: "التواصل", b2b: "الشركات", mkt: "النشر والتسويق", guest: "الضيوف", ready: "الجاهزية" }, byC = {}; actsAll.forEach(a => (byC[a.cat] = byC[a.cat] || []).push(a));
+    const coopLive = COOP_IDS.map(id => (D.actions || []).find(a => a.id === id)).filter(Boolean), coopSeed = (CP.seedActions || []).filter(a => COOP_IDS.includes(a.id)), coopRows = coopSeed.length ? coopSeed : coopLive;
+    const catalog = `<div class="card"><h2>📚 ما الذي يحسبه الدوري؟ (التنشيط والتعاون)</h2>
+      <p class="mut" style="line-height:1.9">📣 <b>التنشيط</b> = أي مبادرة من القائمة أدناه + المبادرة الشخصية + مهام اليوم (الرئيسية والإضافية). الحد الأقصى 10 نقاط في اليوم للنادي.<br>🤝 <b>التعاون</b> = مبادرات «ساعد فرعاً آخر» أدناه فقط. الحد الأقصى 20 نقطة في اليوم.<br>🚫 لا تدخل في الدوري: الحجوزات (${(D.actions || []).filter(a => a.cat === "book").length} إنجازاً) والمبادرات التلقائية للعقود.</p>
+      ${coopLive.length ? `<p style="color:#0d6b34;font-weight:800">✅ مبادرات التعاون مفعّلة (${coopLive.length}).</p>` : `<div style="background:#fff3cf;border-radius:12px;padding:10px 12px;line-height:1.9"><b>⚠️ مبادرات التعاون غير مفعّلة بعد.</b> إلى أن تفعّلها لن يجد الشباب أي مبادرة تعاون، وستنتهي جولة التعاون بالتعادل دائماً. <button class="btn sm" data-lgact="1">🔄 تفعيل مبادرات التعاون الآن</button></div>`}
+      <h4 style="margin:12px 0 4px">🤝 مبادرات التعاون (${coopRows.length})</h4><div class="tw"><table class="hm"><tr><th>المبادرة</th><th>النقاط</th><th>الحد اليومي (مرات)</th><th>الحالة</th></tr>${coopRows.map(a => `<tr><td>${E(a.ar)}</td><td><b>${a.pts}</b></td><td>${a.cap}</td><td>${coopLive.some(x => x.id === a.id) ? "✅ مفعّلة" : "⏳ بانتظار التفعيل"}</td></tr>`).join("")}</table></div>
+      <h4 style="margin:12px 0 4px">📣 مبادرات التنشيط (${actsAll.length})</h4>${Object.keys(byC).map(c => `<details><summary><b>${catN[c] || c}</b> · ${byC[c].length} مبادرة</summary><div class="tw"><table class="hm"><tr><th>المبادرة</th><th>النقاط</th><th>الحد اليومي (مرات)</th></tr>${byC[c].map(a => `<tr><td>${a.ic || ""} ${E(a.ar)}</td><td><b>${a.pts}</b></td><td>${a.cap}</td></tr>`).join("")}</table></div></details>`).join("")}</div>`;
+    const timeline = `<div class="card"><h2>⏱️ كيف تُحسب النتائج ومتى يُعلن الفائز؟</h2><ol style="line-height:2.1;margin:6px 0;padding-inline-start:20px">
+      <li><b>كل شيء يُحسب آلياً</b> من الأرقام الموجودة في النظام، ولا يتدخل أحد: الإيراد من رفع الإيراد اليومي (NetSuite)، والتنشيط والتعاون من إدخالات الشباب.</li>
+      <li><b>نتيجة اليوم «جارية» طوال اليوم</b> لأن إيراد اليوم لم يكتمل بعد، وإدخالات الشباب تُحتسب فور إرسالها (المعتمدة وبانتظار التحقق معاً).</li>
+      <li><b>صباح اليوم التالي تصير نهائية</b> بعد خطوتين منك: (1) رفع إيراد أمس. (2) اعتماد أو رفض إدخالات أمس. المرفوض يسقط، فقد تتغير النتيجة بعد رفضه.</li>
+      <li><b>الإعلان:</b> كل صباح بعد الخطوتين (نحو الساعة 9) تنشر الترتيب في المجموعة، وتُحدّث شاشة المدير نفسها.</li>
+      <li><b>الفائز بالمباراة</b> من جمع نقاط جولات أكثر (إيراد، تنشيط، تعاون)، والتعادل ممكن. <b>بطل الدوري</b> هو الأعلى نقاطاً في الترتيب بعد مباريات الأحد 20 ديسمبر.</li></ol></div>`;
+    const SIM = "2026-12-07", simHtml = (() => { const hold = LT; try { LT = "table"; const t = screen(D, "ar", "", { start: SIM }).replace(/^[\s\S]*?(<div class="card" style="padding:8px)/, "$1"); LT = "matches"; const m = screen(D, "ar", "", { start: SIM }).replace(/^[\s\S]*?(<h3 class="mut">)/, "$1"); return `<h4>الترتيب بعد 7 جولات</h4>${t}<details><summary><b>كل المباريات (7)</b></summary>${m}</details>`; } finally { LT = hold; } })();
+    const sim = `<div class="card" style="border:2px dashed #7b2a2a"><h2>🧪 تجربة تلقائية (لا تؤثر على الدوري الحقيقي)</h2><p class="mut" style="line-height:1.9">نشغّل الدوري بنفس القواعد على أيام أسبوع الحسم الماضي (7–13 ديسمبر) كأنها الأسبوع الأول، بإيراد وإدخالات هذه الأيام الفعلية. ليرى كل ما يحسبه الدوري وكيف يرتّب. أساس الإيراد هنا هو متوسط الأسبوع نفسه، فالفروق صغيرة، وجولة التعاون فارغة لأن مبادرات التعاون لم تُفعَّل في ذلك الأسبوع.</p><details><summary><b>عرض نتيجة التجربة</b></summary>${simHtml}</details></div>`;
+    return openCard + timeline + catalog + sim + `<div class="card"><h2>🏆 الدوري الكبير · إعداد وإدارة</h2><p class="mut" style="line-height:1.9">الأساس لكل فرع = متوسط أسبوع الحسم. الجوكر والدرع والحدث اليومي تُسجَّل من هنا لأن الموظفين لا يكتبون في الإعدادات. بعد التسجيل اضغط «حفظ».</p>
+    <div style="overflow-x:auto">${baseTbl}</div><p><button class="btn" data-pw="w3">📺 عرض أسبوع الدوري</button> <button class="btn" id="lgsave">💾 حفظ الجوكر والدرع والأحداث</button> <button class="btn sec" data-lgact="1">🔄 تفعيل مبادرات التعاون في قائمة النقاط</button> <span id="lgmsg" class="mut"></span></p></div>
     <div class="card"><h3>✨ حدث اليوم</h3><p class="mut" style="line-height:1.9">اختر لكل يوم حدثاً له تأثير حقيقي على النقاط (يظهر للشباب في أعلى شاشة الدوري، ويظهر «غداً» قبله بيوم). ثم اضغط «حفظ» في الأعلى.</p><div style="overflow-x:auto">${evs}</div></div>
     <div class="card"><h3>📅 جدول المباريات (ثابت)</h3><div style="overflow-x:auto"><table class="lgtb"><tr><th>#</th><th>اليوم</th><th>المباريات</th></tr>${fx}</table></div></div>
     <div class="card"><h3>📊 الترتيب الآن</h3>${(() => { D.__keep = LT; LT = "table"; const h = screen(D, "ar", ""); LT = D.__keep; return h.replace(/^[\s\S]*?(<div class="card" style="padding:8px)/, "$1"); })()}</div>
@@ -258,7 +275,7 @@
       Object.keys(AD.config || {}).forEach(k => { if (/^lg_(joker|shield|ev)_/.test(k) && AD.config[k]) legacy[k] = ""; });
       const r = await saveG(A, g); if (Object.keys(legacy).length) await A("setConfig", { values: legacy });
       toast(r && r.ok === false ? "تعذّر الحفظ" : "تم الحفظ ✅"); await refresh(); };
-    const ac = root.querySelector("#lgact"); if (ac) ac.onclick = async () => { ac.disabled = true; let n = 0; const list = (CP.seedActions || []).filter(a => /^h\d/.test(a.id)); for (const row of list) { const r = await A("upsert", { table: "Actions", row }); if (r && r.ok) n++; } toast(`تم تفعيل ${n} من ${list.length} مبادرة تعاونية ✅`); ac.disabled = false; await refresh(); };
+    root.querySelectorAll("[data-lgact]").forEach(ac => ac.onclick = async () => { ac.disabled = true; let n = 0; const list = (CP.seedActions || []).filter(a => /^h\d/.test(a.id)); for (const row of list) { const r = await A("upsert", { table: "Actions", row }); if (r && r.ok) n++; } toast(`تم تفعيل ${n} من ${list.length} مبادرة تعاونية ✅`); ac.disabled = false; await refresh(); });
   }
   window.CPL = { EVT, evHtml, compute, screen, bind, rules, admin, adminBind, TX, COOP_IDS, clubName };
 })();

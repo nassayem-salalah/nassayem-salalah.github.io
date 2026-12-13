@@ -49,7 +49,7 @@ body.sk-w3 .nav button.on{background:#0b2a5b;color:#f5b301}
 <div id="app"></div>
 <script src="cp-core.js?v=27"></script>
 <script src="cp-hub.js?v=12"></script>
-<script src="cp-league.js?v=15"></script>
+<script src="cp-league.js?v=16"></script>
 <script src="cp-weekly.js?v=13d"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
@@ -376,9 +376,11 @@ function rvCard(e) {
   <button class="btn sm" data-rv="ok">✅ اعتماد</button><button class="btn sm red" data-rv="rejected">✗ رفض</button>${e.status !== "pending" ? `<button class="btn sm sec" data-rv="pending">↺</button>` : ""}</div></div>`;
 }
 function vReview() {
-  const L = (D.entries || []).filter(e => (RF.st === "all" ? e.status !== "void" : e.status === RF.st && !(RF.st === "pending" && e.kind === "auto")) && (!RF.branch || e.branchId === RF.branch) && (!RF.date || e.date === RF.date)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 120);
+  const wr = WKR(SW), inW = e => !wr || RF.allw || (e.date >= wr.from && e.date <= wr.to), outP = wr && !RF.allw ? (D.entries || []).filter(e => e.status === "pending" && e.kind !== "auto" && !(e.date >= wr.from && e.date <= wr.to)).length : 0;
+  const L = (D.entries || []).filter(e => inW(e) && (RF.st === "all" ? e.status !== "void" : e.status === RF.st && !(RF.st === "pending" && e.kind === "auto")) && (!RF.branch || e.branchId === RF.branch) && (!RF.date || e.date === RF.date)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 120);
   const bn = RF.branch ? (D.branches.find(b => b.id === RF.branch) || {}).name_ar : "";
   return `<div class="card"><h2>${bn ? "💡 مبادرات فرع " + E(bn) : "✅ التحقق من الإنجازات"}</h2><p class="sub">النقاط تُحتسب للفرع فور الإرسال، والرفض يُسقطها. كل النقاط محددة مسبقاً (المبادرة الشخصية = ${N(D.config.ownPts) || 5})، ودورك فقط: اعتماد أو رفض. تقدر تعدّل الرقم قبل الاعتماد إذا احتجت.</p>
+  ${wr ? `<p style="background:var(--soft);padding:8px 12px;border-radius:12px;line-height:1.9">يعرض إدخالات <b>${wr.ar}</b> فقط (${CP.short(wr.from)} – ${CP.short(wr.to)}).${outP ? ` عندك <b>${outP}</b> إدخالاً معلّقاً في أسابيع أخرى.` : ""} <button class="btn sec sm" id="rf_allw">${RF.allw ? "العودة لهذا الأسبوع فقط" : "عرض كل الأسابيع"}</button></p>` : ""}
   <div class="grid3"><div><label>الحالة</label><select id="rf_st">${[["pending", "بانتظار التحقق"], ["ok", "المعتمدة"], ["rejected", "المرفوضة"], ["all", "الكل"]].map(o => `<option value="${o[0]}" ${RF.st === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select></div>
   <div><label>الفرع</label><select id="rf_b"><option value="">الكل</option>${D.branches.map(b => `<option value="${b.id}" ${RF.branch === b.id ? "selected" : ""}>${E(b.name_ar)}</option>`).join("")}</select></div>
   <div><label>التاريخ</label><input type="date" id="rf_d" value="${RF.date}"></div></div>
@@ -628,6 +630,7 @@ function bind() {
       const values = {}; $$("[data-gp]").forEach(i => values[i.dataset.gp] = i.value.trim()); await A("setConfig", { values });
       if (values.adminPin !== PIN && !(D.users || []).some(u => u.pin === PIN)) { PIN = values.adminPin; sessionStorage.setItem("cp-admin", PIN); }
       toast("تم حفظ الرموز ✅"); await refresh(); }; }
+  const raw = $("#rf_allw"); if (raw) raw.onclick = () => { RF.allw = !RF.allw; render(); };
   const rst = $("#rf_st"); if (rst) { rst.onchange = () => { RF.st = rst.value; render(); }; $("#rf_b").onchange = e => { RF.branch = e.target.value; render(); }; $("#rf_d").onchange = e => { RF.date = e.target.value; render(); };
     $$("[data-rv]").forEach(b => b.onclick = () => { const card = b.closest(".rv"), p = $(".rv-p", card).value, st = b.dataset.rv;
       const note = st === "rejected" ? (prompt("سبب الرفض (يظهر للفرع)") || "") : ""; review([card.dataset.id], st, p, note); });
