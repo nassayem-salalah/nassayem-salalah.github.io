@@ -1,6 +1,6 @@
 /* cp-league.js — «الدوري الكبير» (الأسبوع الثالث 14–20 ديسمبر 2026): المحرك + الشاشات + ورقة السياسات */
 (function () {
-  const START = "2026-12-14", BASE_FROM = "2026-12-07", BASE_TO = "2026-12-13";
+  const START = "2026-12-14", BASE_FROM = "2026-11-30", BASE_TO = "2026-12-13", CAP_SCORE = 1.5;
   const FULL_DEFAULT = ["b7"], MERGE_DEFAULT = { b8: "b4" }, STABLE_TOL = 0.05, STABLE_BONUS = 0.03, MIN_REV = 15, CAP_G = 1, DRAW_G = 0.02, CAP_INIT = Infinity, CAP_COOP = Infinity, REST_MIN = 10;
   const COOP_IDS = Array.from({ length: 40 }, (_, i) => "h" + (i + 1));
   const N = v => (typeof CP !== "undefined" ? CP.num(v) : Number(v) || 0), E = s => CP.esc(String(s == null ? "" : s));
@@ -14,7 +14,7 @@
   const TX = {
     ar: {
       title: "الدوري الكبير", round: "الجولة", of: "من", today: "اليوم", table: "الترتيب", matches: "المباريات", rules: "القواعد",
-      rev: "الإيراد", coop: "التعاون", init: "التنشيط", live: "⏳ جارية — تُحسم بعد تحديث الإيراد", final: "✅ انتهت", soon: "قريباً",
+      rev: "الإيراد", coop: "التعاون", init: "التنشيط", live: "⏳ جارية — تُحسم بعد تحديث الإيراد", announce: "⏳ النتيجة تُعلن صباح الغد بعد تحديث الإيراد", final: "✅ انتهت", soon: "قريباً",
       growth: "ارتفاع عن أساسه", pts: "نقاط", pl: "لعب", w: "فوز", d: "تعادل", l: "خسارة", gd: "فارق", form: "آخر المباريات",
       joker: "🃏 جوكر (×2)", shield: "🛡️ درع", event: "حدث اليوم", champ: "🏆 بطل الدوري الكبير", champSub: "كأس «ختامها مسك» — شكراً لكل فريق على روح التنافس والتعاون",
       mine: "مباراتك", all: "كل مباريات اليوم", vs: "ضد", win: "فاز", draw: "تعادل", base: "أساسه", noday: "لا توجد مباراة اليوم", nodata: "لا بيانات بعد",
@@ -22,7 +22,7 @@
     },
     en: {
       title: "The Grand League", round: "Round", of: "of", today: "Today", table: "Table", matches: "Matches", rules: "Rules",
-      rev: "Revenue", coop: "Cooperation", init: "Activation", live: "⏳ Live — settled after revenue update", final: "✅ Finished", soon: "Soon",
+      rev: "Revenue", coop: "Cooperation", init: "Activation", live: "⏳ Live — settled after revenue update", announce: "⏳ Result announced tomorrow morning after the revenue update", final: "✅ Finished", soon: "Soon",
       growth: "growth vs own base", pts: "pts", pl: "P", w: "W", d: "D", l: "L", gd: "GD", form: "Form",
       joker: "🃏 Joker (×2)", shield: "🛡️ Shield", event: "Today's event", champ: "🏆 Grand League Champion", champSub: "The Khitamuha Misk Cup — thank you all for the spirit of rivalry and teamwork",
       mine: "Your match", all: "All matches today", vs: "vs", win: "won", draw: "draw", base: "base", noday: "No match today", nodata: "No data yet",
@@ -30,7 +30,7 @@
     },
     bn: {
       title: "মহা লিগ", round: "রাউন্ড", of: "/", today: "আজ", table: "টেবিল", matches: "ম্যাচ", rules: "নিয়ম",
-      rev: "আয়", coop: "সহযোগিতা", init: "সক্রিয়করণ", live: "⏳ চলছে — আয় আপডেটের পর চূড়ান্ত", final: "✅ শেষ", soon: "শীঘ্রই",
+      rev: "আয়", coop: "সহযোগিতা", init: "সক্রিয়করণ", live: "⏳ চলছে — আয় আপডেটের পর চূড়ান্ত", announce: "⏳ ফল কাল সকালে আয় আপডেটের পর ঘোষিত হবে", final: "✅ শেষ", soon: "শীঘ্রই",
       growth: "নিজের ভিত্তির তুলনায় বৃদ্ধি", pts: "পয়েন্ট", pl: "খে", w: "জয়", d: "ড্র", l: "হার", gd: "পার্থক্য", form: "ফর্ম",
       joker: "🃏 জোকার (×২)", shield: "🛡️ ঢাল", event: "আজকের ইভেন্ট", champ: "🏆 মহা লিগ চ্যাম্পিয়ন", champSub: "«খিতামুহা মিস্ক» কাপ — প্রতিযোগিতা ও সহযোগিতার জন্য সবাইকে ধন্যবাদ",
       mine: "আপনার ম্যাচ", all: "আজকের সব ম্যাচ", vs: "বনাম", win: "জিতেছে", draw: "ড্র", base: "ভিত্তি", noday: "আজ ম্যাচ নেই", nodata: "এখনো তথ্য নেই",
@@ -80,7 +80,7 @@
     const ids = brs.map(b => b.id), by = {}; brs.forEach(b => by[b.id] = b);
     const R = CP.salesStats(D, td).R.rev, act = {}; (D.actions || []).forEach(a => act[a.id] = a);
     const baseDays = CP.range(BASE_FROM, BASE_TO), rounds = fixtures(ids, cfg.lg_seed || "khitamuha-misk-2026");
-    const live = e => e.status === "ok" || e.status === "pending";
+    const live = e => e.status === "ok"; /* لا يُحسب إلا ما اعتمدته الإدارة */
     const seen = {}, init = {}, coop = {}, revG = (id, d) => (grp[id] || [id]).reduce((s, x) => s + (R[x + "|" + d] || 0), 0);
     (D.entries || []).forEach(e => {
       if (!live(e) || !e.date) return; const id = e.refId; let cat;
@@ -90,35 +90,38 @@
       if (cat === "coop") coop[k] = (coop[k] || 0) + p; else init[k] = (init[k] || 0) + p;
     });
     const isFull = id => (cfg["lg_full_" + id] !== undefined && cfg["lg_full_" + id] !== "") ? String(cfg["lg_full_" + id]) === "1" : FULL_DEFAULT.includes(id);
-    const base = {}; ids.forEach(id => { const r = baseDays.reduce((s, d) => s + revG(id, d), 0) / baseDays.length; base[id] = { rev: Math.max(MIN_REV, r), rawRev: r, full: isFull(id), merged: (grp[id] || []).length > 1 }; });
+    const novArr = x => String(cfg["nov_" + x] || "").replace(/^[a-zA-Z]+/, "").split(/[;,]/).map(v => Number(v) || 0), novC = {}, baseRev = (id, d) => d >= "2026-12-01" ? revG(id, d) : (grp[id] || [id]).reduce((s, x) => s + ((novC[x] = novC[x] || novArr(x))[Number(d.slice(8, 10)) - 1] || 0), 0);
+    const base = {}; ids.forEach(id => { const r = baseDays.reduce((s, d) => s + baseRev(id, d), 0) / baseDays.length; base[id] = { rev: Math.max(MIN_REV, r), rawRev: r, full: isFull(id), merged: (grp[id] || []).length > 1 }; });
     const day = (id, d) => {
       const rev = revG(id, d), ini = init[id + "|" + d] || 0, co = coop[id + "|" + d] || 0;
-      let gRev = clamp((rev - base[id].rev) / base[id].rev, -CAP_G, CAP_G), stable = false;
-      if (base[id].full && rev >= base[id].rev * (1 - STABLE_TOL) && gRev < STABLE_BONUS) { gRev = STABLE_BONUS; stable = true; }
-      return { rev, ini, co, gRev, stable, sInit: Math.min(ini, CAP_INIT), sCoop: Math.min(co, CAP_COOP) };
+      const nostro = !!base[id].full, score = nostro ? 1 : clamp(rev / base[id].rev, 0, CAP_SCORE), gRev = score - 1; /* نتيجة الإيراد = إيراد اليوم ÷ متوسط النادي، بحد أقصى 150%، ونستو ثابت 100% */
+      return { rev, ini, co, score, nostro, gRev, stable: nostro, sInit: Math.min(ini, CAP_INIT), sCoop: Math.min(co, CAP_COOP) };
     };
     const evs = evMap(D, g0), wtOf = date => Object.assign({ rev: 1, init: 1, coop: 1 }, (EVT[(evs[date] || {}).t] || EVT.free).w);
+    const hasUpd = (D.sales || []).some(q => q.updatedAt), isFinal = date => { if (!(date < td)) return false; if (!hasUpd) return true; const endMs = new Date(date + "T00:00:00+04:00").getTime() + 864e5; return (D.sales || []).some(q => q.date === date && q.updatedAt && Date.parse(q.updatedAt) >= endMs); };
+    const revCmp = (A, B) => A.nostro && !B.nostro ? (B.score >= 1 ? "B" : "A") : B.nostro && !A.nostro ? (A.score >= 1 ? "A" : "B") : cmp(A.score, B.score, 0);
     const cmp = (x, y, eps) => Math.abs(x - y) <= eps ? "D" : (x > y ? "A" : "B");
-    const matches = [], rests = [], std = {}; ids.forEach(id => std[id] = { restPts: 0, id, pl: 0, w: 0, d: 0, l: 0, rf: 0, ra: 0, pts: 0, g: 0, form: [], streak: 0 });
+    const matches = [], rests = [], std = {}; ids.forEach(id => std[id] = { d100: 0, cpts: 0, sRev: 0, sBase: 0, restPts: 0, id, pl: 0, w: 0, d: 0, l: 0, rf: 0, ra: 0, pts: 0, g: 0, form: [], streak: 0 });
     rounds.forEach((ms, ri) => {
       const date = CP.addDays(ST, ri);
-      ids.filter(id => !ms.some(m => m[0] === id || m[1] === id)).forEach(id => { const d0 = day(id, date), act = d0.sInit + d0.sCoop, ok = act >= REST_MIN, played = date <= td;
-        rests.push({ date, round: ri + 1, id, act, ok, played, live: date === td }); if (played && ok) { std[id].pts += 1; std[id].restPts++; } });
+      ids.filter(id => !ms.some(m => m[0] === id || m[1] === id)).forEach(id => { const d0 = day(id, date), act = d0.sInit + d0.sCoop, ok = act >= REST_MIN, played = isFinal(date);
+        rests.push({ date, round: ri + 1, id, act, ok, played, live: date === td }); if (played && ok) { std[id].pts += 1; std[id].restPts++; } if (played) { if (d0.score >= 1) std[id].d100++; std[id].sRev += d0.rev; std[id].sBase += base[id].rev; } });
       ms.forEach(([a, b]) => {
-        const A = day(a, date), B = day(b, date), played = date <= td, isLive = date === td;
-        const rr = { rev: cmp(A.gRev, B.gRev, DRAW_G), init: cmp(A.sInit, B.sInit, 0), coop: cmp(A.sCoop, B.sCoop, 0) };
+        const A = day(a, date), B = day(b, date), played = isFinal(date), isLive = date === td, pending = date <= td && !played;
+        const rr = { rev: revCmp(A, B), init: cmp(A.sInit, B.sInit, 0), coop: cmp(A.sCoop, B.sCoop, 0) };
         const wt = wtOf(date); let pa = 0, pb = 0; Object.keys(rr).forEach(k => { const w = rr[k], x = wt[k] || 1; if (w === "A") pa += x; else if (w === "B") pb += x; else { pa += x / 2; pb += x / 2; } });
         const jA = cfg["lg_joker_" + a] === date, jB = cfg["lg_joker_" + b] === date; if (jA) pa *= 2; if (jB) pb *= 2;
         let res = pa > pb ? "A" : (pa < pb ? "B" : "D"), shield = "";
         if (res === "B" && cfg["lg_shield_" + a] === date) { res = "D"; shield = "A"; } else if (res === "A" && cfg["lg_shield_" + b] === date) { res = "D"; shield = "B"; }
-        const m = { wt, date, round: ri + 1, a, b, A, B, rr, pa, pb, res, jA, jB, shield, played, live: isLive };
+        const cA = rr.coop === "A" ? (wt.coop || 1) : rr.coop === "D" ? (wt.coop || 1) / 2 : 0, cB = rr.coop === "B" ? (wt.coop || 1) : rr.coop === "D" ? (wt.coop || 1) / 2 : 0;
+        const m = { pending, cA, cB, wt, date, round: ri + 1, a, b, A, B, rr, pa, pb, res, jA, jB, shield, played, live: isLive };
         matches.push(m);
-        if (played) { const sa = std[a], sb = std[b]; sa.pl++; sb.pl++; sa.rf += pa; sa.ra += pb; sb.rf += pb; sb.ra += pa; sa.g += A.gRev; sb.g += B.gRev;
+        if (played) { const sa = std[a], sb = std[b]; sa.pl++; sb.pl++; sa.rf += pa; sa.ra += pb; sb.rf += pb; sb.ra += pa; sa.g += A.gRev; sb.g += B.gRev; sa.cpts += cA; sb.cpts += cB; if (A.score >= 1) sa.d100++; if (B.score >= 1) sb.d100++; sa.sRev += A.rev; sb.sRev += B.rev; sa.sBase += base[a].rev; sb.sBase += base[b].rev;
           if (res === "A") { sa.w++; sa.pts += 3; sb.l++; sa.form.push("W"); sb.form.push("L"); } else if (res === "B") { sb.w++; sb.pts += 3; sa.l++; sa.form.push("L"); sb.form.push("W"); } else { sa.d++; sb.d++; sa.pts++; sb.pts++; sa.form.push("D"); sb.form.push("D"); } }
       });
     });
-    const table = Object.values(std).map(s => { s.gd = s.rf - s.ra; let k = 0; for (let i = s.form.length - 1; i >= 0 && s.form[i] === "W"; i--) k++; s.streak = k; return s; })
-      .sort((x, y) => y.pts - x.pts || y.gd - x.gd || y.rf - x.rf || y.g - x.g || ids.indexOf(x.id) - ids.indexOf(y.id));
+    const table = Object.values(std).map(s => { s.gd = s.rf - s.ra; s.ratio = s.sBase ? s.sRev / s.sBase : 0; let k = 0; for (let i = s.form.length - 1; i >= 0 && s.form[i] === "W"; i--) k++; s.streak = k; return s; })
+      .sort((x, y) => y.pts - x.pts || y.d100 - x.d100 || y.cpts - x.cpts || y.ratio - x.ratio || ids.indexOf(x.id) - ids.indexOf(y.id));
     const lastDate = CP.addDays(ST, rounds.length - 1), finished = td > lastDate;
     return { evs, td, brs, by, ids, rounds, matches, rests, table, base, finished, lastDate, cfg, curRound: Math.min(rounds.length, Math.max(1, CP.range(ST, td).length)), opened: td >= ST };
   }
@@ -160,10 +163,10 @@
     return `<div class="mc ${me ? "me" : ""}"><div class="vs"><div class="cl">${badge(a)}<span>${E(clubName(D, a, lang))}</span></div>
       <div>${m.played ? `<div class="sc">${m.pa} – ${m.pb}</div>` : `<div class="sc" style="font-size:20px">${t(lang, "vs")}</div>`}</div>
       <div class="cl">${badge(b)}<span>${E(clubName(D, b, lang))}</span></div></div>
-      <div class="st">${t(lang, "round")} ${m.round} · ${CP.short(m.date)} · ${m.played ? (m.live ? t(lang, "live") : t(lang, "final")) : t(lang, "soon")}</div>
+      <div class="st">${t(lang, "round")} ${m.round} · ${CP.short(m.date)} · ${m.played ? t(lang, "final") : m.pending ? t(lang, "announce") : t(lang, "soon")}</div>
       ${m.jA || m.jB ? `<div style="text-align:center">${m.jA ? `<span class="tg">${E(clubName(D, a, lang))} ${t(lang, "joker")}</span>` : ""}${m.jB ? `<span class="tg">${E(clubName(D, b, lang))} ${t(lang, "joker")}</span>` : ""}</div>` : ""}
       ${m.shield ? `<div style="text-align:center"><span class="tg">${t(lang, "shield")} ${E(clubName(D, L.by[m.shield === "A" ? m.a : m.b], lang))}</span></div>` : ""}
-      ${m.played && detail !== false ? row("💰", t(lang, "rev") + wb(m, "rev"), m.A.gRev, m.B.gRev, m.rr.rev, g) + row("📣", t(lang, "init") + wb(m, "init"), m.A.sInit, m.B.sInit, m.rr.init, ptsF) + row("🤝", t(lang, "coop") + wb(m, "coop"), m.A.sCoop, m.B.sCoop, m.rr.coop, ptsF) : ""}
+      ${m.played && detail !== false ? row("💰", t(lang, "rev") + wb(m, "rev"), m.A.score, m.B.score, m.rr.rev, x => Math.round(x * 100) + "%") + row("📣", t(lang, "init") + wb(m, "init"), m.A.sInit, m.B.sInit, m.rr.init, ptsF) + row("🤝", t(lang, "coop") + wb(m, "coop"), m.A.sCoop, m.B.sCoop, m.rr.coop, ptsF) : ""}
       ${m.played && m.res !== undefined ? `<div class="cm">${E(comment(D, m, lang, L))}</div>` : ""}</div>`;
   }
   const RT = { ar: { h: "😴 يستريح اليوم", n: "نشاط الراحة", ok: "✅ نقطة النشاط محسوبة", no: "حقق 10 نقاط تنشيط/تعاون اليوم واربح نقطة", pt: "نقطة" }, en: { h: "😴 Resting today", n: "Rest-day activity", ok: "✅ Activity point earned", no: "Earn 10 activation/cooperation points today to win a point", pt: "pts" }, bn: { h: "😴 আজ বিশ্রামে", n: "বিশ্রামের দিনের কার্যক্রম", ok: "✅ কার্যক্রমের পয়েন্ট পাওয়া গেছে", no: "আজ ১০ সক্রিয়করণ/সহযোগিতা পয়েন্ট করে ১ পয়েন্ট জিতুন", pt: "পয়েন্ট" } };
@@ -193,37 +196,37 @@
     ar: [
       ["🎯 الفكرة", ["كل نادٍ له اسم وشعار، ويلعب كل يوم مباراة ضد نادٍ آخر من الاثنين 14 إلى الأحد 20 ديسمبر. الأندية 7: عوقد (ويشمل عوقد مربع ب) والحصيلة والحي التجاري والسعادة والسعادة نستو والوادي وصلالة الوسطى.", "كل نادٍ يواجه كل نادٍ مرة واحدة، ويستريح يوماً واحداً فقط في الأسبوع. القرعة تُسحب مرة واحدة وتُثبَّت، ومن خسر اليوم يلعب غداً مباراة جديدة ولا يخرج أحد."]],
       ["⚽ المباراة = 3 جولات", ["💰 الإيراد: مقدار ارتفاع إيراد النادي عن أساسه هو.", "📣 التنشيط: نقاط المبادرات المعتمدة لفرعك (نشر، تسويق، تقييمات، تواصل…) وبلا حدّ لمجموع النقاط، لكن كل مبادرة تُحسب مرة واحدة باليوم (التكرار ممنوع): نوّع في المبادرات تربح أكثر.", "🤝 التعاون: نقاط مساعدة فرع آخر، وبلا حدّ يومي أيضاً.", "من يفوز بجولة يأخذ نقطة، والتعادل نصف نقطة لكل طرف. نتيجة المباراة مجموع نقاط الجولات (مثال 2 – 1)."]],
-      ["⚖️ لماذا الدوري عادل للفروع الصغيرة؟", ["لا يُقارَن فرع بفرع آخر بالأرقام الخام أبداً. كل نادٍ يُقارَن بنفسه.", "الأساس = متوسط إيراد النادي اليومي خلال أسبوع الحسم 7–13 ديسمبر (7 أيام كاملة حتى لا تؤثر المصادفة).", "نسبة الارتفاع = (رقم اليوم − الأساس) ÷ الأساس. مثال: أساسه 60 وحقق 78 = +30%. وأساسه 400 وحقق 440 = +10%. الفائز بالجولة هو صاحب النسبة الأعلى.", "تُحدّ النسبة بين +100% و−100% حتى لا تحسم قفزة غير حقيقية من رقم صغير.", "أقل أساس 15 ر.ع حتى لا يشوّه رقم صغير جداً الحساب.", "إذا كان الفرق بين النسبتين أقل من نقطتين مئويتين فالجولة تعادل."]],
-      ["🏢 عوقد مربع ب والفروع المكتملة", ["عوقد مربع ب جزء من نادي عوقد: إيراده ونقاطه تُحسب معه.", "السعادة نستو مؤجَّرة بالكامل فلا يمكن أن يرتفع إيرادها كثيراً. لذلك إذا حافظت على إيرادها ولم تنزل أكثر من 5% عن أساسها يُحسب لها +3% ارتفاعاً.", "هكذا تفوز على من نزل إيراده، وتتعادل مع الارتفاع الصغير، ولا تخسر إلا أمام ارتفاع كبير."]],
-      ["🤝 التنشيط والتعاون", ["تنشيطية (لفرعك): نشر، تسويق، تقييمات، تواصل… بلا حدّ أقصى لمجموع النقاط، لكن كل مبادرة مرة واحدة باليوم (لا تكرار): نوّع تربح أكثر.", "تعاونية (لفرع آخر): تحويل ضيف، تصوير، متابعة، مساندة… بلا حدّ أقصى للنقاط في اليوم، وهي جولة قائمة بذاتها.", "الفرع الذي استلم المساعدة يسجّل «✅ استلمنا مساعدة» مع صورة، ويحصل على نقطتين.", "الحجوزات لا تدخل في نقاط الدوري. ما لا تعتمده الإدارة لا يُحسب، والمرفوض يُحذف."]],
+      ["⚖️ لماذا الدوري عادل للفروع الصغيرة؟", ["لا يُقارَن فرع بفرع آخر بالأرقام الخام أبداً. كل نادٍ يُقارَن بنفسه.", "الأساس = متوسط إيراد النادي اليومي خلال الأسبوعين قبل بداية الدوري (30 نوفمبر – 13 ديسمبر).", "نتيجة الإيراد = إيراد اليوم ÷ المتوسط. مثال: متوسطه 60 وحقق 78 = 130%. ومتوسطه 400 وحقق 440 = 110%. الفائز بالجولة هو صاحب النتيجة الأعلى.", "أعلى نتيجة 150% حتى لا تحسم قفزة غير حقيقية من رقم صغير.", "إذا تساوت النتيجتان تماماً فالجولة تعادل.", "مصدر الإيراد: تقرير الإيراد اليومي من نت سويت."]],
+      ["🏢 عوقد مربع ب والسعادة نستو", ["عوقد مربع ب جزء من نادي عوقد: إيراده ومتوسطه يُجمعان مع إيراد عوقد.", "السعادة نستو مؤجَّرة شهرياً فنتيجتها في جولة الإيراد ثابتة 100%.", "إذا حقق خصمها 100% أو أكثر فالجولة للخصم، ولا تفوز نستو إلا إذا حقق خصمها أقل من 100%."]],
+      ["🤝 التنشيط والتعاون", ["تنشيطية (لفرعك): نشر، تسويق، تقييمات، تواصل… كل مبادرة تُحسب مرة واحدة باليوم للنادي (لا تكرار): نوّع تربح أكثر.", "تعاونية (لفرع آخر): أن تعطي فرعاً آخر شيئاً: ضيف، تصوير، مساندة، معلومة… وهي جولة قائمة بذاتها.", "الفرع الذي استلم المساعدة يسجّل «✅ استلمنا مساعدة» مع صورة، ويحصل على نقطتين.", "الحجوزات لا تدخل في نقاط الدوري.", "لا تُحسب أي مبادرة إلا بعد اعتماد الإدارة لها؛ ما هو بانتظار الاعتماد لا يدخل، والمرفوض يُحذف."]],
       ["😴 يوم الراحة", ["كل نادٍ يستريح يوماً واحداً في الأسبوع (لأن عدد الأندية فردي).", "لا نريد أن يتوقف الفريق في يوم راحته: إذا حقق 10 نقاط تنشيط أو تعاون في ذلك اليوم يربح نقطة نشاط في الترتيب.", "ويستطيع في يوم راحته مساعدة الأندية الأخرى بمبادرات التعاون."]],
-      ["🏅 النقاط والترتيب", ["فوز بالمباراة = 3 نقاط، تعادل = نقطة، خسارة = صفر. يوم الراحة فيه نقطة نشاط واحدة فقط (انظر قسم يوم الراحة).", "عند التساوي: فارق نقاط الجولات، ثم مجموعها، ثم مجموع نسب الارتفاع.", "🔥 ثلاثة انتصارات متتالية تظهر كسلسلة بجانب اسم النادي."]],
+      ["🏅 النقاط والترتيب", ["فوز بالمباراة = 3 نقاط، تعادل = نقطة، خسارة = صفر. لا يخرج أي نادٍ من الدوري. يوم الراحة فيه نقطة نشاط واحدة فقط (انظر قسم يوم الراحة).", "عند التساوي في النقاط يُرتَّب النادي بالترتيب التالي: (1) أكثر عدد أيام حقق فيها نتيجة إيراد 100% أو أكثر، (2) أعلى نقاط في جولة التعاون، (3) إيراد الأسبوع مقارنةً بمجموع متوسط الأسبوع.", "🏆 جائزة لأفضل 3 أندية في نهاية الأسبوع.", "🔥 ثلاثة انتصارات متتالية تظهر كسلسلة بجانب اسم النادي."]],
       ["🃏🛡️ الجوكر والدرع", ["لكل نادٍ جوكر واحد في الأسبوع: يضاعف نقاط جولاته في يوم يختاره.", "ولكل نادٍ درع واحد: يحوّل خسارة يوم يختاره إلى تعادل.", "يُبلَّغ اختيارك للإدارة قبل بداية اليوم، وتسجله الإدارة ويظهر للجميع."]],
-      ["✅ الاعتماد والتحديث", ["الإيراد من تقرير النظام (نت سويت)، والمبادرات من اعتماد الإدارة.", "نتيجة اليوم الحالي «جارية» ومؤقتة، وتُحسم بعد تحديث الإيراد صباح اليوم التالي. تُحسب النتائج آلياً دون تدخل يدوي.", "أي اعتراض يُرفع للإدارة قبل نهاية اليوم التالي، وتُراجَع الأرقام أمام الجميع."]],
+      ["✅ الاعتماد والتحديث", ["الإيراد من تقرير النظام (نت سويت)، والمبادرات من اعتماد الإدارة.", "نتيجة مباراة اليوم لا تظهر اليوم: تُعلن صباح اليوم التالي بعد تحديث الإيراد، وتُحسب آلياً دون تدخل يدوي. التعادل يبقى تعادلاً.", "أي اعتراض يُرفع للإدارة قبل نهاية اليوم التالي، وتُراجَع الأرقام أمام الجميع."]],
       ["💛 روح الدوري", ["نتنافس لنتحسن جميعاً، لا لنسقط أحداً. الفوز الحقيقي هو أن يرتفع كل فرع عن مستواه.", "ساعد زميلك في فرع آخر وستكسب أنت أيضاً."]]
     ],
     en: [
       ["🎯 The idea", ["Every club has a name and badge and plays one match a day against another club, from Mon 14 to Sun 20 Dec. There are 7 clubs: Awqad (including Awqad Block B), Al Haseela, Commercial District, Al Saada, Saada Nesto, Al Wadi and Central Salalah.", "Everyone meets everyone once and rests one day only. The draw is made once and fixed. If you lose today you play a new match tomorrow. Nobody is knocked out."]],
       ["⚽ A match = 3 rounds", ["💰 Revenue: how much the club rose above its own base.", "📣 Activation: approved initiative points for your own branch (posting, marketing, reviews, outreach…), with no daily limit: the more you do, the more you earn.", "🤝 Cooperation: points for helping another branch, also with no daily limit.", "Win a round = 1 point, a draw = half each. The match score is the sum of round points (e.g. 2 – 1)."]],
-      ["⚖️ Why this is fair to small branches", ["Clubs are never compared with raw numbers. Each club is compared with itself.", "Base = the club's average daily revenue during Decisive Week, 7–13 Dec (a full 7 days, so luck does not decide).", "Growth = (today − base) ÷ base. Example: base 60, made 78 = +30%. Base 400, made 440 = +10%. The higher growth wins the round.", "Growth is capped at +100% and −100% so one unreal jump from a tiny number cannot decide.", "Minimum base is 15 OMR so a tiny number cannot distort the maths.", "If the two differ by less than 2 percentage points the round is a draw."]],
-      ["🏢 Awqad Block B and fully-let branches", ["Awqad Block B is part of the Awqad club: its revenue and points count together.", "Saada Nesto is fully let, so its revenue cannot rise much. If it holds its revenue and falls no more than 5% below base, it is counted as +3% growth.", "So it beats a club that dropped, draws with a small rise, and only loses to a big rise."]],
-      ["🤝 Activation and cooperation", ["Activation (your own branch): posting, marketing, reviews, outreach… no daily points limit: the more you do, the more you earn.", "Cooperation (for another branch): referring a guest, photos, follow-ups, support… no daily points limit, and it is a round of its own.", "The branch that received help logs “✅ We received help” with a photo and gets 2 points.", "Bookings do not count in league points. Whatever management does not approve does not count; rejected items are removed."]],
+      ["⚖️ Why this is fair to small branches", ["Clubs are never compared with raw numbers. Each club is compared with itself.", "Base = the club's average daily revenue over the two weeks before the league (30 Nov – 13 Dec).", "Revenue score = the day's revenue ÷ that average. Example: average 60, made 78 = 130%. Average 400, made 440 = 110%. The higher score wins the round.", "The score is capped at 150% so one unreal jump from a tiny number cannot decide.", "If the two scores are exactly equal the round is a draw.", "Revenue source: the daily revenue report in NetSuite."]],
+      ["🏢 Awqad Block B and Saada Nesto", ["Awqad Block B is part of the Awqad club: its revenue and average are added to Awqad.", "Saada Nesto is rented monthly, so its revenue-round score is fixed at 100%.", "If its opponent scores 100% or more the round goes to the opponent; Nesto wins only if the opponent scores under 100%."]],
+      ["🤝 Activation and cooperation", ["Activation (your own branch): posting, marketing, reviews, outreach… each initiative counts once per day per club (no repeats): vary to earn more.", "Cooperation (for another branch): giving another branch something: a guest, photos, support, information… a round of its own.", "The branch that received help logs “✅ We received help” with a photo and gets 2 points.", "Bookings do not count in league points.", "No initiative counts until management approves it; pending ones do not count and rejected ones are removed."]],
       ["😴 Rest day", ["Each club rests one day a week (the number of clubs is odd).", "We do not want a club to go quiet on its rest day: if it earns 10 activation or cooperation points that day it wins one activity point in the table.", "On its rest day it can also help other clubs through cooperation initiatives."]],
-      ["🏅 Points and table", ["Win = 3 points, draw = 1, loss = 0. A rest day offers one activity point only (see Rest day).", "Ties are broken by round-point difference, then total round points, then total growth.", "🔥 Three wins in a row show as a streak next to the club name."]],
+      ["🏅 Points and table", ["Win = 3 points, draw = 1, loss = 0. Nobody is eliminated. A rest day offers one activity point only (see Rest day).", "Ties on points are broken in this order: (1) most days with a revenue score of 100% or more, (2) most cooperation-round points, (3) the week's revenue against the week's total average.", "🏆 A prize for the top 3 clubs at the end of the week.", "🔥 Three wins in a row show as a streak next to the club name."]],
       ["🃏🛡️ Joker and Shield", ["Each club has one Joker per week: it doubles its round points on a day it chooses.", "Each club has one Shield: it turns a loss into a draw on a day it chooses.", "Tell management before the day starts. Management records it and everyone can see it."]],
-      ["✅ Approval and updates", ["Revenue comes from the system report (NetSuite), initiatives from management approval.", "Today's result is “live” and provisional. It is settled after the revenue update next morning. Results are calculated automatically.", "Any objection goes to management before the end of the next day and the numbers are reviewed openly."]],
+      ["✅ Approval and updates", ["Revenue comes from the system report (NetSuite), initiatives from management approval.", "Today's match result is not shown today: it is announced the next morning after the revenue update, calculated automatically. A draw stays a draw.", "Any objection goes to management before the end of the next day and the numbers are reviewed openly."]],
       ["💛 The spirit", ["We compete so everyone improves, not to put anyone down. The real win is each branch rising above its own level.", "Help a colleague at another branch and you win too."]]
     ],
     bn: [
       ["🎯 ধারণা", ["প্রতিটি ক্লাবের নাম ও প্রতীক আছে, ১৪ থেকে ২০ ডিসেম্বর প্রতিদিন একটি ম্যাচ খেলে। ক্লাব ৭টি: আওকাদ (আওকাদ ব্লক বি সহ), আল হাসিলা, কমার্শিয়াল ডিস্ট্রিক্ট, আস-সাআদা, সাআদা নেস্তো, আল ওয়াদি ও সেন্ট্রাল সালালা।", "সবাই সবার সাথে একবার খেলে এবং সপ্তাহে একদিন বিশ্রাম নেয়। ড্র একবারই হয়। আজ হারলে কাল নতুন ম্যাচ, কেউ বাদ পড়ে না।"]],
       ["⚽ ম্যাচ = ৩ রাউন্ড", ["💰 আয়: ক্লাব নিজের ভিত্তির চেয়ে কতটা বাড়ল।", "📣 সক্রিয়করণ: নিজের শাখার অনুমোদিত উদ্যোগের পয়েন্ট (পোস্ট, মার্কেটিং, রিভিউ, যোগাযোগ…), দিনে কোনো সীমা নেই।", "🤝 সহযোগিতা: অন্য শাখাকে সাহায্যের পয়েন্ট, এখানেও দিনে কোনো সীমা নেই।", "রাউন্ড জিতলে ১ পয়েন্ট, ড্র হলে দুজনেই অর্ধেক। ম্যাচের ফল রাউন্ডের পয়েন্টের যোগফল (যেমন ২ – ১)।"]],
-      ["⚖️ ছোট শাখার জন্য কেন ন্যায্য", ["কাঁচা সংখ্যা দিয়ে কখনো তুলনা হয় না। প্রতিটি ক্লাব নিজের সাথে তুলনা হয়।", "ভিত্তি = সিদ্ধান্তের সপ্তাহ ৭–১৩ ডিসেম্বরে ক্লাবের গড় দৈনিক আয় (পুরো ৭ দিন)।", "বৃদ্ধি = (আজকের সংখ্যা − ভিত্তি) ÷ ভিত্তি। উদাহরণ: ভিত্তি ৬০, হলো ৭৮ = +৩০%। ভিত্তি ৪০০, হলো ৪৪০ = +১০%। যার বৃদ্ধি বেশি সে রাউন্ড জেতে।", "বৃদ্ধি +১০০% ও −১০০% এর মধ্যে সীমিত।", "সর্বনিম্ন ভিত্তি ১৫ রিয়াল।", "দুই বৃদ্ধির পার্থক্য ২ শতাংশ পয়েন্টের কম হলে রাউন্ড ড্র।"]],
-      ["🏢 আওকাদ ব্লক বি ও পূর্ণ ভাড়া শাখা", ["আওকাদ ব্লক বি আওকাদ ক্লাবের অংশ: আয় ও পয়েন্ট একসাথে গণনা হয়।", "সাআদা নেস্তো পুরোপুরি ভাড়া দেওয়া, তাই আয় বেশি বাড়তে পারে না। আয় ধরে রাখলে এবং ভিত্তির ৫% এর বেশি না কমলে তাকে +৩% বৃদ্ধি ধরা হয়।", "ফলে যার আয় কমেছে তাকে হারায়, ছোট বৃদ্ধির সাথে ড্র করে, বড় বৃদ্ধির কাছেই কেবল হারে।"]],
-      ["🤝 সক্রিয়করণ ও সহযোগিতা", ["সক্রিয়করণ (নিজের শাখা): দিনে পয়েন্টের কোনো সীমা নেই: যত বেশি কাজ, তত বেশি পয়েন্ট।", "সহযোগিতা (অন্য শাখার জন্য): অতিথি রেফার, ছবি, ফলো-আপ, সহায়তা… দিনে পয়েন্টের সীমা নেই, এটি আলাদা রাউন্ড।", "যে শাখা সাহায্য পেল সে ছবিসহ «✅ সাহায্য পেয়েছি» লিখলে ২ পয়েন্ট পায়।", "বুকিং লিগের পয়েন্টে গণ্য নয়। ব্যবস্থাপনা অনুমোদন না করলে গণনা হয় না।"]],
+      ["⚖️ ছোট শাখার জন্য কেন ন্যায্য", ["কাঁচা সংখ্যা দিয়ে কখনো তুলনা হয় না। প্রতিটি ক্লাব নিজের সাথে তুলনা হয়।", "ভিত্তি = লিগ শুরুর আগের দুই সপ্তাহে (৩০ নভেম্বর – ১৩ ডিসেম্বর) ক্লাবের গড় দৈনিক আয়।", "আয়ের স্কোর = আজকের আয় ÷ গড়। উদাহরণ: গড় ৬০, হলো ৭৮ = ১৩০%। গড় ৪০০, হলো ৪৪০ = ১১০%। বেশি স্কোর রাউন্ড জেতে।", "সর্বোচ্চ স্কোর ১৫০%।", "দুই স্কোর হুবহু সমান হলে রাউন্ড ড্র।", "আয়ের উৎস: নেটসুইটের দৈনিক আয় রিপোর্ট।"]],
+      ["🏢 আওকাদ ব্লক বি ও সাআদা নেস্তো", ["আওকাদ ব্লক বি আওকাদ ক্লাবের অংশ: আয় ও গড় একসাথে যোগ হয়।", "সাআদা নেস্তো মাসিক ভাড়ায়, তাই আয়ের রাউন্ডে তার স্কোর স্থির ১০০%।", "প্রতিপক্ষ ১০০% বা বেশি পেলে রাউন্ড প্রতিপক্ষের; নেস্তো জেতে কেবল প্রতিপক্ষ ১০০% এর কম পেলে।"]],
+      ["🤝 সক্রিয়করণ ও সহযোগিতা", ["সক্রিয়করণ (নিজের শাখা): প্রতিটি উদ্যোগ দিনে ক্লাবপ্রতি একবার গণনা হয়।", "সহযোগিতা (অন্য শাখার জন্য): অন্য শাখাকে কিছু দেওয়া: অতিথি, ছবি, সহায়তা, তথ্য… এটি আলাদা রাউন্ড।", "যে শাখা সাহায্য পেল সে ছবিসহ «✅ সাহায্য পেয়েছি» লিখলে ২ পয়েন্ট পায়।", "বুকিং লিগের পয়েন্টে গণ্য নয়।", "ব্যবস্থাপনা অনুমোদন না করা পর্যন্ত কোনো উদ্যোগ গণনা হয় না।"]],
       ["😴 বিশ্রামের দিন", ["প্রতি ক্লাব সপ্তাহে একদিন বিশ্রাম নেয় (ক্লাবের সংখ্যা বিজোড় বলে)।", "বিশ্রামের দিনে চুপ থাকা চাই না: সেদিন ১০ সক্রিয়করণ বা সহযোগিতা পয়েন্ট করলে টেবিলে ১ কার্যক্রম পয়েন্ট পাবে।", "বিশ্রামের দিনেও সহযোগিতা উদ্যোগে অন্য ক্লাবকে সাহায্য করতে পারে।"]],
-      ["🏅 পয়েন্ট ও টেবিল", ["জয় = ৩, ড্র = ১, হার = ০। বিশ্রামের দিনে শুধু একটি কার্যক্রম পয়েন্ট আছে।", "সমতায়: রাউন্ড পয়েন্টের পার্থক্য, তারপর মোট রাউন্ড পয়েন্ট, তারপর মোট বৃদ্ধি।", "🔥 টানা তিন জয় ক্লাবের নামের পাশে ধারা হিসেবে দেখায়।"]],
+      ["🏅 পয়েন্ট ও টেবিল", ["জয় = ৩ পয়েন্ট, ড্র = ১, হার = ০। কেউ বাদ পড়ে না।", "পয়েন্ট সমান হলে ক্রম: (১) যত দিন আয়ের স্কোর ১০০% বা বেশি, (২) সহযোগিতা রাউন্ডের বেশি পয়েন্ট, (৩) সপ্তাহের আয় বনাম সপ্তাহের মোট গড়।", "🏆 সপ্তাহ শেষে সেরা ৩ ক্লাবের জন্য পুরস্কার।", "🔥 টানা তিন জয় ক্লাবের নামের পাশে ধারা হিসেবে দেখায়।"]],
       ["🃏🛡️ জোকার ও ঢাল", ["প্রতি ক্লাবের সপ্তাহে একটি জোকার: বেছে নেওয়া দিনে রাউন্ড পয়েন্ট দ্বিগুণ।", "একটি ঢাল: বেছে নেওয়া দিনের হারকে ড্র করে।", "দিন শুরুর আগে ব্যবস্থাপনাকে জানান।"]],
-      ["✅ অনুমোদন ও আপডেট", ["আয় সিস্টেম রিপোর্ট (NetSuite) থেকে, উদ্যোগ ব্যবস্থাপনার অনুমোদন থেকে।", "আজকের ফল «চলছে» ও সাময়িক; পরদিন সকালে আয় আপডেটের পর চূড়ান্ত হয়।", "আপত্তি পরদিনের শেষের আগে ব্যবস্থাপনাকে জানান।"]],
+      ["✅ অনুমোদন ও আপডেট", ["আয় সিস্টেম রিপোর্ট (নেটসুইট) থেকে, উদ্যোগ ব্যবস্থাপনার অনুমোদনে।", "আজকের ম্যাচের ফল আজ দেখানো হয় না: আয় আপডেটের পর পরদিন সকালে ঘোষিত হয়। ড্র মানে ড্র।", "যেকোনো আপত্তি পরদিনের শেষের আগে ব্যবস্থাপনাকে জানান।"]],
       ["💛 মনোভাব", ["আমরা প্রতিযোগিতা করি সবাই এগোতে, কাউকে নামাতে নয়।", "অন্য শাখার সহকর্মীকে সাহায্য করুন, আপনিও জিতবেন।"]]
     ]
   };
@@ -299,7 +302,7 @@
     const cell = (id, d, f) => { const m = L.matches.find(q => q.date === d && (q.a === id || q.b === id)); if (m) { if (!m.played) return ""; const S = m.a === id ? m.A : m.B; return f(S, m); } const r = (L.rests || []).find(q => q.date === d && q.id === id); return r && r.played ? `<span title="يوم راحة">😴${r.ok ? "✅" : ""}</span>` : (r ? "😴" : ""); };
     const hd = `<tr><th>النادي</th>${dates.map(d => `<th>${CP.dayName(d, x)}<br><small>${CP.short(d)}</small></th>`).join("")}</tr>`;
     const t1 = L.brs.map(b => `<tr><td>${clubIc(b)} <b>${E(bName(b, x))}</b></td>${dates.map(d => `<td>${cell(b.id, d, S => `<span class="${S.sInit + S.sCoop ? "" : "bad"}">${Math.round(S.sInit)} / ${Math.round(S.sCoop)}</span>`)}</td>`).join("")}</tr>`).join("");
-    const t2 = L.brs.map(b => `<tr><td>${clubIc(b)} <b>${E(bName(b, x))}</b></td>${dates.map(d => `<td>${cell(b.id, d, S => `<span class="${S.gRev >= 0 ? "good" : "bad"}">${pctS(S.gRev)}</span>`)}</td>`).join("")}</tr>`).join("");
+    const t2 = L.brs.map(b => `<tr><td>${clubIc(b)} <b>${E(bName(b, x))}</b></td>${dates.map(d => `<td>${cell(b.id, d, S => `<span class="${S.score >= 1 ? "good" : "bad"}">${Math.round(S.score * 100) + "%"}</span>`)}</td>`).join("")}</tr>`).join("");
     const t3 = L.brs.map(b => { const s = L.table.find(z => z.id === b.id); return `<tr><td>${clubIc(b)} <b>${E(bName(b, x))}</b></td><td>${Math.round(L.base[b.id].rev)}</td><td>${s.pl}</td><td>${s.w} / ${s.d} / ${s.l}</td><td>${s.restPts || 0}</td><td><b>${s.pts}</b></td></tr>`; }).join("");
     return `<div class="card"><h2>📣🤝 المتابعة اليومية للأندية</h2><p class="mut" style="line-height:1.9">الرقم = نقاط التنشيط / نقاط التعاون لكل نادٍ في كل يوم. <span class="bad">الأحمر</span> يعني أن النادي لم يسجّل شيئاً ذلك اليوم، فتواصل معه. 😴 = يوم راحته (✅ إذا حقق نقطة النشاط).</p><div class="tw"><table class="lgtb">${hd}${t1}</table></div></div>
     <div class="card"><h3>💰 نمو الإيراد مقابل أساس كل نادٍ</h3><div class="tw"><table class="lgtb">${hd}${t2}</table></div></div>
