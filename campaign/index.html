@@ -278,7 +278,7 @@ function openSheet(o) { // o: {kind, refId, title, pts, ic, hint, needPhoto, own
   box.onclick = e => { if (e.target === box) closeSheet(); };
   $("#s_x").onclick = closeSheet;
   $("#s_file").onchange = async e => {
-    for (const f of [...e.target.files].slice(0, 3 - SHEET.files.length)) { try { SHEET.files.push({ data: await CP.shrink(f, CP.demo ? 600 : 1280, CP.demo ? .6 : .72) }); } catch (x) {} }
+    for (const f of [...e.target.files].slice(0, 10 - SHEET.files.length)) { try { SHEET.files.push({ data: await CP.shrink(f, CP.demo ? 600 : (SHEET.files.length >= 3 ? 1000 : 1280), CP.demo ? .6 : (SHEET.files.length >= 3 ? .65 : .72)) }); } catch (x) {} }
     drawThumbs(); e.target.value = "";
   };
   $("#s_go").onclick = sendSheet; $("#s_go").classList.add("dim");
@@ -287,7 +287,7 @@ function drawThumbs() {
   const ph = $("#ph"); $$(".th", ph).forEach(x => x.remove());
   SHEET.files.forEach((f, i) => { const d = document.createElement("div"); d.className = "th"; d.innerHTML = `<img src="${f.data}"><button data-rm="${i}">✕</button>`; ph.insertBefore(d, ph.lastElementChild); });
   $$("[data-rm]", ph).forEach(b => b.onclick = () => { SHEET.files.splice(+b.dataset.rm, 1); drawThumbs(); });
-  $(".phadd", ph).style.display = SHEET.files.length >= 3 ? "none" : "";
+  $(".phadd", ph).style.display = SHEET.files.length >= 10 ? "none" : "";
   $("#s_go").classList.toggle("dim", !SHEET.files.length);
 }
 function closeSheet() { const s = $("#sheet"); if (s) s.remove(); SHEET = null; }
@@ -302,6 +302,22 @@ async function sendSheet() {
   if (r.ok) { const p = N(SHEET.pts), k = SHEET.kind; closeSheet(); toast(t("sent")); if (p >= 10 || k === "mission") CP.confetti(document.body); await load(); }
   else { b.disabled = false; b.textContent = t("send"); toast(errMsg(r)); if (r.error === "pin") logout(); }
 }
+
+/* إشعار الرفض الفوري: يظهر للفرع مع السبب بمجرد أن ترفض الإدارة */
+function checkRej() {
+  if (!S || S.role !== "sales" || S.pv || PV || document.getElementById("rejm")) return;
+  const K = "cp-rejseen-" + S.id; let seen = []; try { seen = JSON.parse(localStorage.getItem(K) || "[]"); } catch (e) {}
+  const lim = new Date(Date.now() - 2 * 864e5).toISOString();
+  const nw = myEntries().filter(e => e.status === "rejected" && !seen.includes(e.id) && (e.reviewedAt || e.createdAt || "") >= lim);
+  if (!nw.length) return;
+  const nmOf = e => { const a = (D.actions || []).find(x => x.id === e.refId); return e.title || (a ? actName(a) : e.refId); };
+  const hd = { ar: ["❌ تم رفض مبادرة", "السبب", "لم تُذكر", "حسناً، فهمت"], en: ["❌ An initiative was rejected", "Reason", "not stated", "OK, got it"], bn: ["❌ একটি উদ্যোগ প্রত্যাখ্যাত", "কারণ", "উল্লেখ নেই", "ঠিক আছে"] }[LANG];
+  const box = document.createElement("div"); box.className = "modal"; box.id = "rejm";
+  box.innerHTML = `<div class="box sheet"><h3 style="margin:0 0 8px;color:#c0392b">${hd[0]}</h3>${nw.map(e => `<div style="background:#fff3f0;border:1px solid #f1c2ba;border-radius:12px;padding:10px;margin:8px 0"><b>${E(nmOf(e))}</b><br><small>${hd[1]}: ${E(e.reviewNote || hd[2])}</small></div>`).join("")}<div class="sh-f"><button class="btn" id="rejok">${hd[3]}</button></div></div>`;
+  document.body.appendChild(box);
+  $("#rejok").onclick = () => { try { localStorage.setItem(K, JSON.stringify(seen.concat(nw.map(e => e.id)).slice(-200))); } catch (e) {} box.remove(); };
+}
+setInterval(async () => { if (document.hidden || !S || S.role !== "sales" || PV) return; await loadMine().catch(() => {}); checkRej(); }, 20000);
 
 /* ================= shared widgets ================= */
 function missionCard(m, forBranch) {
@@ -795,6 +811,7 @@ function render(soft) {
   if (soft && ($("#sheet") || (["sales", "cust"].includes(TAB) && S && S.role === "sales") || !S || document.querySelector("input:focus,textarea:focus"))) return;
   dirFix();
   if (!S) return viewLanding();
+  setTimeout(checkRej, 400);
   if (HUB === "league") { const my = S.role === "sales" ? S.id : "", tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG];
     $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;
     bindShell(); CPL.bind($("#app"), render, c => { if (String(c).startsWith("do:")) { const a = D.actions.find(x => x.id === c.slice(3)); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop" || /^h\d/.test(a.id), how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); return; } HUB = false; TAB = "pts"; CAT = c === "coop" ? "coop" : "all"; render(); window.scrollTo({ top: 0 }); }); return; }

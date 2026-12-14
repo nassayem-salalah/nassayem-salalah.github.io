@@ -655,7 +655,7 @@ function bind() {
   const raw = $("#rf_allw"); if (raw) raw.onclick = () => { RF.allw = !RF.allw; render(); };
   const rst = $("#rf_st"); if (rst) { rst.onchange = () => { RF.st = rst.value; render(); }; $("#rf_b").onchange = e => { RF.branch = e.target.value; render(); }; $("#rf_d").onchange = e => { RF.date = e.target.value; render(); };
     $$("[data-rv]").forEach(b => b.onclick = () => { const card = b.closest(".rv"), p = $(".rv-p", card).value, st = b.dataset.rv;
-      const note = st === "rejected" ? (prompt("سبب الرفض (يظهر للفرع)") || "") : ""; review([card.dataset.id], st, p, note); });
+      let note = ""; if (st === "rejected") { note = (prompt("سبب الرفض — يصل للفرع فوراً") || "").trim(); if (!note) return toast("لا يتم الرفض بدون كتابة السبب"); } review([card.dataset.id], st, p, note); });
     const sa = $("#selall"); if (sa) sa.onclick = () => $$("[data-sel]").forEach(c => c.checked = true);
     const bo = $("#bulkok"); if (bo) bo.onclick = () => { const ids = $$("[data-sel]").filter(c => c.checked).map(c => c.dataset.sel);
       if (!ids.length) return toast("حدّد إدخالات أولاً"); review(ids, "ok"); };
