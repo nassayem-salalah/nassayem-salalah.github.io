@@ -28,7 +28,7 @@
 </script>
 <script src="cp-core.js?v=30"></script>
 <script src="cp-hub.js?v=13"></script>
-<script src="cp-league.js?v=22"></script>
+<script src="cp-league.js?v=23"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -797,7 +797,7 @@ function render(soft) {
   if (!S) return viewLanding();
   if (HUB === "league") { const my = S.role === "sales" ? S.id : "", tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG];
     $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${CPL.screen(D, LANG, my)}</main>`;
-    bindShell(); CPL.bind($("#app"), render); return; }
+    bindShell(); CPL.bind($("#app"), render, c => { HUB = false; TAB = "pts"; CAT = c === "coop" ? "coop" : "all"; render(); window.scrollTo({ top: 0 }); }); return; }
   if (HUB) { const hubT = { ar: ["اختر قالبك", "ختامها مسك · الأسابيع"], en: ["Choose your week", "Khitamuha Misk · Weeks"], bn: ["আপনার সপ্তাহ বেছে নিন", "খিতামুহা মিস্ক · সপ্তাহ"] }[LANG] || ["", ""];
     const nameOf = b => b["name_" + LANG] || b.name_ar, my = S.role === "sales" ? S.id : "";
     $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${CPH.tiles(LANG, D, PV ? { adminOpenW3: true, adminOpenW2: true } : {})}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;

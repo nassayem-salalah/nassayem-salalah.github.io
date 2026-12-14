@@ -156,6 +156,7 @@
   const pctS = g => (g >= 0 ? "+" : "") + Math.round(g * 100) + "%";
   function badge(b) { return `<div class="bdg" style="border-color:${clubCol(b)}"><img src="${phSrc(b.id)}" alt="" onerror="this.style.display='none'"><i class="bem">${clubEm(b)}</i></div>`; }
   const wb = (m, k) => m.wt && m.wt[k] > 1 ? ` <b style="color:#d6741f">×${m.wt[k]}</b>` : "";
+  const WKT = {"ar": ["✍️ سجّل مبادراتك اليوم", "📣 مبادرات التنشيط", "🤝 مبادرات التعاون", "كل مبادرة تُحسب مرة واحدة باليوم، ولا تُحسب إلا بعد اعتماد الإدارة"], "en": ["✍️ Log your initiatives today", "📣 Activation initiatives", "🤝 Cooperation initiatives", "Each initiative counts once a day and only after management approves it"], "bn": ["✍️ আজকের উদ্যোগ নথিভুক্ত করুন", "📣 সক্রিয়করণ উদ্যোগ", "🤝 সহযোগিতা উদ্যোগ", "প্রতিটি উদ্যোগ দিনে একবার গণনা হয় এবং ব্যবস্থাপনার অনুমোদনের পরই"]};
   function matchCard(D, L, m, lang, my, detail) {
     const a = L.by[m.a], b = L.by[m.b], me = my && (m.a === my || m.b === my), S = t(lang, "base");
     const row = (ic, nm, va, vb, w, fmt) => `<div class="rr"><div class="v ${w === "A" ? "w" : w === "D" ? "d" : ""}">${fmt(va)}</div><div class="n">${ic} ${nm}</div><div class="v ${w === "B" ? "w" : w === "D" ? "d" : ""}">${fmt(vb)}</div></div>`;
@@ -180,6 +181,7 @@
     let body = "";
     if (L.finished) { const c = L.table[0], b = L.by[c.id]; body += `<div class="card cup"><div class="em">🏆</div><h2>${t(x, "champ")}</h2><div style="display:flex;justify-content:center;margin:8px 0">${badge(b)}</div><b style="font-size:20px">${E(clubName(D, b, x))}</b><p class="mut">${E(bName(b, x))} · ${c.pts} ${t(x, "pts")}</p><p>${t(x, "champSub")}</p></div>`; }
     if (tab === "today") {
+      if (my) { const w = WKT[x] || WKT.ar; body += `<div class="card" style="border:2px solid #17c3d4"><h3 style="margin:0 0 6px">${w[0]}</h3><p class="mut" style="margin:0 0 8px">${w[3]}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-lgwork="act">${w[1]}</button><button class="btn" data-lgwork="coop">${w[2]}</button></div></div>`; }
       const ms = L.matches.filter(m => m.date === L.td), mine = my ? ms.find(m => m.a === my || m.b === my) : null;
       body += !ms.length ? `<div class="card">${t(x, "noday")}</div>` : (mine ? `<h3 class="mut">${t(x, "mine")}</h3>` + matchCard(D, L, mine, x, my) + `<h3 class="mut">${t(x, "all")}</h3>` + ms.filter(m => m !== mine).map(m => matchCard(D, L, m, x, my)).join("") : ms.map(m => matchCard(D, L, m, x, my)).join(""));
       body += restCard(L, x);
@@ -190,7 +192,7 @@
     } else body += rules(x);
     return head + tabs + body;
   }
-  function bind(root, rerender) { (root || document).querySelectorAll("[data-lt]").forEach(b => b.onclick = () => { LT = b.dataset.lt; rerender(); window.scrollTo({ top: 0 }); }); }
+  function bind(root, rerender, work) { (root || document).querySelectorAll("[data-lgwork]").forEach(b => b.onclick = () => { if (work) work(b.dataset.lgwork); }); (root || document).querySelectorAll("[data-lt]").forEach(b => b.onclick = () => { LT = b.dataset.lt; rerender(); window.scrollTo({ top: 0 }); }); }
   /* ---------- ورقة السياسات ---------- */
   const RULES = {
     ar: [
