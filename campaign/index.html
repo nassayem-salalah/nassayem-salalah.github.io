@@ -28,7 +28,7 @@
 </script>
 <script src="cp-core.js?v=30"></script>
 <script src="cp-hub.js?v=13"></script>
-<script src="cp-league.js?v=23"></script>
+<script src="cp-league.js?v=24"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -796,8 +796,8 @@ function render(soft) {
   dirFix();
   if (!S) return viewLanding();
   if (HUB === "league") { const my = S.role === "sales" ? S.id : "", tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG];
-    $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${CPL.screen(D, LANG, my)}</main>`;
-    bindShell(); CPL.bind($("#app"), render, c => { HUB = false; TAB = "pts"; CAT = c === "coop" ? "coop" : "all"; render(); window.scrollTo({ top: 0 }); }); return; }
+    $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;
+    bindShell(); CPL.bind($("#app"), render, c => { if (String(c).startsWith("do:")) { const a = D.actions.find(x => x.id === c.slice(3)); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop" || /^h\d/.test(a.id), how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); return; } HUB = false; TAB = "pts"; CAT = c === "coop" ? "coop" : "all"; render(); window.scrollTo({ top: 0 }); }); return; }
   if (HUB) { const hubT = { ar: ["اختر قالبك", "ختامها مسك · الأسابيع"], en: ["Choose your week", "Khitamuha Misk · Weeks"], bn: ["আপনার সপ্তাহ বেছে নিন", "খিতামুহা মিস্ক · সপ্তাহ"] }[LANG] || ["", ""];
     const nameOf = b => b["name_" + LANG] || b.name_ar, my = S.role === "sales" ? S.id : "";
     $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${CPH.tiles(LANG, D, PV ? { adminOpenW3: true, adminOpenW2: true } : {})}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;

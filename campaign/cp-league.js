@@ -151,12 +151,22 @@
 .lgtb{width:100%;border-collapse:collapse;font-size:13px}.lgtb th,.lgtb td{padding:8px 5px;border-bottom:1px solid #d5e6e7;text-align:center}.lgtb td:nth-child(2),.lgtb th:nth-child(2){text-align:start}.lgtb th{background:#e3f4f6;color:#07363f}.lgtb tr.me td{background:#fff6dc;font-weight:800}.lgtb tr.top td:first-child{color:#b88a00;font-weight:900}
 .fm i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 1.5px}.fm .W{background:#2fa65a}.fm .D{background:#f0b429}.fm .L{background:#d9534f}
 .lgr{border-radius:16px;background:#fff;padding:14px 16px;margin-bottom:10px;border:1px solid #d5e6e7;border-inline-start:5px solid #17c3d4;line-height:1.95;font-size:14px}.lgr h3{margin:0 0 6px;font-size:16px;color:#07363f;font-family:Alexandria,inherit}.lgr ul{margin:6px 0;padding-inline-start:20px}
-.cup{text-align:center;padding:18px 10px}.cup .em{font-size:64px}`;
+.lgl{display:grid;gap:8px;margin-top:10px}.lga{display:flex;align-items:center;gap:10px;text-align:start;background:#f2fafb;border:1px solid #cfe6e9;border-radius:14px;padding:10px 12px;font:inherit;cursor:pointer;line-height:1.7}.lga .tt{flex:1}.lga .pt{font-weight:800;color:#0a7a6a;white-space:nowrap}.lga .ic{font-size:20px}.lga.dn{opacity:.6;background:#e8f3ea}.cup{text-align:center;padding:18px 10px}.cup .em{font-size:64px}`;
   function inject() { if (!document.getElementById("cplfont")) { const l = document.createElement("link"); l.id = "cplfont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&display=swap"; document.head.appendChild(l); } if (document.getElementById("cplcss")) return; const s = document.createElement("style"); s.id = "cplcss"; s.textContent = css; document.head.appendChild(s); }
   const pctS = g => (g >= 0 ? "+" : "") + Math.round(g * 100) + "%";
   function badge(b) { return `<div class="bdg" style="border-color:${clubCol(b)}"><img src="${phSrc(b.id)}" alt="" onerror="this.style.display='none'"><i class="bem">${clubEm(b)}</i></div>`; }
   const wb = (m, k) => m.wt && m.wt[k] > 1 ? ` <b style="color:#d6741f">×${m.wt[k]}</b>` : "";
   const WKT = {"ar": ["✍️ سجّل مبادراتك اليوم", "📣 مبادرات التنشيط", "🤝 مبادرات التعاون", "كل مبادرة تُحسب مرة واحدة باليوم، ولا تُحسب إلا بعد اعتماد الإدارة"], "en": ["✍️ Log your initiatives today", "📣 Activation initiatives", "🤝 Cooperation initiatives", "Each initiative counts once a day and only after management approves it"], "bn": ["✍️ আজকের উদ্যোগ নথিভুক্ত করুন", "📣 সক্রিয়করণ উদ্যোগ", "🤝 সহযোগিতা উদ্যোগ", "প্রতিটি উদ্যোগ দিনে একবার গণনা হয় এবং ব্যবস্থাপনার অনুমোদনের পরই"]};
+  const RTX = { ar: { h: "✍️ سجّل مبادراتك اليوم", sub: "كل مبادرة تُحسب مرة واحدة باليوم، ولا تُحسب إلا بعد اعتماد الإدارة.", a: "📣 جولة التنشيط — مبادرات لفرعك", c: "🤝 جولة التعاون — قدّم شيئاً لفرع آخر", ok: "معتمد", pe: "بانتظار الاعتماد", done: "✅ سُجّلت اليوم", my: "نقاطك اليوم", tap: "اضغط على المبادرة ثم أرفق الإثبات" }, en: { h: "✍️ Log your initiatives today", sub: "Each initiative counts once a day, and only after management approves it.", a: "📣 Activation round — initiatives for your branch", c: "🤝 Cooperation round — give another branch something", ok: "approved", pe: "pending approval", done: "✅ logged today", my: "Your points today", tap: "Tap an initiative, then attach proof" }, bn: { h: "✍️ আজকের উদ্যোগ নথিভুক্ত করুন", sub: "প্রতিটি উদ্যোগ দিনে একবার গণনা হয় এবং ব্যবস্থাপনার অনুমোদনের পরই।", a: "📣 সক্রিয়করণ রাউন্ড — আপনার শাখার উদ্যোগ", c: "🤝 সহযোগিতা রাউন্ড — অন্য শাখাকে কিছু দিন", ok: "অনুমোদিত", pe: "অনুমোদনের অপেক্ষায়", done: "✅ আজ নথিভুক্ত", my: "আজকের পয়েন্ট", tap: "উদ্যোগে চাপুন, তারপর প্রমাণ দিন" } };
+  function rounds(D, L, my, lang, opt) {
+    const q = RTX[lang] || RTX.ar, td = L.td, es = (opt.entries || []).filter(e => e.date === td && e.status !== "rejected"), st = {}; es.forEach(e => { if (st[e.refId] !== "ok") st[e.refId] = e.status; });
+    const m = CP.multOf(D, td), list = (opt.acts || []).filter(a => a.cat !== "book" && a.cat !== "auto");
+    const isC = a => COOP_IDS.includes(a.id) || a.cat === "coop", part = [list.filter(a => !isC(a)), list.filter(isC)];
+    const tot = ids => es.filter(e => ids.includes(e.refId)).reduce((z, e) => z + N(e.pts), 0);
+    const card = a => { const s1 = st[a.id], dn = !!s1; return `<button class="lga ${dn ? "dn" : ""}" ${dn ? "disabled" : ""} data-lgdo="${E(a.id)}"><span class="ic">${a.ic || "⭐"}</span><span class="tt">${E(a[lang] || a.ar)}</span><span class="pt">${dn ? (s1 === "ok" ? "✅ " + q.ok : "⏳ " + q.pe) : "+" + N(a.pts) * m}</span></button>`; };
+    const sec = (title, arr, open) => `<details class="card" ${open ? "open" : ""} style="padding:10px"><summary style="cursor:pointer;font-weight:800;font-size:16px">${title} <small class="mut">(${q.my}: ${tot(arr.map(a => a.id))})</small></summary><div class="lgl">${arr.map(card).join("") || "<p class='mut'>—</p>"}</div></details>`;
+    return `<div class="card" style="border:2px solid #17c3d4;padding:12px"><h3 style="margin:0">${q.h}</h3><p class="mut" style="margin:4px 0 0;line-height:1.8">${q.sub}<br>${q.tap}</p></div>` + sec(q.a, part[0], true) + sec(q.c, part[1], true);
+  }
   function matchCard(D, L, m, lang, my, detail) {
     const a = L.by[m.a], b = L.by[m.b], me = my && (m.a === my || m.b === my), S = t(lang, "base");
     const row = (ic, nm, va, vb, w, fmt) => `<div class="rr"><div class="v ${w === "A" ? "w" : w === "D" ? "d" : ""}">${fmt(va)}</div><div class="n">${ic} ${nm}</div><div class="v ${w === "B" ? "w" : w === "D" ? "d" : ""}">${fmt(vb)}</div></div>`;
@@ -181,7 +191,7 @@
     let body = "";
     if (L.finished) { const c = L.table[0], b = L.by[c.id]; body += `<div class="card cup"><div class="em">🏆</div><h2>${t(x, "champ")}</h2><div style="display:flex;justify-content:center;margin:8px 0">${badge(b)}</div><b style="font-size:20px">${E(clubName(D, b, x))}</b><p class="mut">${E(bName(b, x))} · ${c.pts} ${t(x, "pts")}</p><p>${t(x, "champSub")}</p></div>`; }
     if (tab === "today") {
-      if (my) { const w = WKT[x] || WKT.ar; body += `<div class="card" style="border:2px solid #17c3d4"><h3 style="margin:0 0 6px">${w[0]}</h3><p class="mut" style="margin:0 0 8px">${w[3]}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-lgwork="act">${w[1]}</button><button class="btn" data-lgwork="coop">${w[2]}</button></div></div>`; }
+      if (my && opt && opt.acts) body += rounds(D, L, my, x, opt);
       const ms = L.matches.filter(m => m.date === L.td), mine = my ? ms.find(m => m.a === my || m.b === my) : null;
       body += !ms.length ? `<div class="card">${t(x, "noday")}</div>` : (mine ? `<h3 class="mut">${t(x, "mine")}</h3>` + matchCard(D, L, mine, x, my) + `<h3 class="mut">${t(x, "all")}</h3>` + ms.filter(m => m !== mine).map(m => matchCard(D, L, m, x, my)).join("") : ms.map(m => matchCard(D, L, m, x, my)).join(""));
       body += restCard(L, x);
@@ -192,7 +202,7 @@
     } else body += rules(x);
     return head + tabs + body;
   }
-  function bind(root, rerender, work) { (root || document).querySelectorAll("[data-lgwork]").forEach(b => b.onclick = () => { if (work) work(b.dataset.lgwork); }); (root || document).querySelectorAll("[data-lt]").forEach(b => b.onclick = () => { LT = b.dataset.lt; rerender(); window.scrollTo({ top: 0 }); }); }
+  function bind(root, rerender, work) { (root || document).querySelectorAll("[data-lgdo]").forEach(b => b.onclick = () => { if (work) work("do:" + b.dataset.lgdo); }); (root || document).querySelectorAll("[data-lgwork]").forEach(b => b.onclick = () => { if (work) work(b.dataset.lgwork); }); (root || document).querySelectorAll("[data-lt]").forEach(b => b.onclick = () => { LT = b.dataset.lt; rerender(); window.scrollTo({ top: 0 }); }); }
   /* ---------- ورقة السياسات ---------- */
   const RULES = {
     ar: [
