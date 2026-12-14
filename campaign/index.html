@@ -26,9 +26,9 @@
   }, 7000);
 })();
 </script>
-<script src="cp-core.js?v=29"></script>
+<script src="cp-core.js?v=30"></script>
 <script src="cp-hub.js?v=13"></script>
-<script src="cp-league.js?v=19"></script>
+<script src="cp-league.js?v=20"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -268,6 +268,7 @@ function openSheet(o) { // o: {kind, refId, title, pts, ic, hint, needPhoto, own
   box.innerHTML = `<div class="box sheet"><div class="sh-h"><span class="sh-ic">${o.ic || "⭐"}</span><div><b>${E(o.title)}</b><small>+${E(o.pts)} ${t("pts")}${o.own ? " · " + t("ownD") : ""}</small></div></div>
   ${o.own ? `<label>${t("ownTitle")}</label><input id="s_title" maxlength="140" placeholder="${E(t("ownPh"))}">` : ""}
   ${o.coop ? `<label>${({ ar: "الفرع المستفيد / الذي ساعدكم", en: "The receiving / helping branch", bn: "গ্রহণকারী / সাহায্যকারী শাখা" })[LANG]}</label><select id="s_to">${(D.branches || []).filter(b => b.id !== S.id && String(b.active) !== "0").map(b => `<option value="${b.id}">${E(b["name_" + LANG] || b.name_ar)}</option>`).join("")}</select>` : ""}
+  ${o.how ? `<details class="how" style="margin:8px 0;background:#f6f1e4;border-radius:10px;padding:8px 10px"><summary style="cursor:pointer;font-weight:700">${({ ar: "📖 شرح المهمة", en: "📖 Task explained", bn: "📖 কাজের ব্যাখ্যা" })[LANG]}</summary><div style="white-space:pre-line;margin-top:6px;line-height:1.8">${E(o.how)}</div></details>` : ""}
   <div class="need"><b>${t("attach")}</b><span>${E(o.hint || t("photoFirst"))}</span></div>
   <div class="ph" id="ph"><label class="phadd">${t("addPhoto")}<input type="file" accept="image/*" multiple id="s_file" hidden></label></div>
   <label>${t("note")}</label><textarea id="s_note" rows="3" maxlength="600">${E(o.note || "")}</textarea>
@@ -327,7 +328,7 @@ function extraCard(m, forBranch) {
 function bindMissionBtns() {
   $$("[data-mission]").forEach(b => b.onclick = () => { const m = D.missions.find(x => x.id === b.dataset.mission); openSheet({ kind: "mission", refId: m.id, title: L(m, "title"), pts: N(m.pts) * (N(m.mult) || 1), ic: N(m.required) ? "🔴" : "🎯", hint: N(m.required) ? (LANG === "ar" ? String(m.goal_ar || "").replace("الإثبات: ", "يرجى إرفاق: ") : t("photoFirst")) : ({ ar: "يرجى إرفاق صورة أو لقطة تثبت تنفيذ المهمة", en: "Attach a photo or screenshot proving the mission", bn: "মিশন সম্পন্নের প্রমাণের ছবি বা স্ক্রিনশট দিন" })[LANG] }); });
   $$("[data-act]").forEach(b => b.onclick = () => { const a = D.actions.find(x => x.id === b.dataset.act); if (b.classList.contains("off")) return toast(t("full"));
-    openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop" }); });
+    openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop", how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); });
   $$("[data-own]").forEach(b => b.onclick = () => openSheet({ kind: "own", refId: "own", title: t("bigOwn"), pts: (N(D.config.ownPts) || 5) * CP.multOf(D, TD()), ic: "💡", own: true, hint: ({ ar: "يرجى إرفاق صورة توضح المبادرة واكتب ما فعلت", en: "Attach a photo of the initiative and describe it", bn: "উদ্যোগের ছবি দিন ও কী করেছেন লিখুন" })[LANG] }));
 }
 function usedToday(aid) { return myEntries().filter(e => e.date === TD() && e.refId === aid && !["void", "rejected"].includes(e.status)).length; }

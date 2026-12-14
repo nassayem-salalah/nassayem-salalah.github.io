@@ -276,7 +276,7 @@
       Object.keys(AD.config || {}).forEach(k => { if (/^lg_(joker|shield|ev)_/.test(k) && AD.config[k]) legacy[k] = ""; });
       const r = await saveG(A, g); if (Object.keys(legacy).length) await A("setConfig", { values: legacy });
       toast(r && r.ok === false ? "تعذّر الحفظ" : "تم الحفظ ✅"); await refresh(); };
-    root.querySelectorAll("[data-lgact]").forEach(ac => ac.onclick = async () => { ac.disabled = true; let n = 0; const list = (CP.seedActions || []).filter(a => /^h\d/.test(a.id)); for (const row of list) { const r = await A("upsert", { table: "Actions", row }); if (r && r.ok) n++; } toast(`تم تفعيل ${n} من ${list.length} مبادرة تعاونية ✅`); ac.disabled = false; await refresh(); });
+    root.querySelectorAll("[data-lgact]").forEach(ac => ac.onclick = async () => { ac.disabled = true; let n = 0; const list = (CP.seedActions || []).filter(a => /^h\d/.test(a.id)); for (const row of list) { const r = await A("upsert", { table: "Actions", row }); if (r && r.ok) n++; } const keepIds = list.map(a => a.id); for (const x of (D.actions || [])) { if (COOP_IDS.includes(x.id) && !keepIds.includes(x.id) && String(x.active) !== "0") await A("upsert", { table: "Actions", row: Object.assign({}, x, { active: 0 }) }); } toast(`تم تفعيل ${n} من ${list.length} مبادرة تعاونية ✅`); ac.disabled = false; await refresh(); });
   }
 
   /* ---------- نظرة عامة ومتابعة لأسبوع الدوري (للإدارة) ---------- */
