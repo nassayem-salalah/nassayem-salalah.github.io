@@ -26,9 +26,9 @@
   }, 7000);
 })();
 </script>
-<script src="cp-core.js?v=28"></script>
+<script src="cp-core.js?v=29"></script>
 <script src="cp-hub.js?v=13"></script>
-<script src="cp-league.js?v=18"></script>
+<script src="cp-league.js?v=19"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -332,7 +332,7 @@ function bindMissionBtns() {
 }
 function usedToday(aid) { return myEntries().filter(e => e.date === TD() && e.refId === aid && !["void", "rejected"].includes(e.status)).length; }
 function actCard(a) {
-  const mult = CP.multOf(D, TD()), cap = N(a.cap), u = usedToday(a.id), off = cap && u >= cap;
+  const mult = CP.multOf(D, TD()), cap = ["auto", "book"].includes(a.cat) ? N(a.cap) : 1, u = usedToday(a.id), off = cap && u >= cap;
   return `<button class="ac ${off ? "off" : ""}" data-act="${a.id}"><span class="ic">${a.ic}</span><b>${E(actName(a))}</b><span class="pp">+${N(a.pts) * mult}</span>${cap ? `<small>${off ? t("full") : `${cap - u} ${t("left")}`}</small>` : ""}</button>`;
 }
 function teamBars(C, mineTeam) {
