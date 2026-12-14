@@ -14,7 +14,7 @@
   const TX = {
     ar: {
       title: "الدوري الكبير", round: "الجولة", of: "من", today: "اليوم", table: "الترتيب", matches: "المباريات", rules: "القواعد",
-      rev: "الإيراد", coop: "التعاون", init: "التنشيط", live: "⏳ جارية — تُحسم بعد تحديث الإيراد", announce: "⏳ النتيجة تُعلن صباح الغد بعد تحديث الإيراد", final: "✅ انتهت", soon: "قريباً",
+      rev: "الإيراد", coop: "التعاون", init: "التنشيط", live: "⏳ جارية — تُحسم بعد تحديث الإيراد", announce: "⏳ النتيجة تُعلن صباح الغد بعد مراجعة الإدارة", final: "✅ انتهت", soon: "قريباً",
       growth: "ارتفاع عن أساسه", pts: "نقاط", pl: "لعب", w: "فوز", d: "تعادل", l: "خسارة", gd: "فارق", form: "آخر المباريات",
       joker: "🃏 جوكر (×2)", shield: "🛡️ درع", event: "حدث اليوم", champ: "🏆 بطل الدوري الكبير", champSub: "كأس «ختامها مسك» — شكراً لكل فريق على روح التنافس والتعاون",
       mine: "مباراتك", all: "كل مباريات اليوم", vs: "ضد", win: "فاز", draw: "تعادل", base: "أساسه", noday: "لا توجد مباراة اليوم", nodata: "لا بيانات بعد",
@@ -22,7 +22,7 @@
     },
     en: {
       title: "The Grand League", round: "Round", of: "of", today: "Today", table: "Table", matches: "Matches", rules: "Rules",
-      rev: "Revenue", coop: "Cooperation", init: "Activation", live: "⏳ Live — settled after revenue update", announce: "⏳ Result announced tomorrow morning after the revenue update", final: "✅ Finished", soon: "Soon",
+      rev: "Revenue", coop: "Cooperation", init: "Activation", live: "⏳ Live — settled after revenue update", announce: "⏳ Result announced tomorrow morning after management review", final: "✅ Finished", soon: "Soon",
       growth: "growth vs own base", pts: "pts", pl: "P", w: "W", d: "D", l: "L", gd: "GD", form: "Form",
       joker: "🃏 Joker (×2)", shield: "🛡️ Shield", event: "Today's event", champ: "🏆 Grand League Champion", champSub: "The Khitamuha Misk Cup — thank you all for the spirit of rivalry and teamwork",
       mine: "Your match", all: "All matches today", vs: "vs", win: "won", draw: "draw", base: "base", noday: "No match today", nodata: "No data yet",
@@ -30,7 +30,7 @@
     },
     bn: {
       title: "মহা লিগ", round: "রাউন্ড", of: "/", today: "আজ", table: "টেবিল", matches: "ম্যাচ", rules: "নিয়ম",
-      rev: "আয়", coop: "সহযোগিতা", init: "সক্রিয়করণ", live: "⏳ চলছে — আয় আপডেটের পর চূড়ান্ত", announce: "⏳ ফল কাল সকালে আয় আপডেটের পর ঘোষিত হবে", final: "✅ শেষ", soon: "শীঘ্রই",
+      rev: "আয়", coop: "সহযোগিতা", init: "সক্রিয়করণ", live: "⏳ চলছে — আয় আপডেটের পর চূড়ান্ত", announce: "⏳ ফল কাল সকালে ব্যবস্থাপনার পর্যালোচনার পর ঘোষিত হবে", final: "✅ শেষ", soon: "শীঘ্রই",
       growth: "নিজের ভিত্তির তুলনায় বৃদ্ধি", pts: "পয়েন্ট", pl: "খে", w: "জয়", d: "ড্র", l: "হার", gd: "পার্থক্য", form: "ফর্ম",
       joker: "🃏 জোকার (×২)", shield: "🛡️ ঢাল", event: "আজকের ইভেন্ট", champ: "🏆 মহা লিগ চ্যাম্পিয়ন", champSub: "«খিতামুহা মিস্ক» কাপ — প্রতিযোগিতা ও সহযোগিতার জন্য সবাইকে ধন্যবাদ",
       mine: "আপনার ম্যাচ", all: "আজকের সব ম্যাচ", vs: "বনাম", win: "জিতেছে", draw: "ড্র", base: "ভিত্তি", noday: "আজ ম্যাচ নেই", nodata: "এখনো তথ্য নেই",
@@ -98,7 +98,7 @@
       return { rev, ini, co, score, nostro, gRev, stable: nostro, sInit: Math.min(ini, CAP_INIT), sCoop: Math.min(co, CAP_COOP) };
     };
     const evs = evMap(D, g0), wtOf = date => Object.assign({ rev: 1, init: 1, coop: 1 }, (EVT[(evs[date] || {}).t] || EVT.free).w);
-    const hasUpd = (D.sales || []).some(q => q.updatedAt), isFinal = date => { if (!(date < td)) return false; if (!hasUpd) return true; const endMs = new Date(date + "T00:00:00+04:00").getTime() + 864e5; return (D.sales || []).some(q => q.date === date && q.updatedAt && Date.parse(q.updatedAt) >= endMs); };
+    const isAdm = typeof PIN !== "undefined" && !!PIN, rel = g0.rel || {}, isFinal = date => date < td && (isAdm || !!rel[date]); /* الشباب لا يرون نتيجة أي يوم إلا بعد أن تطلقها الإدارة بزر «إطلاق وعرض النتائج» */
     const revCmp = (A, B) => A.nostro && !B.nostro ? (B.score >= 1 ? "B" : "A") : B.nostro && !A.nostro ? (A.score >= 1 ? "A" : "B") : cmp(A.score, B.score, 0);
     const cmp = (x, y, eps) => Math.abs(x - y) <= eps ? "D" : (x > y ? "A" : "B");
     const matches = [], rests = [], std = {}; ids.forEach(id => std[id] = { d100: 0, cpts: 0, sRev: 0, sBase: 0, restPts: 0, id, pl: 0, w: 0, d: 0, l: 0, rf: 0, ra: 0, pts: 0, g: 0, form: [], streak: 0 });
@@ -114,7 +114,7 @@
         let res = pa > pb ? "A" : (pa < pb ? "B" : "D"), shield = "";
         if (res === "B" && cfg["lg_shield_" + a] === date) { res = "D"; shield = "A"; } else if (res === "A" && cfg["lg_shield_" + b] === date) { res = "D"; shield = "B"; }
         const cA = rr.coop === "A" ? (wt.coop || 1) : rr.coop === "D" ? (wt.coop || 1) / 2 : 0, cB = rr.coop === "B" ? (wt.coop || 1) : rr.coop === "D" ? (wt.coop || 1) / 2 : 0;
-        const m = { pending, cA, cB, wt, date, round: ri + 1, a, b, A, B, rr, pa, pb, res, jA, jB, shield, played, live: isLive };
+        const m = { released: !!rel[date], pending, cA, cB, wt, date, round: ri + 1, a, b, A, B, rr, pa, pb, res, jA, jB, shield, played, live: isLive };
         matches.push(m);
         if (played) { const sa = std[a], sb = std[b]; sa.pl++; sb.pl++; sa.rf += pa; sa.ra += pb; sb.rf += pb; sb.ra += pa; sa.g += A.gRev; sb.g += B.gRev; sa.cpts += cA; sb.cpts += cB; if (A.score >= 1) sa.d100++; if (B.score >= 1) sb.d100++; sa.sRev += A.rev; sb.sRev += B.rev; sa.sBase += base[a].rev; sb.sBase += base[b].rev;
           if (res === "A") { sa.w++; sa.pts += 3; sb.l++; sa.form.push("W"); sb.form.push("L"); } else if (res === "B") { sb.w++; sb.pts += 3; sa.l++; sa.form.push("L"); sb.form.push("W"); } else { sa.d++; sb.d++; sa.pts++; sb.pts++; sa.form.push("D"); sb.form.push("D"); } }
@@ -163,7 +163,7 @@
     return `<div class="mc ${me ? "me" : ""}"><div class="vs"><div class="cl">${badge(a)}<span>${E(clubName(D, a, lang))}</span></div>
       <div>${m.played ? `<div class="sc">${m.pa} – ${m.pb}</div>` : `<div class="sc" style="font-size:20px">${t(lang, "vs")}</div>`}</div>
       <div class="cl">${badge(b)}<span>${E(clubName(D, b, lang))}</span></div></div>
-      <div class="st">${t(lang, "round")} ${m.round} · ${CP.short(m.date)} · ${m.played ? t(lang, "final") : m.pending ? t(lang, "announce") : t(lang, "soon")}</div>
+      <div class="st">${t(lang, "round")} ${m.round} · ${CP.short(m.date)} · ${m.played ? (m.released ? t(lang, "final") : "🔒 لم تُطلق للشباب بعد — راجعها ثم اضغط «إطلاق وعرض النتائج»") : m.pending ? t(lang, "announce") : t(lang, "soon")}</div>
       ${m.jA || m.jB ? `<div style="text-align:center">${m.jA ? `<span class="tg">${E(clubName(D, a, lang))} ${t(lang, "joker")}</span>` : ""}${m.jB ? `<span class="tg">${E(clubName(D, b, lang))} ${t(lang, "joker")}</span>` : ""}</div>` : ""}
       ${m.shield ? `<div style="text-align:center"><span class="tg">${t(lang, "shield")} ${E(clubName(D, L.by[m.shield === "A" ? m.a : m.b], lang))}</span></div>` : ""}
       ${m.played && detail !== false ? row("💰", t(lang, "rev") + wb(m, "rev"), m.A.score, m.B.score, m.rr.rev, x => Math.round(x * 100) + "%") + row("📣", t(lang, "init") + wb(m, "init"), m.A.sInit, m.B.sInit, m.rr.init, ptsF) + row("🤝", t(lang, "coop") + wb(m, "coop"), m.A.sCoop, m.B.sCoop, m.rr.coop, ptsF) : ""}
@@ -202,7 +202,7 @@
       ["😴 يوم الراحة", ["كل نادٍ يستريح يوماً واحداً في الأسبوع (لأن عدد الأندية فردي).", "لا نريد أن يتوقف الفريق في يوم راحته: إذا حقق 10 نقاط تنشيط أو تعاون في ذلك اليوم يربح نقطة نشاط في الترتيب.", "ويستطيع في يوم راحته مساعدة الأندية الأخرى بمبادرات التعاون."]],
       ["🏅 النقاط والترتيب", ["فوز بالمباراة = 3 نقاط، تعادل = نقطة، خسارة = صفر. لا يخرج أي نادٍ من الدوري. يوم الراحة فيه نقطة نشاط واحدة فقط (انظر قسم يوم الراحة).", "عند التساوي في النقاط يُرتَّب النادي بالترتيب التالي: (1) أكثر عدد أيام حقق فيها نتيجة إيراد 100% أو أكثر، (2) أعلى نقاط في جولة التعاون، (3) إيراد الأسبوع مقارنةً بمجموع متوسط الأسبوع.", "🏆 جائزة لأفضل 3 أندية في نهاية الأسبوع.", "🔥 ثلاثة انتصارات متتالية تظهر كسلسلة بجانب اسم النادي."]],
       ["🃏🛡️ الجوكر والدرع", ["لكل نادٍ جوكر واحد في الأسبوع: يضاعف نقاط جولاته في يوم يختاره.", "ولكل نادٍ درع واحد: يحوّل خسارة يوم يختاره إلى تعادل.", "يُبلَّغ اختيارك للإدارة قبل بداية اليوم، وتسجله الإدارة ويظهر للجميع."]],
-      ["✅ الاعتماد والتحديث", ["الإيراد من تقرير النظام (نت سويت)، والمبادرات من اعتماد الإدارة.", "نتيجة مباراة اليوم لا تظهر اليوم: تُعلن صباح اليوم التالي بعد تحديث الإيراد، وتُحسب آلياً دون تدخل يدوي. التعادل يبقى تعادلاً.", "أي اعتراض يُرفع للإدارة قبل نهاية اليوم التالي، وتُراجَع الأرقام أمام الجميع."]],
+      ["✅ الاعتماد والتحديث", ["الإيراد من تقرير النظام (نت سويت)، والمبادرات من اعتماد الإدارة.", "نتيجة مباراة اليوم لا تظهر اليوم: تراجعها الإدارة صباح اليوم التالي بعد تحديث الإيراد، ثم تُطلقها للجميع. التعادل يبقى تعادلاً.", "أي اعتراض يُرفع للإدارة قبل نهاية اليوم التالي، وتُراجَع الأرقام أمام الجميع."]],
       ["💛 روح الدوري", ["نتنافس لنتحسن جميعاً، لا لنسقط أحداً. الفوز الحقيقي هو أن يرتفع كل فرع عن مستواه.", "ساعد زميلك في فرع آخر وستكسب أنت أيضاً."]]
     ],
     en: [
@@ -226,7 +226,7 @@
       ["😴 বিশ্রামের দিন", ["প্রতি ক্লাব সপ্তাহে একদিন বিশ্রাম নেয় (ক্লাবের সংখ্যা বিজোড় বলে)।", "বিশ্রামের দিনে চুপ থাকা চাই না: সেদিন ১০ সক্রিয়করণ বা সহযোগিতা পয়েন্ট করলে টেবিলে ১ কার্যক্রম পয়েন্ট পাবে।", "বিশ্রামের দিনেও সহযোগিতা উদ্যোগে অন্য ক্লাবকে সাহায্য করতে পারে।"]],
       ["🏅 পয়েন্ট ও টেবিল", ["জয় = ৩ পয়েন্ট, ড্র = ১, হার = ০। কেউ বাদ পড়ে না।", "পয়েন্ট সমান হলে ক্রম: (১) যত দিন আয়ের স্কোর ১০০% বা বেশি, (২) সহযোগিতা রাউন্ডের বেশি পয়েন্ট, (৩) সপ্তাহের আয় বনাম সপ্তাহের মোট গড়।", "🏆 সপ্তাহ শেষে সেরা ৩ ক্লাবের জন্য পুরস্কার।", "🔥 টানা তিন জয় ক্লাবের নামের পাশে ধারা হিসেবে দেখায়।"]],
       ["🃏🛡️ জোকার ও ঢাল", ["প্রতি ক্লাবের সপ্তাহে একটি জোকার: বেছে নেওয়া দিনে রাউন্ড পয়েন্ট দ্বিগুণ।", "একটি ঢাল: বেছে নেওয়া দিনের হারকে ড্র করে।", "দিন শুরুর আগে ব্যবস্থাপনাকে জানান।"]],
-      ["✅ অনুমোদন ও আপডেট", ["আয় সিস্টেম রিপোর্ট (নেটসুইট) থেকে, উদ্যোগ ব্যবস্থাপনার অনুমোদনে।", "আজকের ম্যাচের ফল আজ দেখানো হয় না: আয় আপডেটের পর পরদিন সকালে ঘোষিত হয়। ড্র মানে ড্র।", "যেকোনো আপত্তি পরদিনের শেষের আগে ব্যবস্থাপনাকে জানান।"]],
+      ["✅ অনুমোদন ও আপডেট", ["আয় সিস্টেম রিপোর্ট (নেটসুইট) থেকে, উদ্যোগ ব্যবস্থাপনার অনুমোদনে।", "আজকের ম্যাচের ফল আজ দেখানো হয় না: ব্যবস্থাপনা পরদিন সকালে আয় আপডেটের পর পর্যালোচনা করে সবার জন্য প্রকাশ করে। ড্র মানে ড্র।", "যেকোনো আপত্তি পরদিনের শেষের আগে ব্যবস্থাপনাকে জানান।"]],
       ["💛 মনোভাব", ["আমরা প্রতিযোগিতা করি সবাই এগোতে, কাউকে নামাতে নয়।", "অন্য শাখার সহকর্মীকে সাহায্য করুন, আপনিও জিতবেন।"]]
     ]
   };
@@ -240,6 +240,7 @@
     const evOpts = sel => `<option value="">— بلا حدث —</option>` + Object.keys(EVT).map(k => `<option value="${k}" ${sel === k ? "selected" : ""}>${EVT[k].ic} ${k === "free" ? "حدث نصي فقط (بلا تأثير)" : EVT[k].ar[0]}</option>`).join("");
     const evs = `<table class="lgtb"><tr><th>اليوم</th><th>نوع الحدث</th><th>ملاحظة تظهر للشباب (عربي||English||বাংলা)</th><th>المعاينة</th></tr>${dates.map(d => { const e = L.evs[d] || {}; return `<tr><td>${CP.dayName(d, "ar")} ${CP.short(d)}</td><td><select data-evt="${d}">${evOpts(e.t || "")}</select></td><td><input data-evn="${d}" value="${E(e.n || "")}" placeholder="مثال: من يكسب اليوم يحصل على تقدير في المجموعة" style="width:100%"></td><td style="text-align:start;font-size:12px">${e.t || e.n ? evHtml(L, d, "ar", "").replace('class="ev"', 'style="color:#7b2a2a"') : "<small class='mut'>—</small>"}</td></tr>`; }).join("")}</table>`;
     const logT = (g.log || []).slice().reverse().map(r => `<tr><td>${r.a === "open" ? "🟢 فتح للكل" : "🔒 إغلاق"}</td><td>${E(new Date(r.t).toLocaleString("ar-OM", { dateStyle: "medium", timeStyle: "short" }))}</td><td>${E(r.by || "الإدارة")}</td></tr>`).join("");
+    const relDays = CP.range(START, CP.addDays(L.td, -1)).filter(d => L.matches.some(m => m.date === d)), relCard = `<div class="card" style="border:2px solid #17c3d4"><h2>📣 إطلاق وعرض النتائج للشباب</h2><p class="mut" style="line-height:1.9">نتائج أي يوم لا تظهر للشباب أبداً حتى تراجعها وتضغط «إطلاق». أنت ترى النتائج هنا دائماً للمراجعة.</p>${relDays.length ? relDays.map(d => { const on = !!(g.rel || {})[d]; return `<p style="margin:6px 0"><b>${CP.dayName(d, "ar")} ${CP.short(d)}</b> — ${on ? "✅ أُطلقت للشباب" : "🔒 لم تُطلق"} <button class="btn sm ${on ? "sec" : ""}" data-lgrel="${d}" data-to="${on ? 0 : 1}">${on ? "↩️ إخفاء النتائج" : "📣 إطلاق وعرض النتائج"}</button></p>`; }).join("") : `<p class="mut">لا توجد أيام منتهية بعد.</p>`}</div>`;
     const openCard = `<div class="card" style="border:2px solid ${isOpen ? "#2fa65a" : "#d9534f"}"><h2>${isOpen ? "🟢 الدوري مفتوح لكل الفروع" : "🔒 الدوري مغلق للشباب"}</h2><p class="mut" style="line-height:1.9">${isOpen ? "الشباب يرون الآن الدوري كاملاً من الصفحة الرئيسية." : "الشباب يرون «ينتظر إشارة البداية». لا يفتح تلقائياً أبداً؛ يفتح فقط عندما تضغط الزر."}</p><p><button class="btn" id="lgopen" style="${isOpen ? "background:#a33" : "background:#2a8f4f"}">${isOpen ? "🔒 إغلاق الدوري" : "🚀 فتح الدوري للكل"}</button> <span id="lgomsg" class="mut"></span></p>${logT ? `<h4 style="margin:12px 0 4px">سجل الفتح والإغلاق</h4><table class="lgtb"><tr><th>الإجراء</th><th>الوقت</th><th>بواسطة</th></tr>${logT}</table>` : `<p class="mut"><small>لا يوجد سجل بعد.</small></p>`}</div>`;
     const fx = L.rounds.map((ms, i) => `<tr><td>${i + 1}</td><td>${CP.dayName(dates[i], "ar")} ${CP.short(dates[i])}</td><td>${ms.map(([a, b]) => `${clubIc(L.by[a])} ${E(bName(L.by[a], "ar"))} × ${E(bName(L.by[b], "ar"))} ${clubIc(L.by[b])}`).join("<br>")}</td></tr>`).join("");
     const actsAll = (D.actions || []).filter(a => a.cat !== "auto" && a.cat !== "book" && !COOP_IDS.includes(a.id) && String(a.active) !== "0");
@@ -258,7 +259,7 @@
       <li><b>الفائز بالمباراة</b> من جمع نقاط جولات أكثر (إيراد، تنشيط، تعاون)، والتعادل ممكن. <b>بطل الدوري</b> هو الأعلى نقاطاً في الترتيب بعد مباريات الأحد 20 ديسمبر.</li></ol></div>`;
     const SIM = "2026-12-07", simHtml = (() => { const hold = LT; try { LT = "table"; const t = screen(D, "ar", "", { start: SIM }).replace(/^[\s\S]*?(<div class="card" style="padding:8px)/, "$1"); LT = "matches"; const m = screen(D, "ar", "", { start: SIM }).replace(/^[\s\S]*?(<h3 class="mut">)/, "$1"); return `<h4>الترتيب بعد 7 جولات</h4>${t}<details><summary><b>كل المباريات (7)</b></summary>${m}</details>`; } finally { LT = hold; } })();
     const sim = `<div class="card" style="border:2px dashed #7b2a2a"><h2>🧪 تجربة تلقائية (لا تؤثر على الدوري الحقيقي)</h2><p class="mut" style="line-height:1.9">نشغّل الدوري بنفس القواعد على أيام أسبوع الحسم الماضي (7–13 ديسمبر) كأنها الأسبوع الأول، بإيراد وإدخالات هذه الأيام الفعلية. ليرى كل ما يحسبه الدوري وكيف يرتّب. أساس الإيراد هنا هو متوسط الأسبوع نفسه، فالفروق صغيرة، وجولة التعاون فارغة لأن مبادرات التعاون لم تُفعَّل في ذلك الأسبوع.</p><details><summary><b>عرض نتيجة التجربة</b></summary>${simHtml}</details></div>`;
-    return openCard + timeline + catalog + sim + `<div class="card"><h2>🏆 الدوري الكبير · إعداد وإدارة</h2><p class="mut" style="line-height:1.9">الأساس لكل فرع = متوسط أسبوع الحسم. الجوكر والدرع والحدث اليومي تُسجَّل من هنا لأن الموظفين لا يكتبون في الإعدادات. بعد التسجيل اضغط «حفظ».</p>
+    return openCard + relCard + timeline + catalog + sim + `<div class="card"><h2>🏆 الدوري الكبير · إعداد وإدارة</h2><p class="mut" style="line-height:1.9">الأساس لكل فرع = متوسط أسبوع الحسم. الجوكر والدرع والحدث اليومي تُسجَّل من هنا لأن الموظفين لا يكتبون في الإعدادات. بعد التسجيل اضغط «حفظ».</p>
     <div style="overflow-x:auto">${baseTbl}</div><p><button class="btn" data-pw="w3">📺 عرض أسبوع الدوري</button> <button class="btn" id="lgsave">💾 حفظ الجوكر والدرع والأحداث</button> <button class="btn sec" data-lgact="1">🔄 تفعيل مبادرات التعاون في قائمة النقاط</button> <span id="lgmsg" class="mut"></span></p></div>
     <div class="card"><h3>✨ حدث اليوم</h3><p class="mut" style="line-height:1.9">اختر لكل يوم حدثاً له تأثير حقيقي على النقاط (يظهر للشباب في أعلى شاشة الدوري، ويظهر «غداً» قبله بيوم). ثم اضغط «حفظ» في الأعلى.</p><div style="overflow-x:auto">${evs}</div></div>
     <div class="card"><h3>📅 جدول المباريات (ثابت)</h3><div style="overflow-x:auto"><table class="lgtb"><tr><th>#</th><th>اليوم</th><th>المباريات</th></tr>${fx}</table></div></div>
@@ -272,6 +273,7 @@
       if (!confirm(to ? "هل تريد فتح الدوري الآن لكل الفروع؟ سيراه الشباب فوراً (خلال دقيقة)." : "هل تريد إغلاق الدوري عن الشباب؟")) return;
       op.disabled = true; g.open = to; g.log = (g.log || []).concat([{ t: new Date().toISOString(), a: to ? "open" : "close", by: "الإدارة" }]).slice(-20);
       const r = await saveG(A, g); toast(r && r.ok ? (to ? "فُتح الدوري للكل 🚀" : "أُغلق الدوري 🔒") : "تعذّر الحفظ"); await refresh(); };
+    root.querySelectorAll("[data-lgrel]").forEach(b => b.onclick = async () => { const d = b.dataset.lgrel, to = b.dataset.to === "1"; if (!confirm(to ? "إطلاق نتائج يوم " + d + " للشباب الآن؟ سيرونها خلال دقيقة." : "إخفاء نتائج يوم " + d + " عن الشباب؟")) return; b.disabled = true; const g = CP.lgCfg(AD); g.rel = g.rel || {}; if (to) g.rel[d] = 1; else delete g.rel[d]; g.log = (g.log || []).concat([{ t: new Date().toISOString(), a: (to ? "release " : "hide ") + d, by: "الإدارة" }]).slice(-20); const r = await saveG(A, g); toast(r && r.ok ? (to ? "أُطلقت النتائج للشباب 📣" : "أُخفيت النتائج") : "تعذّر الحفظ"); await refresh(); });
     const sv = root.querySelector("#lgsave"); if (sv) sv.onclick = async () => {
       const g = CP.lgCfg(AD); g.joker = {}; g.shield = {}; g.ev = {}; const legacy = {};
       root.querySelectorAll("[data-lc]").forEach(i => { const k = i.dataset.lc, v = i.value.trim(); if (/^lg_joker_/.test(k)) g.joker[k.slice(9)] = v; else if (/^lg_shield_/.test(k)) g.shield[k.slice(10)] = v; });
