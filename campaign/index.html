@@ -307,8 +307,8 @@ async function sendSheet() {
 function checkRej() {
   if (!S || S.role !== "sales" || S.pv || PV || document.getElementById("rejm")) return;
   const K = "cp-rejseen-" + S.id; let seen = []; try { seen = JSON.parse(localStorage.getItem(K) || "[]"); } catch (e) {}
-  const lim = new Date(Date.now() - 2 * 864e5).toISOString();
-  const nw = myEntries().filter(e => e.status === "rejected" && !seen.includes(e.id) && (e.reviewedAt || e.createdAt || "") >= lim);
+  const rejDay = e => e.reviewedAt ? new Date(Date.parse(e.reviewedAt) + 4 * 36e5).toISOString().slice(0, 10) : e.date; /* بتوقيت عُمان */
+  const nw = myEntries().filter(e => e.status === "rejected" && !seen.includes(e.id) && rejDay(e) === TD());
   if (!nw.length) return;
   const nmOf = e => { const a = (D.actions || []).find(x => x.id === e.refId); return e.title || (a ? actName(a) : e.refId); };
   const hd = { ar: ["❌ تم رفض مبادرة", "السبب", "لم تُذكر", "حسناً، فهمت"], en: ["❌ An initiative was rejected", "Reason", "not stated", "OK, got it"], bn: ["❌ একটি উদ্যোগ প্রত্যাখ্যাত", "কারণ", "উল্লেখ নেই", "ঠিক আছে"] }[LANG];
