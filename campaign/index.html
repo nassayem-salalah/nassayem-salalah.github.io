@@ -10,6 +10,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="cp-theme.css?v=27">
+<style>
+.cthero{display:block;width:100%;text-align:start;border:0;border-radius:24px;padding:16px 16px 14px;margin-bottom:14px;color:#fff;cursor:pointer;font-family:inherit;background:linear-gradient(135deg,#b3261e 0%,#e8590c 100%);box-shadow:0 12px 30px rgba(179,38,30,.35);position:relative;overflow:hidden}
+.cthero.ok{background:linear-gradient(135deg,#1b8a4c 0%,#2fbf71 100%);box-shadow:0 12px 30px rgba(27,138,76,.3)}
+.cthero:not(.ok){animation:ctp 2.2s ease-in-out infinite}
+@keyframes ctp{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+.cthero .ct1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cthero .ctm{background:#fff;color:#b3261e;font-weight:900;font-size:13px;border-radius:30px;padding:4px 12px}
+.cthero.ok .ctm{color:#1b8a4c}
+.cthero h3{font-size:21px;font-weight:900;margin:8px 0 2px}
+.cthero p{font-size:14px;opacity:.95;line-height:1.7;margin:0 0 10px}
+.cthero .ctn{display:flex;align-items:baseline;gap:8px;font-weight:900}
+.cthero .ctn b{font-size:44px;line-height:1}.cthero .ctn span{font-size:15px;opacity:.95}
+.cthero .ctb{height:12px;border-radius:12px;background:rgba(255,255,255,.3);overflow:hidden;margin:8px 0 12px}
+.cthero .ctb i{display:block;height:100%;border-radius:12px;background:#fff}
+.cthero .ctg{display:block;text-align:center;background:#fff;color:#b3261e;font-weight:900;font-size:17px;border-radius:16px;padding:12px}
+.cthero.ok .ctg{color:#1b8a4c}
+</style>
 </head>
 <body class="th-none">
 <div id="app"></div>
@@ -433,6 +450,19 @@ function reqCard() {
   if (!today.length && !missed) return "";
   return `<div class="card reqc"><h2>🔴 ${t("req")}</h2>${today.map(m => extraCard(m, true)).join("")}${missed ? `<p class="miss">⚠️ ${missed} ${t("missed")} · ${t("missedD")}</p>` : ""}</div>`;
 }
+const CTX = {
+  ar: { h: "التواصل مع العملاء", must: "إلزامي كل يوم", d: "اتصل أو راسل ضيوفك السابقين على واتساب، ثم سجّل النتيجة. هذا أهم عمل في اليوم.", go: "ابدأ التواصل الآن 📲", ok: "أنجزت المطلوب اليوم 👏 واصل", need: "باقي {n} للحد الأدنى", of: "اتصال اليوم" },
+  en: { h: "Guest outreach", must: "Required every day", d: "Call or WhatsApp your past guests, then save the result. This is the most important job of the day.", go: "Start contacting now 📲", ok: "Today's target done 👏 keep going", need: "{n} more to reach the minimum", of: "contacts today" },
+  bn: { h: "অতিথিদের সঙ্গে যোগাযোগ", must: "প্রতিদিন বাধ্যতামূলক", d: "পুরনো অতিথিদের ফোন বা হোয়াটসঅ্যাপ করুন, তারপর ফল সেভ করুন। এটি দিনের সবচেয়ে গুরুত্বপূর্ণ কাজ।", go: "এখনই যোগাযোগ শুরু করুন 📲", ok: "আজকের লক্ষ্য পূরণ 👏 চালিয়ে যান", need: "ন্যূনতমে আরও {n}টি বাকি", of: "আজকের যোগাযোগ" }
+};
+function contactHero() {
+  if (!S || S.role !== "sales" || !D) return "";
+  const c = CTX[LANG] || CTX.ar, mn = N(D.config.custMin) || 10, td = TD(), x = (D.cl || {})[S.id + "|" + td] || [0];
+  let n = N(x[0]); if (CUST && CUST.logs) n = Math.max(n, CUST.logs.filter(l => l.date === td && l.res).length);
+  const ok = n >= mn, pct = Math.min(100, Math.round(n / mn * 100));
+  return `<button class="cthero ${ok ? "ok" : ""}" data-cgo><div class="ct1"><span class="ctm">${ok ? "✅" : "🔴"} ${c.must}</span><span style="font-size:30px">📲</span></div><h3>${c.h}</h3><p>${c.d}</p><div class="ctn"><b>${n}</b><span>/ ${mn} ${c.of} · ${ok ? c.ok : c.need.replace("{n}", mn - n)}</span></div><div class="ctb"><i style="width:${pct}%"></i></div><span class="ctg">${c.go}</span></button>`;
+}
+function bindContactHero() { document.querySelectorAll("[data-cgo]").forEach(b => b.onclick = () => { HUB = false; TAB = "cust"; render(); window.scrollTo({ top: 0 }); }); }
 function minCard() {
   const mn = N(D.config.custMin) || 10, x = (D.cl || {})[S.id + "|" + TD()] || [0], n = x[0];
   if (n >= mn) return "";
@@ -451,7 +481,7 @@ function viewToday(C) {
   return salesHero(C) + `<main class="wrap stagger">
   <div class="card hello"><div class="hl">${nm ? `<b>${t("hi")} ${E(nm)} 👋 <button class="pill sm" id="nmed" title="✏️">✏️</button></b>` : `<b>${t("hi")} 👋</b>`}<p>✨ ${E(quote(nm + S.id))}</p></div>
   ${nm ? "" : `<div class="nmrow"><input id="nm" placeholder="${E(t("yourName"))}"><button class="btn sm" id="nmsave">${t("save")}</button></div>`}</div>
-  ${annCard()}${reqCard()}${minCard()}${gapCard(C)}<button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
+  ${annCard()}${reqCard()}${contactHero()}${gapCard(C)}<button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
   <div class="bigs"><button class="big b1" data-goto="pts"><i>⭐</i>${t("bigPts")}</button><button class="big b2" data-goto="sales"><i>💰</i>${t("bigSale")}</button><button class="big b3" data-own><i>💡</i>${t("bigOwn")}</button></div>
   ${missionCard(m, true)}
   ${ex.length ? `<div class="card"><h2>📌 ${t("extra")}</h2>${ex.map(x => extraCard(x, true)).join("")}</div>` : ""}
@@ -459,7 +489,7 @@ function viewToday(C) {
   <div class="card"><h2>🏆 ${t("team")}</h2><p class="sub">${t("teamNote")}</p>${teamBars(C, myTeamId())}</div></main>` + tabs(SALES_TABS);
 }
 function bindToday() {
-  bindMissionBtns();
+  bindMissionBtns(); bindContactHero();
   const hideAnn = () => { try { localStorage.setItem("cp-ann", String((D.config || {}).annId || "")); } catch (e) {} };
   const ax = $("#annX"); if (ax) ax.onclick = () => { hideAnn(); const c = $("#annc"); if (c) c.remove(); };
   const ag = $("#annGo"); if (ag) ag.onclick = () => { hideAnn(); CAT = "mkt"; TAB = "pts"; render(); window.scrollTo({ top: 0 }); };
@@ -813,12 +843,12 @@ function render(soft) {
   if (!S) return viewLanding();
   setTimeout(checkRej, 400);
   if (HUB === "league") { const my = S.role === "sales" ? S.id : "", tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG];
-    $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;
-    bindShell(); CPL.bind($("#app"), render, c => { if (String(c).startsWith("do:")) { const a = D.actions.find(x => x.id === c.slice(3)); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop" || /^h\d/.test(a.id), how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); return; } HUB = false; TAB = "pts"; CAT = c === "coop" ? "coop" : "all"; render(); window.scrollTo({ top: 0 }); }); return; }
+    $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${contactHero()}${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;
+    bindShell(); bindContactHero(); CPL.bind($("#app"), render, c => { if (String(c).startsWith("do:")) { const a = D.actions.find(x => x.id === c.slice(3)); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop" || /^h\d/.test(a.id), how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); return; } HUB = false; TAB = "pts"; CAT = c === "coop" ? "coop" : "all"; render(); window.scrollTo({ top: 0 }); }); return; }
   if (HUB) { const hubT = { ar: ["اختر قالبك", "ختامها مسك · الأسابيع"], en: ["Choose your week", "Khitamuha Misk · Weeks"], bn: ["আপনার সপ্তাহ বেছে নিন", "খিতামুহা মিস্ক · সপ্তাহ"] }[LANG] || ["", ""];
     const nameOf = b => b["name_" + LANG] || b.name_ar, my = S.role === "sales" ? S.id : "";
-    $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${CPH.tiles(LANG, D, PV ? { adminOpenW3: true, adminOpenW2: true } : {})}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
-    bindShell(); CPH.bind($("#app"), LANG, D, { w3preview: !!PV, w2: () => { HUB = false; render(); window.scrollTo({ top: 0 }); }, w3: () => { HUB = "league"; render(); window.scrollTo({ top: 0 }); }, all: () => { HUB = HUB === "all" ? true : "all"; render(); } });
+    $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${contactHero()}${CPH.tiles(LANG, D, PV ? { adminOpenW3: true, adminOpenW2: true } : {})}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
+    bindShell(); bindContactHero(); CPH.bind($("#app"), LANG, D, { w3preview: !!PV, w2: () => { HUB = false; render(); window.scrollTo({ top: 0 }); }, w3: () => { HUB = "league"; render(); window.scrollTo({ top: 0 }); }, all: () => { HUB = HUB === "all" ? true : "all"; render(); } });
     return; }
   const C = CP.calc(D); let h = "", post = () => {};
   if (S.role === "sales") {
