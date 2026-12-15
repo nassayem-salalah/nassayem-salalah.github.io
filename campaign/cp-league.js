@@ -324,7 +324,7 @@
   /* ---------- مزامنة إشعارات التعاون: الإدارة تنشر من أرسل لمن، ليظهر للفرع المستلم ---------- */
   let SYNCING = false;
   async function syncCoop(D, A) {
-    if (SYNCING || !D || !D.entries) return; const g = CP.lgCfg(D), cx = {}, from = CP.addDays(CP.today ? CP.today() : D.today, -3);
+    if (SYNCING || !D || !D.entries) return; const g = CP.lgCfg(D), cx = {}, from = "2026-12-15"; /* بداية الإشعارات الإلزامية */
     const act = {}; (D.actions || []).forEach(a => act[a.id] = a);
     D.entries.forEach(e => { if (e.status === "rejected" || e.status === "void" || !e.date || e.date < from) return; const a = act[e.refId]; if (!(COOP_IDS.includes(e.refId) || (a && a.cat === "coop"))) return;
       const mt = String(e.note || "").match(/^\[🤝 (→|←) (b\d+)/); if (!mt || mt[1] !== "→") return; cx[e.id] = { f: e.branchId, t: mt[2], d: e.date, n: String(e.title || (a && a.ar) || "").replace(/^🤝\s*/, "").slice(0, 70), p: N(e.pts) }; });

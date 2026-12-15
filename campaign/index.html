@@ -45,7 +45,7 @@
 </script>
 <script src="cp-core.js?v=30"></script>
 <script src="cp-hub.js?v=13"></script>
-<script src="cp-league.js?v=28"></script>
+<script src="cp-league.js?v=29"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -340,7 +340,7 @@ function coopNotice() {
   if (!S || S.role !== "sales" || S.pv || PV || !D || document.getElementById("cxm")) return;
   const cx = (CP.lgCfg(D).cx) || {}, K = "cp-cxack-" + S.id; let seen = []; try { seen = JSON.parse(localStorage.getItem(K) || "[]"); } catch (e) {}
   const acked = e => seen.includes(e) || (D.entries || []).some(r => r.branchId === S.id && r.refId === "h9" && r.status !== "rejected" && r.date >= cx[e].d);
-  const ids = Object.keys(cx).filter(k => cx[k].t === S.id && cx[k].d >= CP.addDays(TD(), -2) && !acked(k)); if (!ids.length) return;
+  const ids = Object.keys(cx).filter(k => cx[k].t === S.id && cx[k].d >= "2026-12-15" && cx[k].d >= CP.addDays(TD(), -2) && !acked(k)); if (!ids.length) return;
   const nm = id => { const b = (D.branches || []).find(x => x.id === id); return b ? (b["name_" + LANG] || b.name_ar) : id; };
   const hd = { ar: ["🤝 فرع ساعدكم! اعتمد الاستلام", "ساعدكم", "✅ اعتمد الاستلام", "لا يمكن إغلاق هذه الرسالة إلا بالاعتماد. بعد الاعتماد تُسجَّل لكم نقطتان تلقائياً (استلمنا مساعدة)."], en: ["🤝 A branch helped you! Confirm receipt", "helped you", "✅ Confirm receipt", "This message closes only after you confirm. You then get 2 points automatically (received help)."], bn: ["🤝 একটি শাখা সাহায্য করেছে! গ্রহণ নিশ্চিত করুন", "সাহায্য করেছে", "✅ গ্রহণ নিশ্চিত করুন", "নিশ্চিত না করা পর্যন্ত বার্তা বন্ধ হবে না। নিশ্চিত করলে স্বয়ংক্রিয়ভাবে ২ পয়েন্ট পাবেন।"] }[LANG];
   const box = document.createElement("div"); box.className = "modal"; box.id = "cxm"; box.style.zIndex = 9999;
