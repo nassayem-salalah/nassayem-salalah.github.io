@@ -45,7 +45,7 @@
 </script>
 <script src="cp-core.js?v=30"></script>
 <script src="cp-hub.js?v=13"></script>
-<script src="cp-league.js?v=29"></script>
+<script src="cp-league.js?v=30"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -335,27 +335,38 @@ function checkRej() {
   $("#rejok").onclick = () => { try { localStorage.setItem(K, JSON.stringify(seen.concat(nw.map(e => e.id)).slice(-200))); } catch (e) {} box.remove(); };
 }
 
-/* إشعار تعاون إلزامي: فرع ساعدك → لا يختفي حتى تعتمد الاستلام (يُرسل تلقائياً «استلمنا مساعدة» بنقطتين) */
-function coopNotice() {
-  if (!S || S.role !== "sales" || S.pv || PV || !D || document.getElementById("cxm")) return;
-  const cx = (CP.lgCfg(D).cx) || {}, K = "cp-cxack-" + S.id; let seen = []; try { seen = JSON.parse(localStorage.getItem(K) || "[]"); } catch (e) {}
-  const acked = e => seen.includes(e) || (D.entries || []).some(r => r.branchId === S.id && r.refId === "h9" && r.status !== "rejected" && r.date >= cx[e].d);
-  const ids = Object.keys(cx).filter(k => cx[k].t === S.id && cx[k].d >= "2026-12-15" && cx[k].d >= CP.addDays(TD(), -2) && !acked(k)); if (!ids.length) return;
-  const nm = id => { const b = (D.branches || []).find(x => x.id === id); return b ? (b["name_" + LANG] || b.name_ar) : id; };
-  const hd = { ar: ["🤝 فرع ساعدكم! اعتمد الاستلام", "ساعدكم", "✅ اعتمد الاستلام", "لا يمكن إغلاق هذه الرسالة إلا بالاعتماد. بعد الاعتماد تُسجَّل لكم نقطتان تلقائياً (استلمنا مساعدة)."], en: ["🤝 A branch helped you! Confirm receipt", "helped you", "✅ Confirm receipt", "This message closes only after you confirm. You then get 2 points automatically (received help)."], bn: ["🤝 একটি শাখা সাহায্য করেছে! গ্রহণ নিশ্চিত করুন", "সাহায্য করেছে", "✅ গ্রহণ নিশ্চিত করুন", "নিশ্চিত না করা পর্যন্ত বার্তা বন্ধ হবে না। নিশ্চিত করলে স্বয়ংক্রিয়ভাবে ২ পয়েন্ট পাবেন।"] }[LANG];
-  const box = document.createElement("div"); box.className = "modal"; box.id = "cxm"; box.style.zIndex = 9999;
-  box.innerHTML = `<div class="box sheet" style="border:3px solid #f2b544"><h3 style="margin:0 0 8px;color:#0d6b34">${hd[0]}</h3>${ids.map(k => `<div style="background:#effaf3;border:1px solid #9bd9b3;border-radius:12px;padding:10px;margin:8px 0"><b>${E(nm(cx[k].f))}</b> ${hd[1]}<br><small>${E(cx[k].n)}</small></div>`).join("")}<p class="mut" style="line-height:1.8;margin:6px 0">${hd[3]}</p><div class="sh-f"><button class="btn" id="cxok" style="width:100%">${hd[2]}</button></div></div>`;
-  document.body.appendChild(box);
-  $("#cxok").onclick = async () => {
-    const b = $("#cxok"); b.disabled = true; const f0 = cx[ids[0]].f;
-    const cv = document.createElement("canvas"); cv.width = 640; cv.height = 260; const g = cv.getContext("2d"); g.fillStyle = "#155e5c"; g.fillRect(0, 0, 640, 260); g.fillStyle = "#ffd98a"; g.font = "bold 30px Tajawal,sans-serif"; g.textAlign = "center"; g.direction = "rtl";
-    g.fillText("تأكيد استلام مساعدة من فرع آخر", 320, 80); g.fillStyle = "#fff"; g.font = "24px Tajawal,sans-serif"; g.fillText(ids.map(k => nm(cx[k].f)).join(" + ") + " → " + nm(S.id), 320, 135); g.fillText(TD() + " · اعتماد من الفرع المستلم", 320, 185);
-    const r = await CP.api("submit", auth({ branchId: S.id, kind: "action", refId: "h9", title: "", note: `[🤝 ← ${f0} ${nm(f0)}] ✅ تأكيد استلام المساعدة: ` + ids.map(k => nm(cx[k].f) + " (" + cx[k].n + ")").join(" | "), by: NAME(), files: [{ data: cv.toDataURL("image/jpeg", .8) }] })).catch(() => ({ ok: false }));
-    if (r.ok || r.error === "cap" || r.error === "done") { try { localStorage.setItem(K, JSON.stringify(seen.concat(ids).slice(-100))); } catch (e) {} box.remove(); toast(t("sent")); if (r.ok) CP.confetti(document.body); await load(true); }
-    else { b.disabled = false; toast(errMsg(r)); }
-  };
+/* إشعارات التعاون: تظهر في أعلى الشاشة الرئيسية كقائمة، ولا تختفي إلا بالاعتماد أو الرفض (والشاب حرّ في التنقل) */
+function cxList() {
+  if (!S || S.role !== "sales" || !D) return [];
+  const cx = (CP.lgCfg(D).cx) || {}; let seen = []; try { seen = JSON.parse(localStorage.getItem("cp-cxack-" + S.id) || "[]"); } catch (e) {}
+  return Object.keys(cx).filter(k => cx[k].t === S.id && cx[k].d >= "2026-12-15" && cx[k].d >= CP.addDays(TD(), -2) && !seen.includes(k)).map(k => Object.assign({ k }, cx[k]));
 }
-setInterval(async () => { if (document.hidden || !S || S.role !== "sales" || PV) return; await loadMine().catch(() => {}); checkRej(); if ((window.__tk = (window.__tk || 0) + 1) % 3 === 0) await load(true).catch(() => {}); coopNotice(); }, 20000);
+function coopBox() {
+  const L = cxList(); if (!L.length) return "";
+  const nm = id => { const b = (D.branches || []).find(x => x.id === id); return b ? (b["name_" + LANG] || b.name_ar) : id; };
+  const z = { ar: ["🤝 فروع ساعدتكم، اعتمدوا الاستلام", "ساعدكم", "✅ اعتماد", "❌ رفض"], en: ["🤝 Branches helped you — confirm", "helped you", "✅ Confirm", "❌ Reject"], bn: ["🤝 শাখা সাহায্য করেছে — নিশ্চিত করুন", "সাহায্য করেছে", "✅ নিশ্চিত", "❌ প্রত্যাখ্যান"] }[LANG];
+  return `<div class="card" style="border:3px solid #f2b544;background:#fffaf0"><h2 style="margin:0 0 6px;color:#0d6b34">${z[0]} (${L.length})</h2>${L.map(x => `<div style="background:#effaf3;border:1px solid #9bd9b3;border-radius:12px;padding:10px;margin:8px 0"><b>${E(nm(x.f))}</b> ${z[1]}<br><small>${E(x.n)}</small><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1" data-cxok="${x.k}">${z[2]}</button><button class="btn sec" style="flex:1;color:#c0392b" data-cxno="${x.k}">${z[3]}</button></div></div>`).join("")}</div>`;
+}
+function cxProof(txt) {
+  const cv = document.createElement("canvas"); cv.width = 640; cv.height = 260; const g = cv.getContext("2d"); g.fillStyle = "#155e5c"; g.fillRect(0, 0, 640, 260); g.textAlign = "center"; g.direction = "rtl"; g.fillStyle = "#ffd98a"; g.font = "bold 28px Tajawal,sans-serif"; g.fillText(txt[0], 320, 90); g.fillStyle = "#fff"; g.font = "24px Tajawal,sans-serif"; g.fillText(txt[1], 320, 145); g.fillText(TD(), 320, 195); return cv.toDataURL("image/jpeg", .8);
+}
+function bindCoopBox() {
+  if (S && S.pv) { /* معاينة الإدارة: لا إرسال */ }
+  const nm = id => { const b = (D.branches || []).find(x => x.id === id); return b ? (b["name_" + LANG] || b.name_ar) : id; };
+  const done = async (k, ok) => {
+    const x = cxList().find(v => v.k === k); if (!x) return;
+    if (S.pv || PV) return toast("معاينة: لا يُرسل");
+    let note = "";
+    if (!ok) { note = (prompt({ ar: "اكتب سبب الرفض (لم نستلم / غير صحيح…)", en: "Reason for rejecting", bn: "প্রত্যাখ্যানের কারণ" }[LANG]) || "").trim(); if (note.length < 3) return toast(t("needRes") || "اكتب السبب"); }
+    const base = { branchId: S.id, by: NAME() };
+    const r = ok ? await CP.api("submit", auth(Object.assign({ kind: "action", refId: "h9", title: "", note: `[🤝 ← ${x.f} ${nm(x.f)}] ✅ تأكيد استلام المساعدة: ${x.n}`, files: [{ data: cxProof(["تأكيد استلام مساعدة", nm(x.f) + " → " + nm(S.id)]) }] }, base))).catch(() => ({ ok: false }))
+      : await CP.api("submit", auth(Object.assign({ kind: "own", refId: "own", title: `❌ رفض استلام مساعدة من ${nm(x.f)}: ${note}`, note: `[رفض] ${x.n}`, files: [{ data: cxProof(["رفض استلام مساعدة", nm(x.f) + " → " + nm(S.id)]) }] }, base))).catch(() => ({ ok: false }));
+    if (r.ok || r.error === "cap" || r.error === "done") { let seen = []; try { seen = JSON.parse(localStorage.getItem("cp-cxack-" + S.id) || "[]"); } catch (e) {} try { localStorage.setItem("cp-cxack-" + S.id, JSON.stringify(seen.concat(k).slice(-100))); } catch (e) {} toast(ok ? t("sent") : "✅"); if (ok && r.ok) CP.confetti(document.body); await load(true); render(); } else toast(errMsg(r));
+  };
+  document.querySelectorAll("[data-cxok]").forEach(b => b.onclick = () => done(b.dataset.cxok, true));
+  document.querySelectorAll("[data-cxno]").forEach(b => b.onclick = () => done(b.dataset.cxno, false));
+}
+setInterval(async () => { if (document.hidden || !S || S.role !== "sales" || PV) return; await loadMine().catch(() => {}); checkRej(); if ((window.__tk = (window.__tk || 0) + 1) % 3 === 0) await load(true).catch(() => {}); }, 20000);
 
 /* ================= shared widgets ================= */
 function missionCard(m, forBranch) {
@@ -503,7 +514,7 @@ function viewToday(C) {
   return salesHero(C) + `<main class="wrap stagger">
   <div class="card hello"><div class="hl">${nm ? `<b>${t("hi")} ${E(nm)} 👋 <button class="pill sm" id="nmed" title="✏️">✏️</button></b>` : `<b>${t("hi")} 👋</b>`}<p>✨ ${E(quote(nm + S.id))}</p></div>
   ${nm ? "" : `<div class="nmrow"><input id="nm" placeholder="${E(t("yourName"))}"><button class="btn sm" id="nmsave">${t("save")}</button></div>`}</div>
-  ${annCard()}${reqCard()}${contactHero()}${gapCard(C)}<button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
+  ${annCard()}${reqCard()}${coopBox()}${contactHero()}${gapCard(C)}<button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
   <div class="bigs"><button class="big b1" data-goto="pts"><i>⭐</i>${t("bigPts")}</button><button class="big b2" data-goto="sales"><i>💰</i>${t("bigSale")}</button><button class="big b3" data-own><i>💡</i>${t("bigOwn")}</button></div>
   ${missionCard(m, true)}
   ${ex.length ? `<div class="card"><h2>📌 ${t("extra")}</h2>${ex.map(x => extraCard(x, true)).join("")}</div>` : ""}
@@ -511,7 +522,7 @@ function viewToday(C) {
   <div class="card"><h2>🏆 ${t("team")}</h2><p class="sub">${t("teamNote")}</p>${teamBars(C, myTeamId())}</div></main>` + tabs(SALES_TABS);
 }
 function bindToday() {
-  bindMissionBtns(); bindContactHero();
+  bindMissionBtns(); bindContactHero(); bindCoopBox();
   const hideAnn = () => { try { localStorage.setItem("cp-ann", String((D.config || {}).annId || "")); } catch (e) {} };
   const ax = $("#annX"); if (ax) ax.onclick = () => { hideAnn(); const c = $("#annc"); if (c) c.remove(); };
   const ag = $("#annGo"); if (ag) ag.onclick = () => { hideAnn(); CAT = "mkt"; TAB = "pts"; render(); window.scrollTo({ top: 0 }); };
@@ -864,15 +875,15 @@ function render(soft) {
   if (soft && ($("#sheet") || (["sales", "cust"].includes(TAB) && S && S.role === "sales") || !S || document.querySelector("input:focus,textarea:focus"))) return;
   dirFix();
   if (!S) return viewLanding();
-  setTimeout(checkRej, 400); setTimeout(coopNotice, 600);
+  setTimeout(checkRej, 400);
   if (HUB === "league" && LGC) { const tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG]; $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + viewCust(CP.calc(D), true); bindShell(); bindCust(); const bk = $("#lgback"); if (bk) bk.onclick = () => { LGC = false; TAB = ""; render(); window.scrollTo({ top: 0 }); }; return; }
   if (HUB === "league") { const my = S.role === "sales" ? S.id : "", tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG];
-    $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${contactHero()}${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;
-    bindShell(); bindContactHero(); CPL.bind($("#app"), render, c => { if (String(c).startsWith("do:")) { const a = D.actions.find(x => x.id === c.slice(3)); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop" || /^h\d/.test(a.id), how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); return; } HUB = false; TAB = "pts"; CAT = c === "coop" ? "coop" : "all"; render(); window.scrollTo({ top: 0 }); }); return; }
+    $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${coopBox()}${contactHero()}${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;
+    bindShell(); bindContactHero(); bindCoopBox(); CPL.bind($("#app"), render, c => { if (String(c).startsWith("do:")) { const a = D.actions.find(x => x.id === c.slice(3)); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop" || /^h\d/.test(a.id), how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); return; } HUB = false; TAB = "pts"; CAT = c === "coop" ? "coop" : "all"; render(); window.scrollTo({ top: 0 }); }); return; }
   if (HUB) { const hubT = { ar: ["اختر قالبك", "ختامها مسك · الأسابيع"], en: ["Choose your week", "Khitamuha Misk · Weeks"], bn: ["আপনার সপ্তাহ বেছে নিন", "খিতামুহা মিস্ক · সপ্তাহ"] }[LANG] || ["", ""];
     const nameOf = b => b["name_" + LANG] || b.name_ar, my = S.role === "sales" ? S.id : "";
-    $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${contactHero()}${CPH.tiles(LANG, D, PV ? { adminOpenW3: true, adminOpenW2: true } : {})}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
-    bindShell(); bindContactHero(); CPH.bind($("#app"), LANG, D, { w3preview: !!PV, w2: () => { HUB = false; render(); window.scrollTo({ top: 0 }); }, w3: () => { HUB = "league"; render(); window.scrollTo({ top: 0 }); }, all: () => { HUB = HUB === "all" ? true : "all"; render(); } });
+    $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${coopBox()}${contactHero()}${CPH.tiles(LANG, D, PV ? { adminOpenW3: true, adminOpenW2: true } : {})}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
+    bindShell(); bindContactHero(); bindCoopBox(); CPH.bind($("#app"), LANG, D, { w3preview: !!PV, w2: () => { HUB = false; render(); window.scrollTo({ top: 0 }); }, w3: () => { HUB = "league"; render(); window.scrollTo({ top: 0 }); }, all: () => { HUB = HUB === "all" ? true : "all"; render(); } });
     return; }
   const C = CP.calc(D); let h = "", post = () => {};
   if (S.role === "sales") {
