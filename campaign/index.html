@@ -45,11 +45,11 @@
 </script>
 <script src="cp-core.js?v=30"></script>
 <script src="cp-hub.js?v=13"></script>
-<script src="cp-league.js?v=25"></script>
+<script src="cp-league.js?v=28"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
-let LANG = localStorage.getItem("cp-lang") || "ar", D = null, S = null, MINE = null, TAB = "", STEP = "roles", PICK = null, CAT = "all", HUB = true, timer;
+let LANG = localStorage.getItem("cp-lang") || "ar", D = null, S = null, MINE = null, TAB = "", STEP = "roles", PICK = null, CAT = "all", HUB = true, LGC = false, timer;
 try { S = JSON.parse(localStorage.getItem("cp-sess3")); } catch (e) {}
 /* معاينة الإدارة: ?pv=<فرع> داخل admin.html — للقراءة فقط، لا تلمس جلسة المتصفح ولا تُرسل شيئاً */
 const PVQ = new URLSearchParams(location.search), PV = PVQ.get("pv") || "";
@@ -334,7 +334,28 @@ function checkRej() {
   document.body.appendChild(box);
   $("#rejok").onclick = () => { try { localStorage.setItem(K, JSON.stringify(seen.concat(nw.map(e => e.id)).slice(-200))); } catch (e) {} box.remove(); };
 }
-setInterval(async () => { if (document.hidden || !S || S.role !== "sales" || PV) return; await loadMine().catch(() => {}); checkRej(); }, 20000);
+
+/* إشعار تعاون إلزامي: فرع ساعدك → لا يختفي حتى تعتمد الاستلام (يُرسل تلقائياً «استلمنا مساعدة» بنقطتين) */
+function coopNotice() {
+  if (!S || S.role !== "sales" || S.pv || PV || !D || document.getElementById("cxm")) return;
+  const cx = (CP.lgCfg(D).cx) || {}, K = "cp-cxack-" + S.id; let seen = []; try { seen = JSON.parse(localStorage.getItem(K) || "[]"); } catch (e) {}
+  const acked = e => seen.includes(e) || (D.entries || []).some(r => r.branchId === S.id && r.refId === "h9" && r.status !== "rejected" && r.date >= cx[e].d);
+  const ids = Object.keys(cx).filter(k => cx[k].t === S.id && cx[k].d >= CP.addDays(TD(), -2) && !acked(k)); if (!ids.length) return;
+  const nm = id => { const b = (D.branches || []).find(x => x.id === id); return b ? (b["name_" + LANG] || b.name_ar) : id; };
+  const hd = { ar: ["🤝 فرع ساعدكم! اعتمد الاستلام", "ساعدكم", "✅ اعتمد الاستلام", "لا يمكن إغلاق هذه الرسالة إلا بالاعتماد. بعد الاعتماد تُسجَّل لكم نقطتان تلقائياً (استلمنا مساعدة)."], en: ["🤝 A branch helped you! Confirm receipt", "helped you", "✅ Confirm receipt", "This message closes only after you confirm. You then get 2 points automatically (received help)."], bn: ["🤝 একটি শাখা সাহায্য করেছে! গ্রহণ নিশ্চিত করুন", "সাহায্য করেছে", "✅ গ্রহণ নিশ্চিত করুন", "নিশ্চিত না করা পর্যন্ত বার্তা বন্ধ হবে না। নিশ্চিত করলে স্বয়ংক্রিয়ভাবে ২ পয়েন্ট পাবেন।"] }[LANG];
+  const box = document.createElement("div"); box.className = "modal"; box.id = "cxm"; box.style.zIndex = 9999;
+  box.innerHTML = `<div class="box sheet" style="border:3px solid #f2b544"><h3 style="margin:0 0 8px;color:#0d6b34">${hd[0]}</h3>${ids.map(k => `<div style="background:#effaf3;border:1px solid #9bd9b3;border-radius:12px;padding:10px;margin:8px 0"><b>${E(nm(cx[k].f))}</b> ${hd[1]}<br><small>${E(cx[k].n)}</small></div>`).join("")}<p class="mut" style="line-height:1.8;margin:6px 0">${hd[3]}</p><div class="sh-f"><button class="btn" id="cxok" style="width:100%">${hd[2]}</button></div></div>`;
+  document.body.appendChild(box);
+  $("#cxok").onclick = async () => {
+    const b = $("#cxok"); b.disabled = true; const f0 = cx[ids[0]].f;
+    const cv = document.createElement("canvas"); cv.width = 640; cv.height = 260; const g = cv.getContext("2d"); g.fillStyle = "#155e5c"; g.fillRect(0, 0, 640, 260); g.fillStyle = "#ffd98a"; g.font = "bold 30px Tajawal,sans-serif"; g.textAlign = "center"; g.direction = "rtl";
+    g.fillText("تأكيد استلام مساعدة من فرع آخر", 320, 80); g.fillStyle = "#fff"; g.font = "24px Tajawal,sans-serif"; g.fillText(ids.map(k => nm(cx[k].f)).join(" + ") + " → " + nm(S.id), 320, 135); g.fillText(TD() + " · اعتماد من الفرع المستلم", 320, 185);
+    const r = await CP.api("submit", auth({ branchId: S.id, kind: "action", refId: "h9", title: "", note: `[🤝 ← ${f0} ${nm(f0)}] ✅ تأكيد استلام المساعدة: ` + ids.map(k => nm(cx[k].f) + " (" + cx[k].n + ")").join(" | "), by: NAME(), files: [{ data: cv.toDataURL("image/jpeg", .8) }] })).catch(() => ({ ok: false }));
+    if (r.ok || r.error === "cap" || r.error === "done") { try { localStorage.setItem(K, JSON.stringify(seen.concat(ids).slice(-100))); } catch (e) {} box.remove(); toast(t("sent")); if (r.ok) CP.confetti(document.body); await load(true); }
+    else { b.disabled = false; toast(errMsg(r)); }
+  };
+}
+setInterval(async () => { if (document.hidden || !S || S.role !== "sales" || PV) return; await loadMine().catch(() => {}); checkRej(); if ((window.__tk = (window.__tk || 0) + 1) % 3 === 0) await load(true).catch(() => {}); coopNotice(); }, 20000);
 
 /* ================= shared widgets ================= */
 function missionCard(m, forBranch) {
@@ -462,7 +483,8 @@ function contactHero() {
   const ok = n >= mn, pct = Math.min(100, Math.round(n / mn * 100));
   return `<button class="cthero ${ok ? "ok" : ""}" data-cgo><div class="ct1"><span class="ctm">${ok ? "✅" : "🔴"} ${c.must}</span><span style="font-size:30px">📲</span></div><h3>${c.h}</h3><p>${c.d}</p><div class="ctn"><b>${n}</b><span>/ ${mn} ${c.of} · ${ok ? c.ok : c.need.replace("{n}", mn - n)}</span></div><div class="ctb"><i style="width:${pct}%"></i></div><span class="ctg">${c.go}</span></button>`;
 }
-function bindContactHero() { document.querySelectorAll("[data-cgo]").forEach(b => b.onclick = () => { HUB = false; TAB = "cust"; render(); window.scrollTo({ top: 0 }); }); }
+function goCust() { HUB = "league"; LGC = true; TAB = "cust"; render(); window.scrollTo({ top: 0 }); }
+function bindContactHero() { document.querySelectorAll("[data-cgo]").forEach(b => b.onclick = goCust); }
 function minCard() {
   const mn = N(D.config.custMin) || 10, x = (D.cl || {})[S.id + "|" + TD()] || [0], n = x[0];
   if (n >= mn) return "";
@@ -493,7 +515,7 @@ function bindToday() {
   const hideAnn = () => { try { localStorage.setItem("cp-ann", String((D.config || {}).annId || "")); } catch (e) {} };
   const ax = $("#annX"); if (ax) ax.onclick = () => { hideAnn(); const c = $("#annc"); if (c) c.remove(); };
   const ag = $("#annGo"); if (ag) ag.onclick = () => { hideAnn(); CAT = "mkt"; TAB = "pts"; render(); window.scrollTo({ top: 0 }); };
-  $$("[data-goto]").forEach(b => b.onclick = () => { TAB = b.dataset.goto; render(); window.scrollTo({ top: 0 }); });
+  $$("[data-goto]").forEach(b => b.onclick = () => { if (b.dataset.goto === "cust") return goCust(); TAB = b.dataset.goto; render(); window.scrollTo({ top: 0 }); });
   const ed = $("#nmed"); if (ed) ed.onclick = () => { const v = prompt(t("yourName"), NAME()); if (v && v.trim()) { setName(v.trim()); render(); } };
   const s = $("#nmsave"); if (s) s.onclick = () => { const v = $("#nm").value.trim(); if (v) { setName(v); render(); } };
 }
@@ -603,9 +625,9 @@ function custView(c, lg) {
   ${open ? `<div class="cu-r"><div class="chips">${RES.map(x => `<button class="chip ${PICKRES[c.id] === x ? "on" : ""}" data-res="${E(x)}" data-for="${E(c.id)}">${E(t("res")[x])}</button>`).join("")}</div>
   <input class="cu-n" data-note="${E(c.id)}" placeholder="${E(t("resNote"))}" value="${E((lg && lg.date === TD() && lg.note) || "")}"><button class="btn block" data-save="${E(c.id)}" style="margin-top:6px">${t("saveRes")}</button></div>` : ""}</div>`;
 }
-function viewCust(C) {
-  const td = TD();
-  if (!CUST) return salesHero(C, t("cTitle")) + `<main class="wrap"><div class="card c"><p class="mut">${t("loading")}</p></div></main>` + tabs(SALES_TABS);
+function viewCust(C, lg) {
+  const td = TD(), shell = lg ? "" : salesHero(C, t("cTitle")), tb = lg ? "" : tabs(SALES_TABS);
+  if (!CUST) return shell + `<main class="wrap"><div class="card c"><p class="mut">${t("loading")}</p></div></main>` + tb;
   const logs = {}; CUST.logs.forEach(l => logs[l.id] = l);
   const doneToday = CUST.logs.filter(l => l.date === td && l.res).length, nextAt = 10 - doneToday % 10, mn = N(D.config.custMin) || 10;
   const q = CF2.q.trim().toLowerCase();
@@ -618,7 +640,8 @@ function viewCust(C) {
   const idx = new Map(CUST.customers.map((c, i) => [c.id, i]));
   L0.sort((a, b) => (!!logs[a.id] - !!logs[b.id]) || (idx.get(a.id) - idx.get(b.id))); // حسب جدول الأيام، والمُتواصَل معهم في الأسفل
   const cnt = f => CUST.customers.filter(f).length;
-  return salesHero(C, t("cTitle")) + `<main class="wrap stagger">
+  const lgP = (D.actions || []).find(a => a.id === "c_list10"), lgPts = lgP ? N(lgP.pts) * CP.multOf(D, td) : 5, lgBox = lg ? `<button class="btn sec" id="lgback" style="margin-bottom:10px">${({ ar: "→ رجوع للدوري", en: "← Back to the league", bn: "← লিগে ফিরুন" })[LANG]}</button><div class="card" style="border:2px solid #17c3d4;background:linear-gradient(135deg,#0b3b3a,#155e5c);color:#fff"><h2 style="margin:0;color:#ffd98a">🏆 ${({ ar: "جولة التنشيط · التواصل مع العملاء", en: "Activation round · Guest outreach", bn: "সক্রিয়করণ রাউন্ড · গ্রাহক যোগাযোগ" })[LANG]}</h2><p style="margin:6px 0 0;line-height:1.9">${({ ar: `عندما تصل إلى <b>${mn} تواصلاً</b> في اليوم تحصل <b>تلقائياً</b> على <b>+${lgPts} نقاط</b> تدخل في نتيجة مباراة ناديك (جولة التنشيط). تُحسب مرة واحدة باليوم.`, en: `Reach <b>${mn} contacts</b> in a day and you automatically earn <b>+${lgPts} points</b> in your club match (activation round). Counted once a day.`, bn: `দিনে <b>${mn}টি যোগাযোগ</b> করলে স্বয়ংক্রিয়ভাবে <b>+${lgPts} পয়েন্ট</b> পাবেন (সক্রিয়করণ রাউন্ড)। দিনে একবার।` })[LANG]}</p></div>` : "";
+  return shell + `<main class="wrap stagger">${lgBox}
   <div class="card offers"><h2>🎁 ${t("gOffers")}</h2><div class="of"><i>🏠</i>${t("o99")}</div><div class="of"><i>💰</i>${t("oCash")}</div><div class="of"><i>🤝</i>${t("oRef")}</div></div>
   <div class="card"><h2>📲 ${t("cTitle")}</h2><p class="sub">${t("cD")}</p>
   <div class="minbox ${doneToday >= mn ? "ok" : ""}"><b>${doneToday} / ${mn}</b><span>${doneToday >= mn ? t("minDone") : t("minNeed").replace("{n}", mn - doneToday)}</span></div>
@@ -629,7 +652,7 @@ function viewCust(C) {
   <div class="chips" style="margin-top:8px">${[["all", "f_all"], ["new", "f_new"], ["done", "f_done"]].map(f => `<button class="chip ${CF2.st === f[0] ? "on" : ""}" data-cst="${f[0]}">${t(f[1])}</button>`).join("")}<span class="mut" style="align-self:center;font-size:13px;margin-inline-start:6px">${L0.length}</span></div>
   ${CF2.mt !== "auto" ? `<details class="msgp"><summary>👁️ ${t("script")}</summary><div class="script" style="white-space:pre-line">${E(custMsg({ id: "x", nm: "", last: "سبتمبر 2026", usual: "ديسمبر", fl: "15 ديسمبر" }, "ar"))}</div></details>` : ""}</div>
   ${CUST.customers.length ? L0.slice(0, CF2.n).map(c => custView(c, logs[c.id])).join("") + (L0.length > CF2.n ? `<button class="btn sec block" id="cmore">${t("more")} (${L0.length - CF2.n})</button>` : "") : `<div class="card"><p class="mut">${t("noCust")}</p></div>`}
-  </main>` + tabs(SALES_TABS);
+  </main>` + tb;
 }
 function bindCust() {
   if (!CUST || !CUST.t || Date.now() - CUST.t > 5 * 60000) loadCust(true).then(() => { if (TAB === "cust") render(); });
@@ -841,7 +864,8 @@ function render(soft) {
   if (soft && ($("#sheet") || (["sales", "cust"].includes(TAB) && S && S.role === "sales") || !S || document.querySelector("input:focus,textarea:focus"))) return;
   dirFix();
   if (!S) return viewLanding();
-  setTimeout(checkRej, 400);
+  setTimeout(checkRej, 400); setTimeout(coopNotice, 600);
+  if (HUB === "league" && LGC) { const tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG]; $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + viewCust(CP.calc(D), true); bindShell(); bindCust(); const bk = $("#lgback"); if (bk) bk.onclick = () => { LGC = false; TAB = ""; render(); window.scrollTo({ top: 0 }); }; return; }
   if (HUB === "league") { const my = S.role === "sales" ? S.id : "", tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG];
     $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${contactHero()}${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;
     bindShell(); bindContactHero(); CPL.bind($("#app"), render, c => { if (String(c).startsWith("do:")) { const a = D.actions.find(x => x.id === c.slice(3)); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop" || /^h\d/.test(a.id), how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); return; } HUB = false; TAB = "pts"; CAT = c === "coop" ? "coop" : "all"; render(); window.scrollTo({ top: 0 }); }); return; }
@@ -853,7 +877,7 @@ function render(soft) {
   const C = CP.calc(D); let h = "", post = () => {};
   if (S.role === "sales") {
     if (!branchOf(S.id)) return logout();
-    if (TAB === "pts") { h = viewPts(C); post = () => { bindMissionBtns(); bindLog(); $$("[data-goto]").forEach(b => b.onclick = () => { TAB = b.dataset.goto; render(); window.scrollTo({ top: 0 }); }); $$("[data-cat]").forEach(b => b.onclick = () => { CAT = b.dataset.cat; render(); }); }; }
+    if (TAB === "pts") { h = viewPts(C); post = () => { bindMissionBtns(); bindLog(); $$("[data-goto]").forEach(b => b.onclick = () => { if (b.dataset.goto === "cust") return goCust(); TAB = b.dataset.goto; render(); window.scrollTo({ top: 0 }); }); $$("[data-cat]").forEach(b => b.onclick = () => { CAT = b.dataset.cat; render(); }); }; }
     else if (TAB === "sales") { h = viewSales(C); post = bindSales; }
     else if (TAB === "cust") { h = viewCust(C); post = bindCust; }
     else if (TAB === "target") { h = viewTarget(C); post = () => $$(".rg").forEach(c => setTimeout(() => c.style.strokeDashoffset = c.dataset.off, 80)); }

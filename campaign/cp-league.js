@@ -85,7 +85,7 @@
     (D.entries || []).forEach(e => {
       if (!live(e) || !e.date) return; const id = e.refId; let cat;
       if (COOP_IDS.includes(id)) cat = "coop"; else if (act[id]) cat = act[id].cat === "coop" ? "coop" : act[id].cat; else if (/^c_/.test(id || "")) cat = "auto"; else cat = "init";
-      if (cat === "book" || cat === "auto") return; const k = mergeOf(e.branchId) + "|" + e.date, p = N(e.pts);
+      if (cat === "book" || (cat === "auto" && id !== "c_list10")) return; /* التواصل مع 10 عملاء يدخل في التنشيط */ const k = mergeOf(e.branchId) + "|" + e.date, p = N(e.pts);
       const sk = k + "|" + id; if (seen[sk]) return; seen[sk] = 1; /* كل مبادرة مرة واحدة باليوم للنادي */
       if (cat === "coop") coop[k] = (coop[k] || 0) + p; else init[k] = (init[k] || 0) + p;
     });
@@ -279,15 +279,62 @@
       <li><b>الفائز بالمباراة</b> من جمع نقاط جولات أكثر (إيراد، تنشيط، تعاون)، والتعادل ممكن. <b>بطل الدوري</b> هو الأعلى نقاطاً في الترتيب بعد مباريات الأحد 20 ديسمبر.</li></ol></div>`;
     const SIM = "2026-12-07", simHtml = (() => { const hold = LT; try { LT = "table"; const t = screen(D, "ar", "", { start: SIM }).replace(/^[\s\S]*?(<div class="card" style="padding:8px)/, "$1"); LT = "matches"; const m = screen(D, "ar", "", { start: SIM }).replace(/^[\s\S]*?(<h3 class="mut">)/, "$1"); return `<h4>الترتيب بعد 7 جولات</h4>${t}<details><summary><b>كل المباريات (7)</b></summary>${m}</details>`; } finally { LT = hold; } })();
     const sim = `<div class="card" style="border:2px dashed #7b2a2a"><h2>🧪 تجربة تلقائية (لا تؤثر على الدوري الحقيقي)</h2><p class="mut" style="line-height:1.9">نشغّل الدوري بنفس القواعد على أيام أسبوع الحسم الماضي (7–13 ديسمبر) كأنها الأسبوع الأول، بإيراد وإدخالات هذه الأيام الفعلية. ليرى كل ما يحسبه الدوري وكيف يرتّب. أساس الإيراد هنا هو متوسط الأسبوع نفسه، فالفروق صغيرة، وجولة التعاون فارغة لأن مبادرات التعاون لم تُفعَّل في ذلك الأسبوع.</p><details><summary><b>عرض نتيجة التجربة</b></summary>${simHtml}</details></div>`;
-    return openCard + relCard + timeline + catalog + sim + `<div class="card"><h2>🏆 الدوري الكبير · إعداد وإدارة</h2><p class="mut" style="line-height:1.9">الأساس لكل فرع = متوسط أسبوع الحسم. الجوكر والدرع والحدث اليومي تُسجَّل من هنا لأن الموظفين لا يكتبون في الإعدادات. بعد التسجيل اضغط «حفظ».</p>
+    return openCard + reportCard(D, L) + relCard + timeline + catalog + sim + `<div class="card"><h2>🏆 الدوري الكبير · إعداد وإدارة</h2><p class="mut" style="line-height:1.9">الأساس لكل فرع = متوسط أسبوع الحسم. الجوكر والدرع والحدث اليومي تُسجَّل من هنا لأن الموظفين لا يكتبون في الإعدادات. بعد التسجيل اضغط «حفظ».</p>
     <div style="overflow-x:auto">${baseTbl}</div><p><button class="btn" data-pw="w3">📺 عرض أسبوع الدوري</button> <button class="btn" id="lgsave">💾 حفظ الجوكر والدرع والأحداث</button> <button class="btn sec" data-lgact="1">🔄 تفعيل مبادرات التعاون في قائمة النقاط</button> <span id="lgmsg" class="mut"></span></p></div>
     <div class="card"><h3>✨ حدث اليوم</h3><p class="mut" style="line-height:1.9">اختر لكل يوم حدثاً له تأثير حقيقي على النقاط (يظهر للشباب في أعلى شاشة الدوري، ويظهر «غداً» قبله بيوم). ثم اضغط «حفظ» في الأعلى.</p><div style="overflow-x:auto">${evs}</div></div>
     <div class="card"><h3>📅 جدول المباريات (ثابت)</h3><div style="overflow-x:auto"><table class="lgtb"><tr><th>#</th><th>اليوم</th><th>المباريات</th></tr>${fx}</table></div></div>
     <div class="card"><h3>📊 الترتيب الآن</h3>${(() => { D.__keep = LT; LT = "table"; const h = screen(D, "ar", ""); LT = D.__keep; return h.replace(/^[\s\S]*?(<div class="card" style="padding:8px)/, "$1"); })()}</div>
     <div class="card"><h3>📜 ورقة السياسات</h3>${rules("ar")}</div>`;
   }
+
+  /* ---------- الكشف التفصيلي للنقاط (لوحة الإدارة) ---------- */
+  let RPT = "";
+  function reportData(D, L, d) {
+    const mg = id => MERGE_DEFAULT[id] || id, act = {}; (D.actions || []).forEach(a => act[a.id] = a);
+    const ents = id => (D.entries || []).filter(e => e.date === d && mg(e.branchId) === id && e.status !== "void").map(e => { const a = act[e.refId], id2 = e.refId || "", cat = COOP_IDS.includes(id2) || (a && a.cat === "coop") ? "coop" : (a ? a.cat : "init"); return { t: e.title || (a && a.ar) || id2, p: N(e.pts), st: e.status, cat, id: id2, note: String(e.note || "").replace(/^\[🤝[^\]]*\]\s*/, "").slice(0, 60) }; }).filter(r => r.cat !== "book" && (r.cat !== "auto" || r.id === "c_list10"));
+    return L.matches.filter(m => m.date === d).map(m => ({ m, a: { id: m.a, e: ents(m.a) }, b: { id: m.b, e: ents(m.b) } }));
+  }
+  function reportCard(D, L) {
+    const days = CP.range(START, L.td).filter(d => L.matches.some(m => m.date === d)).reverse(); if (!days.length) return "";
+    if (!days.includes(RPT)) RPT = days.find(d => d < L.td) || days[0];
+    const nm = id => clubIc(L.by[id]) + " " + E(bName(L.by[id], "ar")), pct = v => Math.round(v * 100) + "%", stT = s => s === "ok" ? "✅ معتمد" : s === "pending" ? "⏳ بانتظار" : "❌ مرفوض";
+    const rowsE = (arr, cat) => { const r = arr.filter(x => (cat === "coop") === (x.cat === "coop")); return r.length ? r.map(x => `<div style="font-size:13px;margin:2px 0;${x.st === "ok" ? "" : "opacity:.55"}">${stT(x.st)} · <b>${x.p}</b> · ${E(x.t)}</div>`).join("") : `<small class="mut">لا شيء</small>`; };
+    const sumOk = (arr, cat) => arr.filter(x => x.st === "ok" && (cat === "coop") === (x.cat === "coop")).reduce((z, x) => z + x.p, 0);
+    const w3 = (r, A, B) => r === "A" ? "🏆 " + A : r === "B" ? "🏆 " + B : "🤝 تعادل";
+    const body = reportData(D, L, RPT).map(({ m, a, b }) => {
+      const nA = bName(L.by[m.a], "ar"), nB = bName(L.by[m.b], "ar"), st = m.played ? "" : " <small class='mut'>(جارية / لم تُعتمد)</small>";
+      return `<div class="card" style="padding:10px;margin:10px 0;border:1px solid #cfe"><h4 style="margin:0 0 6px">${nm(m.a)} <b>${m.pa} – ${m.pb}</b> ${nm(m.b)}${st}</h4>
+      <div style="overflow-x:auto"><table class="lgtb"><tr><th>الجولة</th><th>${E(nA)}</th><th>${E(nB)}</th><th>الفائز</th></tr>
+      <tr><td>💰 الإيراد</td><td>${m.A.rev} ر.ع ÷ ${Math.round(L.base[m.a].rev)} = <b>${pct(m.A.score)}</b></td><td>${m.B.rev} ر.ع ${m.B.nostro ? "(ثابت 100%)" : "÷ " + Math.round(L.base[m.b].rev)} = <b>${pct(m.B.score)}</b></td><td>${w3(m.rr.rev, E(nA), E(nB))}</td></tr>
+      <tr><td>📣 التنشيط</td><td><b>${sumOk(a.e, "init")}</b> نقطة</td><td><b>${sumOk(b.e, "init")}</b> نقطة</td><td>${w3(m.rr.init, E(nA), E(nB))}</td></tr>
+      <tr><td>🤝 التعاون</td><td><b>${sumOk(a.e, "coop")}</b> نقطة</td><td><b>${sumOk(b.e, "coop")}</b> نقطة</td><td>${w3(m.rr.coop, E(nA), E(nB))}</td></tr></table></div>
+      <details style="margin-top:6px"><summary><b>المبادرات التي بُني عليها الحساب</b></summary><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px"><div><b>${E(nA)}</b><br><u>📣 تنشيط</u>${rowsE(a.e, "init")}<u>🤝 تعاون</u>${rowsE(a.e, "coop")}</div><div><b>${E(nB)}</b><br><u>📣 تنشيط</u>${rowsE(b.e, "init")}<u>🤝 تعاون</u>${rowsE(b.e, "coop")}</div></div><small class="mut">المحسوب فقط ما هو «معتمد»؛ المعلّق والمرفوض ظاهر باهتاً للمراجعة.</small></details></div>`;
+    }).join("");
+    const rest = L.rests.filter(r => r.date === RPT).map(r => `<p style="margin:4px 0">😴 ${nm(r.id)} مرتاح: ${r.act} نقطة نشاط ${r.ok ? "→ ✅ نقطة راحة" : "→ لا نقطة (الحد الأدنى " + REST_MIN + ")"}</p>`).join("");
+    return `<div class="card" style="border:2px solid #155e5c"><h2>📋 الكشف التفصيلي للنقاط</h2><p class="mut" style="line-height:1.9">لكل مباراة: كيف حُسبت كل جولة وما المبادرات المعتمدة خلفها. يتحدّث تلقائياً من النظام.</p>
+    <p><select data-rpt>${days.map(d => `<option value="${d}" ${d === RPT ? "selected" : ""}>${CP.dayName(d, "ar")} ${CP.short(d)}</option>`).join("")}</select> <button class="btn sm" data-rptcopy>📋 نسخ ملخص نصي (واتساب)</button> <span id="rptmsg" class="mut"></span></p>${body}${rest}</div>`;
+  }
+  function reportText(D, L) {
+    const sumOk = (arr, c) => arr.filter(x => x.st === "ok" && (c === "coop") === (x.cat === "coop")).reduce((z, x) => z + x.p, 0), pct = v => Math.round(v * 100) + "%";
+    let t = `📋 كشف نقاط ${CP.dayName(RPT, "ar")} ${CP.short(RPT)} — ختامها مسك\n`;
+    reportData(D, L, RPT).forEach(({ m, a, b }) => { const nA = bName(L.by[m.a], "ar"), nB = bName(L.by[m.b], "ar");
+      t += `\n⚽ ${nA} ${m.pa} – ${m.pb} ${nB}\n💰 الإيراد: ${nA} ${m.A.rev} ر.ع (${pct(m.A.score)}) | ${nB} ${m.B.rev} ر.ع (${pct(m.B.score)})\n📣 التنشيط: ${sumOk(a.e, "init")} | ${sumOk(b.e, "init")}\n🤝 التعاون: ${sumOk(a.e, "coop")} | ${sumOk(b.e, "coop")}\n`; });
+    return t + `\nالأساس = متوسط إيراد النادي (30 نوفمبر–13 ديسمبر). لكل جولة نقطة للفائز ونصف نقطة للتعادل.`;
+  }
+  /* ---------- مزامنة إشعارات التعاون: الإدارة تنشر من أرسل لمن، ليظهر للفرع المستلم ---------- */
+  let SYNCING = false;
+  async function syncCoop(D, A) {
+    if (SYNCING || !D || !D.entries) return; const g = CP.lgCfg(D), cx = {}, from = CP.addDays(CP.today ? CP.today() : D.today, -3);
+    const act = {}; (D.actions || []).forEach(a => act[a.id] = a);
+    D.entries.forEach(e => { if (e.status === "rejected" || e.status === "void" || !e.date || e.date < from) return; const a = act[e.refId]; if (!(COOP_IDS.includes(e.refId) || (a && a.cat === "coop"))) return;
+      const mt = String(e.note || "").match(/^\[🤝 (→|←) (b\d+)/); if (!mt || mt[1] !== "→") return; cx[e.id] = { f: e.branchId, t: mt[2], d: e.date, n: String(e.title || (a && a.ar) || "").replace(/^🤝\s*/, "").slice(0, 70), p: N(e.pts) }; });
+    if (JSON.stringify(cx) === JSON.stringify(g.cx || {})) return; SYNCING = true;
+    try { g.cx = cx; await saveG(A, g); } catch (e) { } finally { SYNCING = false; }
+  }
   async function saveG(A, g) { return A("upsert", { table: "Actions", row: { id: "lgcfg", ic: "⚙️", ar: JSON.stringify(g), en: "إعدادات الدوري — لا تُعدَّل يدوياً", bn: "", pts: 0, cap: 0, cat: "auto", proof: "any", active: 0, order: 999 } }); }
   function adminBind(root, A, refresh, toast) {
+    const rs = root.querySelector("[data-rpt]"); if (rs) rs.onchange = () => { RPT = rs.value; refresh(); };
+    const rc = root.querySelector("[data-rptcopy]"); if (rc) rc.onclick = async () => { try { await navigator.clipboard.writeText(reportText(AD, compute(AD))); root.querySelector("#rptmsg").textContent = "✅ تم النسخ"; } catch (e) { root.querySelector("#rptmsg").textContent = "تعذّر النسخ"; } };
     const op = root.querySelector("#lgopen"); if (op) op.onclick = async () => {
       const g = CP.lgCfg(AD), to = String(g.open) === "1" ? 0 : 1;
       if (!confirm(to ? "هل تريد فتح الدوري الآن لكل الفروع؟ سيراه الشباب فوراً (خلال دقيقة)." : "هل تريد إغلاق الدوري عن الشباب؟")) return;
@@ -331,5 +378,5 @@
     <div class="card"><h3>💰 نمو الإيراد مقابل أساس كل نادٍ</h3><div class="tw"><table class="lgtb">${hd}${t2}</table></div></div>
     <div class="card"><h3>📋 ملخص الأندية</h3><div class="tw"><table class="lgtb"><tr><th>النادي</th><th>أساس الإيراد اليومي</th><th>لعب</th><th>فوز / تعادل / خسارة</th><th>نقاط الراحة</th><th>النقاط</th></tr>${t3}</table></div></div>`;
   }
-  window.CPL = { overview, followL, EVT, evHtml, compute, screen, bind, rules, admin, adminBind, TX, COOP_IDS, clubName };
+  window.CPL = { overview, followL, EVT, evHtml, compute, screen, bind, rules, admin, adminBind, syncCoop, TX, COOP_IDS, clubName };
 })();

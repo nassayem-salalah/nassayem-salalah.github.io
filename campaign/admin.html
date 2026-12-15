@@ -50,7 +50,7 @@ body.sk-w3 .nav button.on{background:#0b2a5b;color:#f5b301}
 <div id="app"></div>
 <script src="cp-core.js?v=30"></script>
 <script src="cp-hub.js?v=13"></script>
-<script src="cp-league.js?v=27"></script>
+<script src="cp-league.js?v=28"></script>
 <script src="cp-weekly.js?v=22d"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
@@ -79,9 +79,10 @@ function login(err, msg) {
 async function start() {
   const r = await A("admin").catch(() => ({ ok: false }));
   if (!r.ok) { PIN = ""; sessionStorage.removeItem("cp-admin"); return r.error === "toomany" ? login(true, "محاولات كثيرة خاطئة. انتظر 10 دقائق ثم حاول") : login(true); }
-  sessionStorage.setItem("cp-admin", PIN); D = r; sheetUrl = r.sheetUrl || ""; if (!salesDate) salesDate = CP.addDays(TD(), -1); render();
+  sessionStorage.setItem("cp-admin", PIN); D = r; sheetUrl = r.sheetUrl || ""; if (!salesDate) salesDate = CP.addDays(TD(), -1); render(); try { CPL.syncCoop(D, A); } catch (e) { }
+setInterval(() => { if (document.hidden || !PIN) return; A("admin").then(r => { if (r && r.ok) { const keep = D; D = r; try { CPL.syncCoop(D, A); } catch (e) { D = keep; } } }).catch(() => { }); }, 60000);
 }
-async function refresh() { const r = await A("admin"); if (r.ok) { D = r; render(); } }
+async function refresh() { const r = await A("admin"); if (r.ok) { D = r; render(); try { CPL.syncCoop(D, A); } catch (e) { } } }
 const branchName = id => ((D.branches.find(b => b.id === id) || {}).name_ar) || id;
 const pace = v => `<span class="pace ${v >= 1 ? "p-hi" : v >= .8 ? "p-mid" : "p-lo"}">${CP.pct(v)}</span>`;
 const pending = () => (D.entries || []).filter(e => e.status === "pending" && e.kind !== "auto");
