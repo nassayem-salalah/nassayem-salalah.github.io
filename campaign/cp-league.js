@@ -82,7 +82,7 @@
     const baseDays = CP.range(BASE_FROM, BASE_TO), rounds = fixtures(ids, cfg.lg_seed || "khitamuha-misk-2026");
     const live = e => e.status === "ok", HELP = cfg_help(D), CXM = (CP.lgCfg(D).cx) || {}; /* لا يُحسب إلا ما اعتمدته الإدارة */
     /* بطاقات: جوكر cj، درع cs، قلب الخسارة إلى فوز cw — تُفعَّل بإدخال في يومها وتسري فوراً (ما لم تُرفض) */
-    const CARD_N = 3, cuse = { cj: {}, cs: {}, cw: {} }, helps = {};
+    const CARD_N = 5, cuse = { cj: {}, cs: {}, cw: {} }, helps = {};
     (D.entries || []).slice().sort((x, y) => String(x.createdAt || x.date).localeCompare(String(y.createdAt || y.date))).forEach(e => {
       if (e.status === "rejected" || e.status === "void" || !e.date) return; const id = e.refId, c = mergeOf(e.branchId);
       if (cuse[id]) { (cuse[id][c] = cuse[id][c] || []); if (!cuse[id][c].includes(e.date)) cuse[id][c].push(e.date); }
