@@ -80,14 +80,14 @@
     const ids = brs.map(b => b.id), by = {}; brs.forEach(b => by[b.id] = b);
     const R = CP.salesStats(D, td).R.rev, act = {}; (D.actions || []).forEach(a => act[a.id] = a);
     const baseDays = CP.range(BASE_FROM, BASE_TO), rounds = fixtures(ids, cfg.lg_seed || "khitamuha-misk-2026");
-    const live = e => e.status === "ok"; /* لا يُحسب إلا ما اعتمدته الإدارة */
+    const live = e => e.status === "ok", HELP = cfg_help(D), CXM = (CP.lgCfg(D).cx) || {}; /* لا يُحسب إلا ما اعتمدته الإدارة */
     const seen = {}, init = {}, coop = {}, revG = (id, d) => (grp[id] || [id]).reduce((s, x) => s + (R[x + "|" + d] || 0), 0);
     (D.entries || []).forEach(e => {
       if (!live(e) || !e.date) return; const id = e.refId; let cat;
       if (COOP_IDS.includes(id)) cat = "coop"; else if (act[id]) cat = act[id].cat === "coop" ? "coop" : act[id].cat; else if (/^c_/.test(id || "")) cat = "auto"; else cat = "init";
       if (cat === "book" || (cat === "auto" && id !== "c_list10")) return; /* التواصل مع 10 عملاء يدخل في التنشيط */ const k = mergeOf(e.branchId) + "|" + e.date, p = N(e.pts);
       /* المبادرة نفسها تُحسب كل مرة تُسجَّل وتُعتمد في اليوم */
-      if (cat === "coop") coop[k] = (coop[k] || 0) + p; else init[k] = (init[k] || 0) + p;
+      if (cat === "coop") coop[k] = (coop[k] || 0) + p * ((CXM[e.id] && HELP.includes(CXM[e.id].t)) ? 2 : 1); else init[k] = (init[k] || 0) + p;
     });
     const isFull = id => (cfg["lg_full_" + id] !== undefined && cfg["lg_full_" + id] !== "") ? String(cfg["lg_full_" + id]) === "1" : FULL_DEFAULT.includes(id);
     const novArr = x => String(cfg["nov_" + x] || "").replace(/^[a-zA-Z]+/, "").split(/[;,]/).map(v => Number(v) || 0), novC = {}, baseRev = (id, d) => d >= "2026-12-01" ? revG(id, d) : (grp[id] || [id]).reduce((s, x) => s + ((novC[x] = novC[x] || novArr(x))[Number(d.slice(8, 10)) - 1] || 0), 0);
@@ -159,6 +159,7 @@
   const WKT = {"ar": ["✍️ سجّل مبادراتك اليوم", "📣 مبادرات التنشيط", "🤝 مبادرات التعاون", "يمكن تكرار المبادرة أكثر من مرة في اليوم، وتُحسب كل مرة بعد اعتماد الإدارة"], "en": ["✍️ Log your initiatives today", "📣 Activation initiatives", "🤝 Cooperation initiatives", "An initiative can be repeated several times a day; each counts after management approves it"], "bn": ["✍️ আজকের উদ্যোগ নথিভুক্ত করুন", "📣 সক্রিয়করণ উদ্যোগ", "🤝 সহযোগিতা উদ্যোগ", "প্রতিটি উদ্যোগ দিনে একবার গণনা হয় এবং ব্যবস্থাপনার অনুমোদনের পরই"]};
   const RTX = { ar: { h: "✍️ سجّل مبادراتك اليوم", sub: "يمكن تكرار المبادرة أكثر من مرة في اليوم، وتُحسب كل مرة بعد اعتماد الإدارة.", a: "📣 جولة التنشيط — مبادرات لفرعك", c: "🤝 جولة التعاون — قدّم شيئاً لفرع آخر", ok: "معتمد", pe: "بانتظار الاعتماد", done: "✅ سُجّلت اليوم", my: "نقاطك اليوم", tap: "اضغط على المبادرة ثم أرفق الإثبات" }, en: { h: "✍️ Log your initiatives today", sub: "An initiative can be repeated several times a day; each counts after management approves it.", a: "📣 Activation round — initiatives for your branch", c: "🤝 Cooperation round — give another branch something", ok: "approved", pe: "pending approval", done: "✅ logged today", my: "Your points today", tap: "Tap an initiative, then attach proof" }, bn: { h: "✍️ আজকের উদ্যোগ নথিভুক্ত করুন", sub: "প্রতিটি উদ্যোগ দিনে একবার গণনা হয় এবং ব্যবস্থাপনার অনুমোদনের পরই।", a: "📣 সক্রিয়করণ রাউন্ড — আপনার শাখার উদ্যোগ", c: "🤝 সহযোগিতা রাউন্ড — অন্য শাখাকে কিছু দিন", ok: "অনুমোদিত", pe: "অনুমোদনের অপেক্ষায়", done: "✅ আজ নথিভুক্ত", my: "আজকের পয়েন্ট", tap: "উদ্যোগে চাপুন, তারপর প্রমাণ দিন" } };
   const RT2 = { ar: { back: "→ رجوع للدوري", wk: "نقاطك هذا الأسبوع", td: "اليوم", a: "📣 مبادرات التنشيط", c: "🤝 مبادرات التعاون", ad: "مبادرات لفرعك: نشر، تسويق، تقييمات، تواصل…", cd: "قدّم شيئاً لفرع آخر ليرتفع" }, en: { back: "← Back to the league", wk: "Your points this week", td: "Today", a: "📣 Activation initiatives", c: "🤝 Cooperation initiatives", ad: "For your branch: posting, marketing, reviews, outreach…", cd: "Give another branch something to help it rise" }, bn: { back: "← লিগে ফিরুন", wk: "এই সপ্তাহে আপনার পয়েন্ট", td: "আজ", a: "📣 সক্রিয়করণ উদ্যোগ", c: "🤝 সহযোগিতা উদ্যোগ", ad: "আপনার শাখার জন্য: পোস্ট, মার্কেটিং, রিভিউ…", cd: "অন্য শাখাকে এগিয়ে নিতে কিছু দিন" } };
+  function cfg_help(D) { return CP.lgCfg(D).help || ["b1", "b6"]; }
   function rdata(D, L, lang, opt) {
     const q = RTX[lang] || RTX.ar, td = L.td, wkE = (opt.entries || []).filter(e => e.date >= START && e.status !== "rejected"), es = wkE.filter(e => e.date === td), st = {}; es.forEach(e => { if (st[e.refId] !== "ok") st[e.refId] = e.status; });
     const m = CP.multOf(D, td), list = (opt.acts || []).filter(a => a.cat !== "book" && a.cat !== "auto"), isC = a => COOP_IDS.includes(a.id) || a.cat === "coop";
@@ -329,8 +330,10 @@
     const act = {}; (D.actions || []).forEach(a => act[a.id] = a);
     D.entries.forEach(e => { if (e.status === "rejected" || e.status === "void" || !e.date || e.date < from) return; const a = act[e.refId]; if (!(COOP_IDS.includes(e.refId) || (a && a.cat === "coop"))) return;
       const mt = String(e.note || "").match(/^\[🤝 (→|←) (b\d+)/); if (!mt || mt[1] !== "→") return; cx[e.id] = { f: e.branchId, t: mt[2], d: e.date, n: String(e.title || (a && a.ar) || "").replace(/^🤝\s*/, "").slice(0, 70), p: N(e.pts) }; });
-    if (JSON.stringify(cx) === JSON.stringify(g.cx || {})) return; SYNCING = true;
-    try { g.cx = cx; await saveG(A, g); } catch (e) { } finally { SYNCING = false; }
+    const vac = Object.assign({}, g.vac || {}), eV = {}; D.entries.forEach(e => { if (e.refId !== "v1" || e.status === "rejected" || e.status === "void") return; const k = e.createdAt || e.date; if (!eV[e.branchId] || k > eV[e.branchId].k) eV[e.branchId] = { k, e }; });
+    Object.keys(eV).forEach(b => { const e = eV[b].e, codes = Array.from(new Set((String(e.note || "").toUpperCase().match(/[A-Z]{1,4}-?\d{2,4}/g) || []))); if (!vac[b] || e.date >= vac[b].d) vac[b] = { d: e.date, free: codes, by: "app", n: String(e.note || "").slice(0, 60) }; });
+    if (JSON.stringify(cx) === JSON.stringify(g.cx || {}) && JSON.stringify(vac) === JSON.stringify(g.vac || {})) return; SYNCING = true;
+    try { g.cx = cx; g.vac = vac; await saveG(A, g); } catch (e) { } finally { SYNCING = false; }
   }
   async function saveG(A, g) { return A("upsert", { table: "Actions", row: { id: "lgcfg", ic: "⚙️", ar: JSON.stringify(g), en: "إعدادات الدوري — لا تُعدَّل يدوياً", bn: "", pts: 0, cap: 0, cat: "auto", proof: "any", active: 0, order: 999 } }); }
   function adminBind(root, A, refresh, toast) {

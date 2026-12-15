@@ -45,7 +45,7 @@
 </script>
 <script src="cp-core.js?v=30"></script>
 <script src="cp-hub.js?v=13"></script>
-<script src="cp-league.js?v=31"></script>
+<script src="cp-league.js?v=32"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -350,7 +350,29 @@ function coopBox() {
 function cxProof(txt) {
   const cv = document.createElement("canvas"); cv.width = 640; cv.height = 260; const g = cv.getContext("2d"); g.fillStyle = "#155e5c"; g.fillRect(0, 0, 640, 260); g.textAlign = "center"; g.direction = "rtl"; g.fillStyle = "#ffd98a"; g.font = "bold 28px Tajawal,sans-serif"; g.fillText(txt[0], 320, 90); g.fillStyle = "#fff"; g.font = "24px Tajawal,sans-serif"; g.fillText(txt[1], 320, 145); g.fillText(TD(), 320, 195); return cv.toDataURL("image/jpeg", .8);
 }
+
+/* 🆘 شواغر الفروع المحتاجة مساعدة (الوادي والحصيلة): الفرع المعني يحدّثها كل صباح، وبقية الفروع تراها وتحوّل لها ضيوفها */
+const VAC_HELP = ["b1", "b6"];
+function vacBox() {
+  if (!S || S.role !== "sales" || !D) return "";
+  const g = CP.lgCfg(D), V = g.vac || {}, help = g.help || VAC_HELP, td = TD(), nm = id => { const b = (D.branches || []).find(x => x.id === id); return b ? (b["name_" + LANG] || b.name_ar) : id; };
+  let h = "";
+  if (help.includes(S.id) && !(V[S.id] && V[S.id].d === td && V[S.id].by === "app")) {
+    const done = (D.entries || []).some(e => e.branchId === S.id && e.refId === "v1" && e.date === td && e.status !== "rejected");
+    if (!done) h += `<div class="card" style="border:3px solid #d9534f;background:#fff5f4"><h2 style="margin:0 0 4px;color:#c0392b">🌅 ${({ ar: "أول شيء الصباح: حدّث الشواغر", en: "First thing: update vacancies", bn: "সকালে প্রথম কাজ: খালি ইউনিট" })[LANG]}</h2><p class="mut" style="line-height:1.8;margin:0 0 8px">${({ ar: "اكتب أرقام الشقق الشاغرة أو تحت النظافة (المتاحة قريباً) من نت سويت وأرفق لقطة، لتراها كل الفروع وتحوّل لك ضيوفها.", en: "List vacant / under-cleaning units from NetSuite with a screenshot so other branches can send you guests.", bn: "নেটসুইট থেকে খালি ইউনিটের তালিকা ও স্ক্রিনশট দিন।" })[LANG]}</p><button class="btn" id="vacgo" style="width:100%">🏠 ${({ ar: "تحديث الشواغر الآن", en: "Update vacancies now", bn: "এখনই আপডেট" })[LANG]}</button></div>`;
+  }
+  const rows = help.filter(b => b !== S.id).map(b => { const v = V[b]; if (!v) return `<div style="padding:8px 0;border-top:1px solid #f0d9a8"><b>${E(nm(b))}</b> <small class="mut">⏳ ${({ ar: "بانتظار تحديث الشواغر", en: "waiting for vacancy update", bn: "আপডেটের অপেক্ষায়" })[LANG]}</small></div>`;
+    const stale = v.d !== td, list = (v.free || []).join("، "), msg = ({ ar: `السلام عليكم، لدينا شقق مفروشة متاحة في ${nm(b)} (${(v.free || []).length} شقة). للحجز والاستفسار تواصل معنا.`, en: `Hello, we have furnished apartments available at ${nm(b)}. Contact us to book.`, bn: `আসসালামু আলাইকুম, ${nm(b)} শাখায় ফার্নিশড অ্যাপার্টমেন্ট খালি আছে।` })[LANG];
+    return `<div style="padding:8px 0;border-top:1px solid #f0d9a8"><b>${E(nm(b))}</b> · <b style="color:#c0392b">${(v.free || []).length}</b> ${({ ar: "شقة متاحة", en: "available", bn: "খালি" })[LANG]} ${stale ? `<small style="color:#a33">(${CP.short(v.d)})</small>` : `<small class="mut">✅ ${({ ar: "محدّثة اليوم", en: "updated today", bn: "আজ আপডেট" })[LANG]}</small>`}<br><small>${E(list) || "—"}</small>${v.n ? `<br><small class="mut">${E(v.n)}</small>` : ""}<div style="display:flex;gap:8px;margin-top:6px"><a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">📲 ${({ ar: "أرسل لضيف واتساب", en: "WhatsApp a guest", bn: "হোয়াটসঅ্যাপ" })[LANG]}</a><button class="btn sm sec" data-vacco="${b}">🤝 ${({ ar: "حوّلت ضيفاً (سجّل تعاون)", en: "I referred a guest", bn: "অতিথি পাঠিয়েছি" })[LANG]}</button></div></div>`; }).join("");
+  if (rows) h += `<div class="card" style="border:3px solid #f2b544;background:#fffaf0"><h2 style="margin:0 0 4px">🆘 ${({ ar: "شواغر تحتاج مساعدتكم", en: "Vacancies that need your help", bn: "খালি ইউনিট — সাহায্য দরকার" })[LANG]}</h2><p class="mut" style="margin:0 0 4px;line-height:1.8">${({ ar: "حوّلوا ضيوفكم لهذه الفروع: نقاط التعاون لها <b>مضاعفة ×2</b> في الدوري.", en: "Refer guests to these branches: cooperation points are <b>doubled ×2</b> in the league.", bn: "এই শাখায় অতিথি পাঠান: সহযোগিতার পয়েন্ট <b>দ্বিগুণ ×২</b>।" })[LANG]}</p>${rows}</div>`;
+  return h;
+}
+function bindVac() {
+  const g = $("#vacgo"); if (g) g.onclick = () => { const a = (D.actions || []).find(x => x.id === "v1"); openSheet({ kind: "action", refId: "v1", title: a ? actName(a) : "🏠 تحديث الشواغر", pts: N(a && a.pts), ic: "🏠", hint: (a && a.hint) || "", needPhoto: true, note: "" }); };
+  document.querySelectorAll("[data-vacco]").forEach(b => b.onclick = () => { const a = (D.actions || []).find(x => x.id === "h30"); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * 2 * CP.multOf(D, TD()), ic: a.ic, hint: a.hint, needPhoto: true, coop: true, how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); });
+}
 function bindCoopBox() {
+  bindVac();
   if (S && S.pv) { /* معاينة الإدارة: لا إرسال */ }
   const nm = id => { const b = (D.branches || []).find(x => x.id === id); return b ? (b["name_" + LANG] || b.name_ar) : id; };
   const done = async (k, ok) => {
@@ -514,7 +536,7 @@ function viewToday(C) {
   return salesHero(C) + `<main class="wrap stagger">
   <div class="card hello"><div class="hl">${nm ? `<b>${t("hi")} ${E(nm)} 👋 <button class="pill sm" id="nmed" title="✏️">✏️</button></b>` : `<b>${t("hi")} 👋</b>`}<p>✨ ${E(quote(nm + S.id))}</p></div>
   ${nm ? "" : `<div class="nmrow"><input id="nm" placeholder="${E(t("yourName"))}"><button class="btn sm" id="nmsave">${t("save")}</button></div>`}</div>
-  ${annCard()}${reqCard()}${coopBox()}${contactHero()}${gapCard(C)}<button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
+  ${annCard()}${reqCard()}${coopBox()}${vacBox()}${contactHero()}${gapCard(C)}<button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
   <div class="bigs"><button class="big b1" data-goto="pts"><i>⭐</i>${t("bigPts")}</button><button class="big b2" data-goto="sales"><i>💰</i>${t("bigSale")}</button><button class="big b3" data-own><i>💡</i>${t("bigOwn")}</button></div>
   ${missionCard(m, true)}
   ${ex.length ? `<div class="card"><h2>📌 ${t("extra")}</h2>${ex.map(x => extraCard(x, true)).join("")}</div>` : ""}
@@ -878,11 +900,11 @@ function render(soft) {
   setTimeout(checkRej, 400);
   if (HUB === "league" && LGC) { const tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG]; $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + viewCust(CP.calc(D), true); bindShell(); bindCust(); const bk = $("#lgback"); if (bk) bk.onclick = () => { LGC = false; TAB = ""; render(); window.scrollTo({ top: 0 }); }; return; }
   if (HUB === "league") { const my = S.role === "sales" ? S.id : "", tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG];
-    $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${coopBox()}${contactHero()}${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;
+    $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${coopBox()}${vacBox()}${contactHero()}${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;
     bindShell(); bindContactHero(); bindCoopBox(); CPL.bind($("#app"), render, c => { if (String(c).startsWith("do:")) { const a = D.actions.find(x => x.id === c.slice(3)); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop" || /^h\d/.test(a.id), how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); return; } HUB = false; TAB = "pts"; CAT = c === "coop" ? "coop" : "all"; render(); window.scrollTo({ top: 0 }); }); return; }
   if (HUB) { const hubT = { ar: ["اختر قالبك", "ختامها مسك · الأسابيع"], en: ["Choose your week", "Khitamuha Misk · Weeks"], bn: ["আপনার সপ্তাহ বেছে নিন", "খিতামুহা মিস্ক · সপ্তাহ"] }[LANG] || ["", ""];
     const nameOf = b => b["name_" + LANG] || b.name_ar, my = S.role === "sales" ? S.id : "";
-    $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${coopBox()}${contactHero()}${CPH.tiles(LANG, D, PV ? { adminOpenW3: true, adminOpenW2: true } : {})}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
+    $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${coopBox()}${vacBox()}${contactHero()}${CPH.tiles(LANG, D, PV ? { adminOpenW3: true, adminOpenW2: true } : {})}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
     bindShell(); bindContactHero(); bindCoopBox(); CPH.bind($("#app"), LANG, D, { w3preview: !!PV, w2: () => { HUB = false; render(); window.scrollTo({ top: 0 }); }, w3: () => { HUB = "league"; render(); window.scrollTo({ top: 0 }); }, all: () => { HUB = HUB === "all" ? true : "all"; render(); } });
     return; }
   const C = CP.calc(D); let h = "", post = () => {};
