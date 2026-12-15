@@ -81,6 +81,13 @@
     const R = CP.salesStats(D, td).R.rev, act = {}; (D.actions || []).forEach(a => act[a.id] = a);
     const baseDays = CP.range(BASE_FROM, BASE_TO), rounds = fixtures(ids, cfg.lg_seed || "khitamuha-misk-2026");
     const live = e => e.status === "ok", HELP = cfg_help(D), CXM = (CP.lgCfg(D).cx) || {}; /* لا يُحسب إلا ما اعتمدته الإدارة */
+    /* بطاقات: جوكر cj، درع cs، قلب الخسارة إلى فوز cw — تُفعَّل بإدخال في يومها وتسري فوراً (ما لم تُرفض) */
+    const CARD_N = 3, cuse = { cj: {}, cs: {}, cw: {} }, helps = {};
+    (D.entries || []).slice().sort((x, y) => String(x.createdAt || x.date).localeCompare(String(y.createdAt || y.date))).forEach(e => {
+      if (e.status === "rejected" || e.status === "void" || !e.date) return; const id = e.refId, c = mergeOf(e.branchId);
+      if (cuse[id]) { (cuse[id][c] = cuse[id][c] || []); if (!cuse[id][c].includes(e.date)) cuse[id][c].push(e.date); }
+      if (e.status === "ok" && CXM[e.id] && HELP.includes(CXM[e.id].t)) helps[c] = (helps[c] || 0) + 1; });
+    const cardOn = (k, club, date) => { const L0 = (cuse[k][club] || []).slice().sort(); if (k === "cw") return L0.slice(0, Math.floor((helps[club] || 0) / CARD_N)).includes(date); return L0[0] === date; };
     const seen = {}, init = {}, coop = {}, revG = (id, d) => (grp[id] || [id]).reduce((s, x) => s + (R[x + "|" + d] || 0), 0);
     (D.entries || []).forEach(e => {
       if (!live(e) || !e.date) return; const id = e.refId; let cat;
@@ -110,9 +117,10 @@
         const A = day(a, date), B = day(b, date), played = isFinal(date), isLive = date === td, pending = date <= td && !played;
         const rr = { rev: revCmp(A, B), init: cmp(A.sInit, B.sInit, 0), coop: cmp(A.sCoop, B.sCoop, 0) };
         const wt = wtOf(date); let pa = 0, pb = 0; Object.keys(rr).forEach(k => { const w = rr[k], x = wt[k] || 1; if (w === "A") pa += x; else if (w === "B") pb += x; else { pa += x / 2; pb += x / 2; } });
-        const jA = cfg["lg_joker_" + a] === date, jB = cfg["lg_joker_" + b] === date; if (jA) pa *= 2; if (jB) pb *= 2;
+        const jA = cfg["lg_joker_" + a] === date || cardOn("cj", a, date), jB = cfg["lg_joker_" + b] === date || cardOn("cj", b, date); if (jA) pa *= 2; if (jB) pb *= 2;
         let res = pa > pb ? "A" : (pa < pb ? "B" : "D"), shield = "";
-        if (res === "B" && cfg["lg_shield_" + a] === date) { res = "D"; shield = "A"; } else if (res === "A" && cfg["lg_shield_" + b] === date) { res = "D"; shield = "B"; }
+        const wA = cardOn("cw", a, date), wB = cardOn("cw", b, date), sA = cfg["lg_shield_" + a] === date || cardOn("cs", a, date), sB = cfg["lg_shield_" + b] === date || cardOn("cs", b, date);
+        if (res === "B" && wA) { res = "A"; shield = "WA"; } else if (res === "A" && wB) { res = "B"; shield = "WB"; } else if (res === "B" && sA) { res = "D"; shield = "A"; } else if (res === "A" && sB) { res = "D"; shield = "B"; }
         const cA = rr.coop === "A" ? (wt.coop || 1) : rr.coop === "D" ? (wt.coop || 1) / 2 : 0, cB = rr.coop === "B" ? (wt.coop || 1) : rr.coop === "D" ? (wt.coop || 1) / 2 : 0;
         const m = { released: !!rel[date], pending, cA, cB, wt, date, round: ri + 1, a, b, A, B, rr, pa, pb, res, jA, jB, shield, played, live: isLive };
         matches.push(m);
@@ -123,7 +131,8 @@
     const table = Object.values(std).map(s => { s.gd = s.rf - s.ra; s.ratio = s.sBase ? s.sRev / s.sBase : 0; let k = 0; for (let i = s.form.length - 1; i >= 0 && s.form[i] === "W"; i--) k++; s.streak = k; return s; })
       .sort((x, y) => y.pts - x.pts || y.d100 - x.d100 || y.cpts - x.cpts || y.ratio - x.ratio || ids.indexOf(x.id) - ids.indexOf(y.id));
     const lastDate = CP.addDays(ST, rounds.length - 1), finished = td > lastDate;
-    return { evs, td, brs, by, ids, rounds, matches, rests, table, base, finished, lastDate, cfg, curRound: Math.min(rounds.length, Math.max(1, CP.range(ST, td).length)), opened: td >= ST };
+    const cards = {}; ids.forEach(id => { const u = k => (cuse[k][id] || []); cards[id] = { joker: !u("cj").length ? 1 : 0, jDate: u("cj")[0] || cfg["lg_joker_" + id] || "", shield: !u("cs").length ? 1 : 0, helps: helps[id] || 0, earned: Math.floor((helps[id] || 0) / CARD_N), used: u("cw").length, need: CARD_N }; });
+    return { cards, evs, td, brs, by, ids, rounds, matches, rests, table, base, finished, lastDate, cfg, curRound: Math.min(rounds.length, Math.max(1, CP.range(ST, td).length)), opened: td >= ST };
   }
   /* ---------- نصوص التعليق ---------- */
   function comment(D, m, lang, L) {
@@ -185,7 +194,7 @@
       <div class="cl">${badge(b)}<span>${E(clubName(D, b, lang))}</span></div></div>
       <div class="st">${t(lang, "round")} ${m.round} · ${CP.short(m.date)} · ${m.played ? (m.released ? t(lang, "final") : "🔒 لم تُطلق للشباب بعد — راجعها ثم اضغط «إطلاق وعرض النتائج»") : m.pending ? t(lang, "announce") : t(lang, "soon")}</div>
       ${m.jA || m.jB ? `<div style="text-align:center">${m.jA ? `<span class="tg">${E(clubName(D, a, lang))} ${t(lang, "joker")}</span>` : ""}${m.jB ? `<span class="tg">${E(clubName(D, b, lang))} ${t(lang, "joker")}</span>` : ""}</div>` : ""}
-      ${m.shield ? `<div style="text-align:center"><span class="tg">${t(lang, "shield")} ${E(clubName(D, L.by[m.shield === "A" ? m.a : m.b], lang))}</span></div>` : ""}
+      ${m.shield ? `<div style="text-align:center"><span class="tg">${m.shield[0] === "W" ? "🔄 بطاقة قلب النتيجة" : t(lang, "shield")} ${E(clubName(D, L.by[m.shield.slice(-1) === "A" ? m.a : m.b], lang))}</span></div>` : ""}
       ${m.played && detail !== false ? row("💰", t(lang, "rev") + wb(m, "rev"), m.A.score, m.B.score, m.rr.rev, x => Math.round(x * 100) + "%") + row("📣", t(lang, "init") + wb(m, "init"), m.A.sInit, m.B.sInit, m.rr.init, ptsF) + row("🤝", t(lang, "coop") + wb(m, "coop"), m.A.sCoop, m.B.sCoop, m.rr.coop, ptsF) : ""}
       ${m.played && m.res !== undefined ? `<div class="cm">${E(comment(D, m, lang, L))}</div>` : ""}</div>`;
   }

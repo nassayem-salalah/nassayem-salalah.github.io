@@ -45,7 +45,7 @@
 </script>
 <script src="cp-core.js?v=30"></script>
 <script src="cp-hub.js?v=13"></script>
-<script src="cp-league.js?v=32"></script>
+<script src="cp-league.js?v=33"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -371,7 +371,32 @@ function bindVac() {
   const g = $("#vacgo"); if (g) g.onclick = () => { const a = (D.actions || []).find(x => x.id === "v1"); openSheet({ kind: "action", refId: "v1", title: a ? actName(a) : "🏠 تحديث الشواغر", pts: N(a && a.pts), ic: "🏠", hint: (a && a.hint) || "", needPhoto: true, note: "" }); };
   document.querySelectorAll("[data-vacco]").forEach(b => b.onclick = () => { const a = (D.actions || []).find(x => x.id === "h30"); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * 2 * CP.multOf(D, TD()), ic: a.ic, hint: a.hint, needPhoto: true, coop: true, how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); });
 }
+
+/* 🃏🛡️🔄 بطاقات الفرع: جوكر ودرع وقلب الخسارة — تُستخدم متى شاء الفرع في يوم مباراته */
+function cardsBox() {
+  if (!S || S.role !== "sales" || !D || !(CP.lgCfg(D).open | 0) && !PV && !S.pv) return "";
+  let L; try { L = CPL.compute(D); } catch (e) { return ""; } if (!L.opened) return "";
+  const id = L.ids.includes(S.id) ? S.id : (S.id === "b8" ? "b4" : ""), c = L.cards[id]; if (!c) return "";
+  const td = TD(), m = L.matches.find(x => x.date === td && (x.a === id || x.b === id)), play = !!m;
+  const used = k => (D.entries || []).some(e => e.branchId === S.id && e.refId === k && e.date === td && e.status !== "rejected" && e.status !== "void");
+  const card = (k, ic, tt, dd, ok, st) => `<div style="flex:1 1 140px;border:2px solid ${ok ? "#f2b544" : "#ccc"};border-radius:14px;padding:10px;background:${ok ? "#fffaf0" : "#f4f4f4"};text-align:center"><div style="font-size:30px">${ic}</div><b>${tt}</b><br><small class="mut" style="line-height:1.6">${dd}</small><div style="margin:6px 0;font-weight:800">${st}</div>${ok ? `<button class="btn sm" data-card="${k}" style="width:100%">${play ? "استخدمها اليوم" : "🔒 لا مباراة اليوم"}</button>` : ""}</div>`;
+  const wLeft = c.earned - c.used, wAct = used("cw");
+  return `<div class="card" style="border:3px solid #7b4fd1;background:#faf7ff"><h2 style="margin:0 0 6px">🎴 بطاقاتك</h2><p class="mut" style="margin:0 0 8px;line-height:1.8">فعّل البطاقة في يوم مباراتك قبل نهاية اليوم. تسري فوراً على نتيجة مباراة اليوم.</p><div style="display:flex;gap:8px;flex-wrap:wrap">
+  ${card("cj", "🃏", "الجوكر", "يضاعف نقاط جولاتك في مباراة اليوم (مرة في الدوري)", c.joker && !used("cj") && play, c.joker ? "متاحة ×1" : "✅ استُخدمت")}
+  ${card("cs", "🛡️", "الدرع", "يحوّل خسارة اليوم إلى تعادل (مرة في الدوري)", c.shield && !used("cs") && play, c.shield ? "متاحة ×1" : "✅ استُخدمت")}
+  ${card("cw", "🔄", "قلب الخسارة", `تحوّل خسارة اليوم إلى <b>فوز</b>! تكسبها كل ${c.need} مساعدات معتمدة للحصيلة أو الوادي`, wLeft > 0 && !wAct && play, wLeft > 0 ? `متاحة ×${wLeft}` : `${c.helps % c.need} / ${c.need} مساعدات`)}</div></div>`;
+}
+function bindCards() {
+  document.querySelectorAll("[data-card]").forEach(b => b.onclick = async () => {
+    if (S.pv || PV) return toast("معاينة: لا يُرسل");
+    const k = b.dataset.card, nmx = { cj: "الجوكر", cs: "الدرع", cw: "قلب الخسارة" }[k]; if (!confirm(`تفعيل بطاقة «${nmx}» لمباراة اليوم؟ لا يمكن التراجع.`)) return;
+    b.disabled = true; const cv = document.createElement("canvas"); cv.width = 640; cv.height = 240; const g = cv.getContext("2d"); g.fillStyle = "#4b2a8a"; g.fillRect(0, 0, 640, 240); g.fillStyle = "#ffd98a"; g.font = "bold 34px Tajawal,sans-serif"; g.textAlign = "center"; g.fillText("تفعيل بطاقة " + nmx, 320, 100); g.fillStyle = "#fff"; g.font = "24px Tajawal,sans-serif"; g.fillText(TD(), 320, 160);
+    const r = await CP.api("submit", auth({ branchId: S.id, kind: "action", refId: k, title: "", note: "[بطاقة] " + nmx, by: NAME(), files: [{ data: cv.toDataURL("image/jpeg", .8) }] })).catch(() => ({ ok: false }));
+    if (r.ok) { CP.confetti(document.body); toast("🎴 فُعّلت البطاقة"); await load(true); render(); } else { b.disabled = false; toast(errMsg(r)); }
+  });
+}
 function bindCoopBox() {
+  bindCards();
   bindVac();
   if (S && S.pv) { /* معاينة الإدارة: لا إرسال */ }
   const nm = id => { const b = (D.branches || []).find(x => x.id === id); return b ? (b["name_" + LANG] || b.name_ar) : id; };
@@ -536,7 +561,7 @@ function viewToday(C) {
   return salesHero(C) + `<main class="wrap stagger">
   <div class="card hello"><div class="hl">${nm ? `<b>${t("hi")} ${E(nm)} 👋 <button class="pill sm" id="nmed" title="✏️">✏️</button></b>` : `<b>${t("hi")} 👋</b>`}<p>✨ ${E(quote(nm + S.id))}</p></div>
   ${nm ? "" : `<div class="nmrow"><input id="nm" placeholder="${E(t("yourName"))}"><button class="btn sm" id="nmsave">${t("save")}</button></div>`}</div>
-  ${annCard()}${reqCard()}${coopBox()}${vacBox()}${contactHero()}${gapCard(C)}<button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
+  ${annCard()}${reqCard()}${coopBox()}${vacBox()}${cardsBox()}${contactHero()}${gapCard(C)}<button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
   <div class="bigs"><button class="big b1" data-goto="pts"><i>⭐</i>${t("bigPts")}</button><button class="big b2" data-goto="sales"><i>💰</i>${t("bigSale")}</button><button class="big b3" data-own><i>💡</i>${t("bigOwn")}</button></div>
   ${missionCard(m, true)}
   ${ex.length ? `<div class="card"><h2>📌 ${t("extra")}</h2>${ex.map(x => extraCard(x, true)).join("")}</div>` : ""}
@@ -900,11 +925,11 @@ function render(soft) {
   setTimeout(checkRej, 400);
   if (HUB === "league" && LGC) { const tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG]; $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + viewCust(CP.calc(D), true); bindShell(); bindCust(); const bk = $("#lgback"); if (bk) bk.onclick = () => { LGC = false; TAB = ""; render(); window.scrollTo({ top: 0 }); }; return; }
   if (HUB === "league") { const my = S.role === "sales" ? S.id : "", tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG];
-    $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${coopBox()}${vacBox()}${contactHero()}${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;
+    $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${coopBox()}${vacBox()}${cardsBox()}${contactHero()}${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;
     bindShell(); bindContactHero(); bindCoopBox(); CPL.bind($("#app"), render, c => { if (String(c).startsWith("do:")) { const a = D.actions.find(x => x.id === c.slice(3)); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop" || /^h\d/.test(a.id), how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); return; } HUB = false; TAB = "pts"; CAT = c === "coop" ? "coop" : "all"; render(); window.scrollTo({ top: 0 }); }); return; }
   if (HUB) { const hubT = { ar: ["اختر قالبك", "ختامها مسك · الأسابيع"], en: ["Choose your week", "Khitamuha Misk · Weeks"], bn: ["আপনার সপ্তাহ বেছে নিন", "খিতামুহা মিস্ক · সপ্তাহ"] }[LANG] || ["", ""];
     const nameOf = b => b["name_" + LANG] || b.name_ar, my = S.role === "sales" ? S.id : "";
-    $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${coopBox()}${vacBox()}${contactHero()}${CPH.tiles(LANG, D, PV ? { adminOpenW3: true, adminOpenW2: true } : {})}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
+    $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${coopBox()}${vacBox()}${cardsBox()}${contactHero()}${CPH.tiles(LANG, D, PV ? { adminOpenW3: true, adminOpenW2: true } : {})}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
     bindShell(); bindContactHero(); bindCoopBox(); CPH.bind($("#app"), LANG, D, { w3preview: !!PV, w2: () => { HUB = false; render(); window.scrollTo({ top: 0 }); }, w3: () => { HUB = "league"; render(); window.scrollTo({ top: 0 }); }, all: () => { HUB = HUB === "all" ? true : "all"; render(); } });
     return; }
   const C = CP.calc(D); let h = "", post = () => {};
