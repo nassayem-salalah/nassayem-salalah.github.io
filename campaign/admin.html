@@ -25,6 +25,7 @@
 .hero{padding-bottom:30px}main{margin-top:14px;padding-bottom:50px}
 .rvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
 .rv .chk{width:auto;margin-inline-end:6px}
+.nav a.nsl{text-decoration:none;border-radius:99px;padding:7px 12px;font-weight:800;font-size:13px;background:#fff4d6;color:#7a5200;white-space:nowrap}
 </style>
 <style>
 .wkband{position:relative;overflow:hidden;border-radius:22px;margin:12px auto 8px;max-width:1240px;color:#fff;padding:18px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 12px 28px rgba(0,0,0,.18)}
@@ -610,7 +611,7 @@ function render() {
   }
   const C = CP.calc(D), SS = CP.salesStats(D, TAB === "over" && ASOF ? ASOF : TD()), pend = pending().length;
   const body = { over: () => curW() === "w3" ? vOverL() : vOver(C, SS), league: () => CPL.admin(D) + "", review: vReview, pins: vPins, cust: vCust, sales: () => vSales(SS), missions: vMissions, rank: () => scoped(() => vRank(CP.calc(D))), follow: () => (curW() === "w3" ? CPL.followL(D) : "") + scoped(vFollow), wk: vWk, init: () => scoped(vInit), set: vSet, exp: vExp, help: () => curW() === "w3" ? vHelpL() : vHelp() }[TAB]();
-  $("#app").innerHTML = hero(CP.dayName(TD(), "ar") + " " + CP.short(TD())) + `${wkBand()}${branchStrip()}<div class="nav"><div class="in">${tabsFor().map(x => `<button data-t="${x[0]}" class="${TAB === x[0] ? "on" : ""}">${x[1]}${x[0] === "review" && pend ? `<span class="dot">${pend}</span>` : ""}</button>`).join("")}</div></div><main class="wrap wide">${body}</main>`;
+  $("#app").innerHTML = hero(CP.dayName(TD(), "ar") + " " + CP.short(TD())) + `${wkBand()}${branchStrip()}<div class="nav"><div class="in">${tabsFor().map(x => `<button data-t="${x[0]}" class="${TAB === x[0] ? "on" : ""}">${x[1]}${x[0] === "review" && pend ? `<span class="dot">${pend}</span>` : ""}</button>`).join("")}<a class="nsl" target="_blank" rel="noopener" href="https://11661334.app.netsuite.com/app/site/hosting/scriptlet.nl?script=133&deploy=1&whence=">🧾 سند صرف</a><a class="nsl" target="_blank" rel="noopener" href="https://11661334.app.netsuite.com/app/site/hosting/scriptlet.nl?script=543&deploy=1">📒 يومية</a></div></div><main class="wrap wide">${body}</main>`;
   applySkin(); $$("[data-as]").forEach(b => b.onclick = () => openAs(b.dataset.as, curW(), "ar"));
   $$("[data-pw]").forEach(b => b.onclick = () => CPW.open(D, b.dataset.pw));
   $$("[data-eng]").forEach(b => b.onclick = () => { ENGW = b.dataset.eng; render(); });
