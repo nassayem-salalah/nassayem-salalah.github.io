@@ -50,7 +50,7 @@ body.sk-w3 .nav button.on{background:#0b2a5b;color:#f5b301}
 <div id="app"></div>
 <script src="cp-core.js?v=30"></script>
 <script src="cp-hub.js?v=13"></script>
-<script src="cp-league.js?v=34"></script>
+<script src="cp-league.js?v=35"></script>
 <script src="cp-weekly.js?v=22d"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
@@ -85,7 +85,7 @@ setInterval(() => { if (document.hidden || !PIN) return; A("admin").then(r => { 
 async function refresh() { const r = await A("admin"); if (r.ok) { D = r; render(); try { CPL.syncCoop(D, A); } catch (e) { } } }
 const branchName = id => ((D.branches.find(b => b.id === id) || {}).name_ar) || id;
 const pace = v => `<span class="pace ${v >= 1 ? "p-hi" : v >= .8 ? "p-mid" : "p-lo"}">${CP.pct(v)}</span>`;
-const pending = () => (D.entries || []).filter(e => e.status === "pending" && e.kind !== "auto");
+const pending = () => (D.entries || []).filter(e => e.status === "pending" && e.kind !== "auto" && !/^xt_/.test(e.refId || ""));
 
 function barChart(days, vals, target, offDays) {
   const mx = Math.max(target * 1.25, ...vals, 1), w = 560, h = 170, bw = w / days.length;

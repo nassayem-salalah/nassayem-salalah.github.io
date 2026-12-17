@@ -335,7 +335,10 @@
   /* ---------- مزامنة إشعارات التعاون: الإدارة تنشر من أرسل لمن، ليظهر للفرع المستلم ---------- */
   let SYNCING = false;
   async function syncCoop(D, A) {
-    if (SYNCING || !D || !D.entries) return; const g = CP.lgCfg(D), cx = {}, from = "2026-12-15"; /* بداية الإشعارات الإلزامية */
+    if (SYNCING || !D || !D.entries) return;
+    if (!window.__xtDone) { window.__xtDone = 1; /* بنود إشعار التحويل المباشر: تُنشأ مرة واحدة إذا لم تكن موجودة */
+      const have = new Set((D.actions || []).map(a => a.id)); (D.branches || []).forEach(b => { const id = "xt_" + b.id; if (/^b\d+$/.test(b.id) && !have.has(id)) A("upsert", { table: "Actions", row: { id, ic: "📨", ar: "إشعار تحويل ضيف إلى " + b.name_ar, en: "Referral notice", bn: "", pts: 0, cap: 0, cat: "auto", proof: "img", active: 1, order: 998 } }).catch(() => {}); }); }
+    const g = CP.lgCfg(D), cx = {}, from = "2026-12-15"; /* بداية الإشعارات الإلزامية */
     const act = {}; (D.actions || []).forEach(a => act[a.id] = a);
     D.entries.forEach(e => { if (e.status === "rejected" || e.status === "void" || !e.date || e.date < from) return; const a = act[e.refId]; if (!(COOP_IDS.includes(e.refId) || (a && a.cat === "coop"))) return;
       const mt = String(e.note || "").match(/^\[🤝 (→|←) (b\d+)/); if (!mt || mt[1] !== "→") return; cx[e.id] = { f: e.branchId, t: mt[2], d: e.date, n: String(e.title || (a && a.ar) || "").replace(/^🤝\s*/, "").slice(0, 70), p: N(e.pts) }; });

@@ -45,7 +45,7 @@
 </script>
 <script src="cp-core.js?v=30"></script>
 <script src="cp-hub.js?v=13"></script>
-<script src="cp-league.js?v=34"></script>
+<script src="cp-league.js?v=35"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -225,7 +225,7 @@ const HIDE = ["o1", "o3", "o5", "o7", "x3"]; // مراسلة العملاء كل
 const acts = () => actsAll().filter(a => a.cat !== "auto" && !HIDE.includes(a.id));
 const TD = () => D.today || CP.today();
 const mainMission = d => CP.missionOf(D, d || TD());
-const myEntries = () => ((MINE && MINE.entries) || D.entries || []).filter(e => e.branchId === S.id);
+const myEntries = () => ((MINE && MINE.entries) || D.entries || []).filter(e => e.branchId === S.id && !/^xt_/.test(e.refId || ""));
 function extraMissions(bid) {
   const b = branchOf(bid) || {};
   return (D.missions || []).filter(m => m.date === TD() && N(m.active) !== 0 && !(m.scope === "all" && N(m.main) === 1) && (m.scope === "all" || m.scope === b.teamId || m.scope === bid));
@@ -332,6 +332,10 @@ async function sendSheet() {
   if (by) setName(by);
   const b = $("#s_go"); b.disabled = true; b.textContent = t("sending");
   const r = await subRetry(({ branchId: S.id, kind: SHEET.kind, refId: SHEET.refId, title, note, by, files: SHEET.files }), n => { b.textContent = "⏳ الخادم مشغول، نعيد المحاولة (" + n + "/2)…"; });
+  if (r.ok && !r.recovered && SHEET.coop && SHEET.refId !== "h9" && $("#s_to") && /^b\d+$/.test($("#s_to").value) && (D.actions || []).some(x => x.id === "xt_" + $("#s_to").value)) {
+    const tg = $("#s_to").value, tn = $("#s_to").options[$("#s_to").selectedIndex].text; /* إشعار مباشر للفرع المستلم، لا يمر بلوحة الإدارة */
+    subRetry({ branchId: S.id, kind: "action", refId: "xt_" + tg, title: "", note: "[إشعار تحويل → " + tg + "] " + (SHEET.refId || ""), by, files: [{ data: cxProof(["إشعار تحويل ضيف", tn]) }] }).catch(() => {});
+  }
   if (r.ok) { const p = N(SHEET.pts), k = SHEET.kind; closeSheet(); toast(t("sent")); if (p >= 10 || k === "mission") CP.confetti(document.body); await load(); }
   else { b.disabled = false; b.textContent = t("send"); toast(errMsg(r)); if (r.error === "pin") logout(); }
 }
@@ -355,7 +359,13 @@ function checkRej() {
 function cxList() {
   if (!S || S.role !== "sales" || !D) return [];
   const cx = (CP.lgCfg(D).cx) || {}; let seen = []; try { seen = JSON.parse(localStorage.getItem("cp-cxack-" + S.id) || "[]"); } catch (e) {}
-  return Object.keys(cx).filter(k => cx[k].t === S.id && cx[k].d >= "2026-12-15" && cx[k].d >= CP.addDays(TD(), -2) && !seen.includes(k)).map(k => Object.assign({ k }, cx[k]));
+  const me = [S.id].concat(S.id === "b4" ? ["b8"] : []), min = CP.addDays(TD(), -2), ok = d => d >= "2026-12-15" && d >= min;
+  const xt = (D.entries || []).filter(e => me.some(m => e.refId === "xt_" + m) && e.status !== "rejected" && e.status !== "void" && ok(e.date) && e.date >= "2026-12-17");
+  const nXt = {}; xt.forEach(e => { const g = e.branchId + "|" + e.date; nXt[g] = (nXt[g] || 0) + 1; });
+  const out = []; xt.forEach(e => { if (!seen.includes(e.id)) out.push({ k: e.id, f: e.branchId, t: S.id, d: e.date, n: "تحويل ضيف", p: 0 }); });
+  const skip = Object.assign({}, nXt); /* ما وصل عبر الإشعار المباشر لا يُكرَّر من مسار لوحة الإدارة */
+  Object.keys(cx).filter(k => me.includes(cx[k].t) && ok(cx[k].d)).sort().forEach(k => { const g = cx[k].f + "|" + cx[k].d; if (skip[g] > 0) { skip[g]--; return; } if (!seen.includes(k)) out.push(Object.assign({ k }, cx[k], { t: S.id })); });
+  return out;
 }
 function coopBox() {
   const L = cxList(); if (!L.length) return "";
