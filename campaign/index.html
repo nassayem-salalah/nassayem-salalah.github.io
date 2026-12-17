@@ -150,6 +150,22 @@ bn: { title: "খতামুহা মিস্ক",
 };
 const t = k => (T[LANG] && T[LANG][k] !== undefined) ? T[LANG][k] : T.ar[k] !== undefined ? T.ar[k] : k;
 const errMsg = r => (T[LANG].err[r && r.error] || T.ar.err[r && r.error]) || t("err").net;
+
+/* إرسال متين: مهلة + إعادة محاولة مرتين، مع التأكد أن الطلب السابق لم يصل فعلاً قبل الإعادة (لا تكرار) */
+async function subRetry(payload, onWait) {
+  const t0 = Date.now() - 5000, td0 = TD(), ref = payload.kind === "own" ? "own" : payload.refId; let last = { ok: false };
+  for (let i = 0; i < 3; i++) {
+    if (i) {
+      if (onWait) onWait(i);
+      await new Promise(r => setTimeout(r, 3000));
+      const b = await Promise.race([CP.api("board", auth()).catch(() => null), new Promise(r => setTimeout(() => r(null), 40000))]);
+      if (b && b.ok && !b.minimal && (b.entries || []).some(e => e.branchId === payload.branchId && e.refId === ref && e.date === td0 && e.status !== "rejected" && e.status !== "void" && Date.parse(e.createdAt || 0) >= t0)) return { ok: true, recovered: true };
+    }
+    last = await Promise.race([CP.api("submit", auth(payload)).catch(() => ({ ok: false })), new Promise(r => setTimeout(() => r({ ok: false, timeout: 1 }), 60000))]);
+    if (last.ok || last.error) return last;
+  }
+  return last;
+}
 const L = (o, base) => o ? (o[base + "_" + LANG] || o[base + "_ar"] || o[base] || "") : "";
 const actName = a => a ? (a[LANG] || a.ar || "") : "";
 const bName = b => b ? (b["name_" + LANG] || b.name_ar) : "";
@@ -315,7 +331,7 @@ async function sendSheet() {
   if (!SHEET.files.length) return toast(t("photoFirst"));
   if (by) setName(by);
   const b = $("#s_go"); b.disabled = true; b.textContent = t("sending");
-  const r = await CP.api("submit", auth({ branchId: S.id, kind: SHEET.kind, refId: SHEET.refId, title, note, by, files: SHEET.files })).catch(() => ({ ok: false }));
+  const r = await subRetry(({ branchId: S.id, kind: SHEET.kind, refId: SHEET.refId, title, note, by, files: SHEET.files }), n => { b.textContent = "⏳ الخادم مشغول، نعيد المحاولة (" + n + "/2)…"; });
   if (r.ok) { const p = N(SHEET.pts), k = SHEET.kind; closeSheet(); toast(t("sent")); if (p >= 10 || k === "mission") CP.confetti(document.body); await load(); }
   else { b.disabled = false; b.textContent = t("send"); toast(errMsg(r)); if (r.error === "pin") logout(); }
 }
@@ -390,8 +406,8 @@ function bindCards() {
   document.querySelectorAll("[data-card]").forEach(b => b.onclick = async () => {
     if (S.pv || PV) return toast("معاينة: لا يُرسل");
     const k = b.dataset.card, nmx = { cj: "الجوكر", cs: "الدرع", cw: "قلب الخسارة" }[k]; if (!confirm(`تفعيل بطاقة «${nmx}» لمباراة اليوم؟ لا يمكن التراجع.`)) return;
-    b.disabled = true; const cv = document.createElement("canvas"); cv.width = 640; cv.height = 240; const g = cv.getContext("2d"); g.fillStyle = "#4b2a8a"; g.fillRect(0, 0, 640, 240); g.fillStyle = "#ffd98a"; g.font = "bold 34px Tajawal,sans-serif"; g.textAlign = "center"; g.fillText("تفعيل بطاقة " + nmx, 320, 100); g.fillStyle = "#fff"; g.font = "24px Tajawal,sans-serif"; g.fillText(TD(), 320, 160);
-    const r = await CP.api("submit", auth({ branchId: S.id, kind: "action", refId: k, title: "", note: "[بطاقة] " + nmx, by: NAME(), files: [{ data: cv.toDataURL("image/jpeg", .8) }] })).catch(() => ({ ok: false }));
+    b.disabled = true; b.textContent = "⏳ جارٍ التفعيل… قد يستغرق نصف دقيقة"; const cv = document.createElement("canvas"); cv.width = 640; cv.height = 240; const g = cv.getContext("2d"); g.fillStyle = "#4b2a8a"; g.fillRect(0, 0, 640, 240); g.fillStyle = "#ffd98a"; g.font = "bold 34px Tajawal,sans-serif"; g.textAlign = "center"; g.fillText("تفعيل بطاقة " + nmx, 320, 100); g.fillStyle = "#fff"; g.font = "24px Tajawal,sans-serif"; g.fillText(TD(), 320, 160);
+    const r = await subRetry(({ branchId: S.id, kind: "action", refId: k, title: "", note: "[بطاقة] " + nmx, by: NAME(), files: [{ data: cv.toDataURL("image/jpeg", .8) }] })).catch(() => ({ ok: false }));
     if (r.ok) { CP.confetti(document.body); toast("🎴 فُعّلت البطاقة"); await load(true); render(); } else { b.disabled = false; toast(errMsg(r)); }
   });
 }
@@ -406,8 +422,8 @@ function bindCoopBox() {
     let note = "";
     if (!ok) { note = (prompt({ ar: "اكتب سبب الرفض (لم نستلم / غير صحيح…)", en: "Reason for rejecting", bn: "প্রত্যাখ্যানের কারণ" }[LANG]) || "").trim(); if (note.length < 3) return toast(t("needRes") || "اكتب السبب"); }
     const base = { branchId: S.id, by: NAME() };
-    const r = ok ? await CP.api("submit", auth(Object.assign({ kind: "action", refId: "h9", title: "", note: `[🤝 ← ${x.f} ${nm(x.f)}] ✅ تأكيد استلام المساعدة: ${x.n}`, files: [{ data: cxProof(["تأكيد استلام مساعدة", nm(x.f) + " → " + nm(S.id)]) }] }, base))).catch(() => ({ ok: false }))
-      : await CP.api("submit", auth(Object.assign({ kind: "own", refId: "own", title: `❌ رفض استلام مساعدة من ${nm(x.f)}: ${note}`, note: `[رفض] ${x.n}`, files: [{ data: cxProof(["رفض استلام مساعدة", nm(x.f) + " → " + nm(S.id)]) }] }, base))).catch(() => ({ ok: false }));
+    const r = ok ? await subRetry((Object.assign({ kind: "action", refId: "h9", title: "", note: `[🤝 ← ${x.f} ${nm(x.f)}] ✅ تأكيد استلام المساعدة: ${x.n}`, files: [{ data: cxProof(["تأكيد استلام مساعدة", nm(x.f) + " → " + nm(S.id)]) }] }, base))).catch(() => ({ ok: false }))
+      : await subRetry((Object.assign({ kind: "own", refId: "own", title: `❌ رفض استلام مساعدة من ${nm(x.f)}: ${note}`, note: `[رفض] ${x.n}`, files: [{ data: cxProof(["رفض استلام مساعدة", nm(x.f) + " → " + nm(S.id)]) }] }, base))).catch(() => ({ ok: false }));
     if (r.ok || r.error === "cap" || r.error === "done") { let seen = []; try { seen = JSON.parse(localStorage.getItem("cp-cxack-" + S.id) || "[]"); } catch (e) {} try { localStorage.setItem("cp-cxack-" + S.id, JSON.stringify(seen.concat(k).slice(-100))); } catch (e) {} toast(ok ? t("sent") : "✅"); if (ok && r.ok) CP.confetti(document.body); await load(true); render(); } else toast(errMsg(r));
   };
   document.querySelectorAll("[data-cxok]").forEach(b => b.onclick = () => done(b.dataset.cxok, true));
