@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>شاشة الإدارة · ختامها مسك – نسائم صلالة</title>
+<link rel="stylesheet" href="cp-theme.css?v=28">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b1530;color:#fff;font-family:'Tajawal',system-ui,sans-serif;overflow:hidden;cursor:none}
+body{background:radial-gradient(ellipse at top,#16306a 0%,#0b1530 60%)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:1.6vh 3vw;font-size:2.2vh;opacity:.9}
+.top b{font-size:3vh;color:#ffd36b}
+.stage{height:82vh;padding:0 3vw;position:relative}
+.s{position:absolute;inset:0 3vw;display:none;animation:fi .6s}
+.s.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1{font-size:5.2vh;color:#ffd36b;margin-bottom:2vh}
+.foot{position:fixed;bottom:0;inset-inline:0;height:6vh;display:flex;align-items:center;justify-content:center;gap:1vw;font-size:1.9vh;opacity:.75}
+.dots{display:flex;gap:.7vw}.dots i{width:1.1vh;height:1.1vh;border-radius:50%;background:rgba(255,255,255,.3)}.dots i.on{background:#ffd36b}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vw;margin-bottom:2.4vh}
+.k{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:2vh;padding:2vh 1.4vw;text-align:center}
+.k small{display:block;font-size:2.2vh;opacity:.8}.k b{display:block;font-size:7vh;line-height:1.15;margin:.6vh 0}.k span{font-size:2vh;opacity:.7}
+table{width:100%;border-collapse:collapse;font-size:3vh}th{color:#ffd36b;text-align:center;padding:1.1vh;border-bottom:2px solid rgba(255,255,255,.25)}
+td{text-align:center;padding:1.1vh;border-bottom:1px solid rgba(255,255,255,.1)}td:first-child,th:first-child{text-align:start}
+.up{color:#5be08c;font-weight:800}.dn{color:#ff8a80;font-weight:800}
+.bar{height:2.6vh;border-radius:2vh;background:rgba(255,255,255,.12);overflow:hidden}.bar i{display:block;height:100%;border-radius:2vh}
+.br{display:grid;grid-template-columns:16vw 1fr 14vw;gap:1.4vw;align-items:center;font-size:2.8vh;margin:1.2vh 0}
+.m{display:grid;grid-template-columns:1fr 14vw 1fr;align-items:center;gap:1vw;background:rgba(255,255,255,.07);border-radius:2vh;padding:2vh 2vw;margin-bottom:1.8vh;font-size:3.4vh}
+.m .sc{text-align:center;font-size:6.4vh;font-weight:800;color:#ffd36b}.m .c{display:flex;align-items:center;gap:1vw}.m .c.r{justify-content:flex-end}
+.m small{display:block;font-size:2vh;opacity:.7}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:3vw}
+.card{background:rgba(255,255,255,.07);border-radius:2vh;padding:2.4vh 2vw}
+.win{border:.5vh solid #ffd36b;background:linear-gradient(90deg,rgba(255,211,107,.25),rgba(255,211,107,.05))}
+li{list-style:none;font-size:3vh;margin:1.4vh 0}
+.big{font-size:12vh;text-align:center}
+#login{position:fixed;inset:0;background:#0b1530;display:none;align-items:center;justify-content:center;flex-direction:column;gap:2vh;z-index:9;cursor:default}
+#login input{font-size:5vh;text-align:center;padding:1vh 2vw;border-radius:1.4vh;border:0;width:30vw;letter-spacing:1vw}
+#login button{font-size:3vh;padding:1.2vh 3vw;border-radius:1.4vh;border:0;background:#ffd36b;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="top"><div><b>🏛️ شاشة الإدارة</b> · حملة «ختامها مسك» · نسائم صلالة</div><div id="clk"></div></div>
+<div class="stage" id="stage"></div>
+<div class="foot"><div class="dots" id="dots"></div><span id="upd"></span></div>
+<div id="login"><h1>🔐 رمز الدخول</h1><p style="font-size:2.4vh;opacity:.8">يُدخل مرة واحدة ويُحفظ على هذا الجهاز</p><form id="pf" style="display:flex;flex-direction:column;gap:2vh;align-items:center"><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button>دخول</button></form><p id="lerr" style="color:#ff8a80;font-size:2.4vh"></p></div>
+<script src="cp-core.js?v=30"></script>
+<script src="cp-hub.js?v=14"></script>
+<script src="cp-league.js?v=25"></script>
+<script src="cp-weekly.js?v=22d"></script>
+<script>
+const $ = s => document.querySelector(s), f = v => Math.round(v).toLocaleString("en-US"), E = s => CP.esc(String(s == null ? "" : s));
+const ROTATE = 20000, REFRESH = 60000;
+let D = null, IDX = 0, PIN = localStorage.getItem("cp-tv-pin") || "", SL = [];
+const pcS = p => p == null ? "—" : `<span class="${p >= 0 ? "up" : "dn"}">${p >= 0 ? "▲ +" : "▼ "}${p.toFixed(1)}%</span>`;
+async function load() {
+  const r = await CP.api("admin", { role: "admin", id: "all", pin: PIN, by: "الشاشة" }).catch(() => ({ ok: false, error: "net" }));
+  if (r && r.ok) { D = r; $("#login").style.display = "none"; return true; }
+  if (r && (r.error === "pin" || r.error === "toomany")) { PIN = ""; localStorage.removeItem("cp-tv-pin"); showLogin(r.error === "toomany" ? "محاولات كثيرة، انتظر 10 دقائق" : "الرمز غير صحيح"); }
+  return false;
+}
+function showLogin(msg) { $("#login").style.display = "flex"; $("#lerr").textContent = msg || ""; $("#pin").focus(); }
+$("#pf").onsubmit = async e => { e.preventDefault(); const v = $("#pin").value.replace(/\D/g, ""); if (v.length < 4) return; PIN = v; if (await load()) { localStorage.setItem("cp-tv-pin", PIN); build(); } };
+const tdate = () => CP.today();
+function wkKey() { const td = tdate(), W = CPW.WEEKS; const w = W.find(x => td >= x.from && td <= x.to); return (w || W[W.length - 1]).k; }
+/* ---------- الشرائح ---------- */
+function sRevenue() {
+  const SS = CP.salesStats(D, tdate()), at = D.config.rep97_at ? ` · آخر تحديث للإيراد: ${E(D.config.rep97_at)}` : "";
+  const col = r => r.vsReq >= 1 ? "#5be08c" : r.vsReq >= .85 ? "#ffd36b" : "#ff8a80";
+  const rows = SS.rows.slice().sort((a, b) => b.pct - a.pct).map(r => `<div class="br"><b>${E(r.b.name_ar)}</b><div class="bar"><i style="width:${Math.min(100, r.pct * 100)}%;background:${col(r)}"></i></div><span>${f(r.cum)} / ${f(r.b.monthly)}</span></div>`).join("");
+  return `<h1>💰 التقدم نحو هدف الشهر</h1><div class="kp"><div class="k"><small>المحقق حتى أمس</small><b>${f(SS.cum)}</b><span>ر.ع (${(SS.pct * 100).toFixed(0)}% من ${f(SS.target)})</span></div><div class="k"><small>محجوز للأيام القادمة</small><b>${f(SS.secured)}</b><span>ر.ع</span></div><div class="k"><small>المتبقي لنحقق الهدف</small><b>${f(SS.needNew)}</b><span>ر.ع حجوزات جديدة</span></div><div class="k"><small>المطلوب يومياً</small><b>${f(SS.daily)}</b><span>ر.ع لـ ${SS.left} يوماً${at}</span></div></div>${rows}`;
+}
+function sMatches() {
+  const L = CPL.compute(D), td = tdate(), nm = id => E(CPL.clubName(D, L.by[id], "ar")), bn = id => E(L.by[id].name_ar), ic = id => ({ b1: "🐯", b2: "🦅", b3: "🦁", b4: "🛡️", b5: "☁️", b6: "🏔️", b7: "⭐", b8: "☄️" })[id] || "⚽";
+  if (L.finished) { const c = L.table[0]; return `<div class="big">🏆</div><h1 style="text-align:center">بطل الدوري الكبير</h1><h1 style="text-align:center;color:#fff;font-size:8vh">${ic(c.id)} ${nm(c.id)}</h1><p style="text-align:center;font-size:3.4vh">${c.pts} نقطة</p>`; }
+  const day = L.opened ? td : "2026-12-14", ms = L.matches.filter(m => m.date === day);
+  const head = L.opened ? `⚽ مباريات اليوم · الجولة ${L.curRound}` : "🏆 الدوري الكبير قريباً · الجولة الأولى";
+  const rest = L.ids.filter(id => !ms.some(m => m.a === id || m.b === id));
+  const evx = L.evs[day] ? CPL.evHtml(L, day, "ar").replace(/<div class="ev">/, `<div style="font-size:3vh;background:rgba(255,255,255,.12);border-radius:2vh;padding:1.2vh 2vh;margin:1vh 0">`) : "";
+  return `<h1>${head}</h1>${evx}${ms.map(m => `<div class="m"><div class="c"><span style="font-size:6vh">${ic(m.a)}</span><div><b>${nm(m.a)}</b></div></div><div class="sc">${m.played ? m.pa + " – " + m.pb : "VS"}${m.live ? `<small>جارية</small>` : ""}</div><div class="c r"><div style="text-align:end"><b>${nm(m.b)}</b></div><span style="font-size:6vh">${ic(m.b)}</span></div></div>`).join("")}${rest.length ? `<p style="font-size:2.6vh;opacity:.8;margin-top:1vh">😴 يستريح اليوم: ${rest.map(nm).join("، ")}</p>` : ""}`;
+}
+function sTable() {
+  const L = CPL.compute(D), nm = id => E(CPL.clubName(D, L.by[id], "ar"));
+  if (!L.opened) return sTeams();
+  return `<h1>📊 ترتيب الدوري الكبير</h1><table><tr><th>#</th><th>النادي</th><th>لعب</th><th>فوز</th><th>تعادل</th><th>خسارة</th><th>النقاط</th></tr>${L.table.map((s, i) => `<tr ${i === 0 ? 'style="color:#ffd36b;font-weight:800"' : ""}><td>${["🥇", "🥈", "🥉"][i] || i + 1}</td><td>${nm(s.id)}</td><td>${s.pl}</td><td>${s.w}</td><td>${s.d}</td><td>${s.l}</td><td><b>${s.pts}</b></td></tr>`).join("")}</table>`;
+}
+function sWeek() {
+  const wk = wkKey(), d = CPW.data(D, wk), rs = d.rows.slice().sort((a, b) => b.r - a.r), gp = d.prevOK && d.tot.p ? (d.tot.r - d.tot.p) / d.tot.p * 100 : null, gn = d.tot.n ? (d.tot.r - d.tot.n) / d.tot.n * 100 : null;
+  return `<h1>📈 أداء الأسبوع · ${E(d.w.ar)}${d.partial ? " (حتى أمس)" : ""}</h1><table><tr><th>الفرع</th><th>الأسبوع</th><th>السابق</th><th>%</th><th>نوفمبر</th><th>%</th></tr>${rs.map(q => `<tr><td>${E(q.b.name_ar)}</td><td><b>${f(q.r)}</b></td><td>${d.prevOK ? f(q.p) : "—"}</td><td>${pcS(q.gp)}</td><td>${f(q.nov)}</td><td>${pcS(q.gn)}</td></tr>`).join("")}<tr style="font-weight:800;color:#ffd36b"><td>الإجمالي</td><td>${f(d.tot.r)}</td><td>${d.prevOK ? f(d.tot.p) : "—"}</td><td>${pcS(gp)}</td><td>${f(d.tot.n)}</td><td>${pcS(gn)}</td></tr></table>`;
+}
+function sTeams() {
+  const d = CPW.data(D, wkKey()), tn = q => E(q.t.name);
+  return `<h1>🏅 ترتيب الفرق والنقاط · ${E(d.w.ar)}</h1><div class="two"><div>${d.teamPts.map((q, i) => `<div class="card ${i === 0 ? "win" : ""}" style="margin-bottom:1.6vh"><div style="font-size:${i === 0 ? 4.4 : 3.4}vh;font-weight:800">${["🥇", "🥈", "🥉"][i] || ""} ${i === 0 ? "🏆 " : ""}${tn(q)} — ${f(q.p)} نقطة</div><div style="opacity:.8;font-size:2.4vh;margin-top:.6vh">${q.bs.map(b => E(b.name_ar)).join(" · ")}</div></div>`).join("")}<p style="opacity:.6;font-size:2vh">نقاط الفريق = متوسط نقاط فروعه</p></div><div class="card"><h1 style="font-size:3.6vh">أعلى الفروع نقاطاً</h1><ul>${d.pts.slice(0, 6).map((q, i) => `<li>${["🥇", "🥈", "🥉"][i] || i + 1 + "."} ${E(q.b.name_ar)} — <b>${f(q.p)}</b> نقطة</li>`).join("")}</ul></div></div>`;
+}
+function sEng() {
+  const td = tdate(), brs = D.branches.filter(b => String(b.active) !== "0"), act = {}; (D.actions || []).forEach(a => act[a.id] = a);
+  const live = e => e.status === "ok" || e.status === "pending", isAuto = e => { const a = act[e.refId]; return (a && a.cat === "auto") || /^c_/.test(e.refId || ""); };
+  const days = CP.range(CP.addDays(td, -7), CP.addDays(td, -1)).map(d => { const es = (D.entries || []).filter(e => e.date === d && live(e) && !isAuto(e)), n = new Set(es.map(e => e.branchId)).size; return { d, idx: Math.round(n / brs.length * 100), total: es.length }; });
+  const col = v => v >= 70 ? "#5be08c" : v >= 40 ? "#ffd36b" : "#ff8a80";
+  const avg = days.length ? Math.round(days.reduce((s, x) => s + x.idx, 0) / days.length) : 0;
+  return `<h1>📡 مؤشر التفاعل والنشاط · آخر 7 أيام</h1><p style="font-size:2.6vh;opacity:.85;margin-bottom:2vh">نسبة الفروع التي سجّلت مبادرة أو مهمة في اليوم · المتوسط <b style="color:${col(avg)};font-size:4vh">${avg}</b></p><div style="display:flex;align-items:flex-end;gap:2vw;height:48vh">${days.map(x => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><b style="font-size:3.4vh">${x.idx}</b><div style="width:100%;max-width:9vw;height:${Math.max(2, x.idx)}%;background:${col(x.idx)};border-radius:1vh 1vh 0 0"></div><small style="margin-top:1vh;font-size:2.2vh;text-align:center">${CP.dayName(x.d, "ar")}<br>${CP.short(x.d)}</small></div>`).join("")}</div>`;
+}
+const SLIDES = [sRevenue, sMatches, sTable, sWeek, sTeams, sEng];
+function build() {
+  if (!D) return;
+  SL = SLIDES.map(fn => { try { return fn(); } catch (e) { console.error(fn.name, e); return ""; } }).filter(Boolean);
+  $("#stage").innerHTML = SL.map((h, i) => `<div class="s ${i === IDX % SL.length ? "on" : ""}">${h}</div>`).join("");
+  $("#dots").innerHTML = SL.map((_, i) => `<i class="${i === IDX % SL.length ? "on" : ""}"></i>`).join("");
+  const at = D.config.rep97_at; $("#upd").textContent = "تحديث الشاشة " + new Date().toLocaleTimeString("ar-OM", { hour: "2-digit", minute: "2-digit" });
+}
+function show(i) { IDX = (i + SL.length) % SL.length; document.querySelectorAll(".s").forEach((e, k) => e.classList.toggle("on", k === IDX)); document.querySelectorAll("#dots i").forEach((e, k) => e.classList.toggle("on", k === IDX)); }
+setInterval(() => { if (SL.length) show(IDX + 1); }, ROTATE);
+setInterval(async () => { if (PIN && await load()) build(); }, REFRESH);
+setInterval(() => { $("#clk").textContent = new Date().toLocaleString("ar-OM", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }); }, 1000);
+document.addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(IDX + 1); else if (e.key === "ArrowRight") show(IDX - 1); });
+document.addEventListener("click", () => { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); });
+(async () => { try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (e) { }
+  if (PIN && await load()) build(); else showLogin(); })();
+</script>
+</body>
+</html>
