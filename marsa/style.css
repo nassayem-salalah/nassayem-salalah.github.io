@@ -1,0 +1,24 @@
+:root{--navy:#0b2a5b;--navy2:#123a7a;--gold:#f5b301;--bg:#f4f6fb;--ink:#14213d;--mut:#6b7794;--r:20px}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);direction:rtl;line-height:1.6}
+.trial{background:var(--gold);color:#3b2a00;text-align:center;font-weight:800;font-size:13px;padding:6px}
+.hero{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:26px 18px 70px}
+.in{max-width:980px;margin:auto}
+.hero .row{display:flex;align-items:center;gap:14px}
+.hero img{height:54px;background:#fff;border-radius:14px;padding:6px}
+.hero h1{font-size:24px}.hero p{opacity:.8;font-size:14px}
+main{max-width:980px;margin:-44px auto 40px;padding:0 14px}
+.sec{font-size:15px;font-weight:800;color:var(--navy);margin:22px 4px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tile{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:var(--r);padding:18px;box-shadow:0 8px 24px rgba(11,42,91,.08);border:1px solid #e6ebf5;transition:.2s;position:relative}
+.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(11,42,91,.14)}
+.tile .ic{font-size:30px}.tile b{display:block;font-size:16px;margin-top:6px}.tile span{color:var(--mut);font-size:13px}
+.tile.soon{opacity:.6;pointer-events:none}
+.tile .tg{position:absolute;top:12px;left:12px;font-size:11px;font-weight:800;background:#eef2fb;color:var(--navy);border-radius:99px;padding:2px 9px}
+.tile.live .tg{background:#e3f6ea;color:#12713a}
+.tile.ns{border-top:4px solid var(--gold)}
+.bl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.bl div{border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 6px 16px rgba(11,42,91,.08);font-size:13px;font-weight:700;text-align:center}
+.bl img{width:100%;height:84px;object-fit:cover;display:block}.bl div span{display:block;padding:6px}
+.sw{display:flex;gap:8px;margin:14px 0 0}.sw a{background:#ffffff22;color:#fff;text-decoration:none;border-radius:99px;padding:6px 14px;font-weight:800;font-size:13px}.sw a.on{background:var(--gold);color:var(--navy)}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:10px}
