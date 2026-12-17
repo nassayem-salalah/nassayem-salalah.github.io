@@ -50,7 +50,7 @@ body.sk-w3 .nav button.on{background:#0b2a5b;color:#f5b301}
 <div id="app"></div>
 <script src="cp-core.js?v=30"></script>
 <script src="cp-hub.js?v=13"></script>
-<script src="cp-league.js?v=35"></script>
+<script src="cp-league.js?v=36"></script>
 <script src="cp-weekly.js?v=22d"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
@@ -120,7 +120,7 @@ function wkBanner(SS) {
 function engData(wk) {
   const td = TD(), brs = D.branches.filter(b => String(b.active) !== "0"), W = CPH.WEEKS, w = W.find(x => x.k === wk) || W[1];
   const act = {}; (D.actions || []).forEach(a => act[a.id] = a);
-  const live = e => e.status === "ok" || e.status === "pending", isAuto = e => { const a = act[e.refId]; return (a && a.cat === "auto") || /^c_/.test(e.refId || ""); };
+  const live = e => e.status === "ok" || e.status === "pending", isAuto = e => { const a = act[e.refId]; return (a && a.cat === "auto") || /^c_/.test(e.refId || "") || CPL.SYS(e.refId); };
   const days = CP.range(w.from, w.to).map(d => {
     const past = d <= td, ents = (D.entries || []).filter(e => e.date === d && live(e) && !isAuto(e));
     const reqM = (D.missions || []).filter(m => m.date === d && N(m.active) !== 0 && N(m.required) === 1 && (m.scope === "all" || !m.scope));

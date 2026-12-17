@@ -45,7 +45,7 @@
 </script>
 <script src="cp-core.js?v=30"></script>
 <script src="cp-hub.js?v=13"></script>
-<script src="cp-league.js?v=35"></script>
+<script src="cp-league.js?v=36"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -222,7 +222,7 @@ const teamOf = id => D.teams.find(x => x.id === id);
 const myTeamId = () => S ? (S.role === "sales" ? (branchOf(S.id) || {}).teamId : S.role === "sup" ? S.id : "") : "";
 const actsAll = () => D.actions.filter(a => N(a.active) !== 0 || a.active === "").sort((a, b) => N(a.order) - N(b.order));
 const HIDE = ["o1", "o3", "o5", "o7", "x3"]; // مراسلة العملاء كلها صارت من صفحة «عملائي» (تلقائية)، ويبقى الاتصال
-const acts = () => actsAll().filter(a => a.cat !== "auto" && !HIDE.includes(a.id));
+const acts = () => actsAll().filter(a => a.cat !== "auto" && !HIDE.includes(a.id) && !CPL.SYS(a.id));
 const TD = () => D.today || CP.today();
 const mainMission = d => CP.missionOf(D, d || TD());
 const myEntries = () => ((MINE && MINE.entries) || D.entries || []).filter(e => e.branchId === S.id && !/^xt_/.test(e.refId || ""));

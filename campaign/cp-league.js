@@ -2,6 +2,7 @@
 (function () {
   const START = "2026-12-14", BASE_FROM = "2026-11-30", BASE_TO = "2026-12-13", CAP_SCORE = 1.5;
   const FULL_DEFAULT = ["b7"], MERGE_DEFAULT = { b8: "b4" }, STABLE_TOL = 0.05, STABLE_BONUS = 0.03, MIN_REV = 15, CAP_G = 1, DRAW_G = 0.02, CAP_INIT = Infinity, CAP_COOP = Infinity, REST_MIN = 10;
+  const SYS = id => /^(cj|cs|cw|v1)$/.test(id || "") || /^xt_/.test(id || ""); /* بنود نظامية: لا تُحسب نقاطاً ولا تظهر في قوائم المبادرات */
   const COOP_IDS = Array.from({ length: 40 }, (_, i) => "h" + (i + 1));
   const N = v => (typeof CP !== "undefined" ? CP.num(v) : Number(v) || 0), E = s => CP.esc(String(s == null ? "" : s));
   const CLUB = {
@@ -92,7 +93,7 @@
     (D.entries || []).forEach(e => {
       if (!live(e) || !e.date) return; const id = e.refId; let cat;
       if (COOP_IDS.includes(id)) cat = "coop"; else if (act[id]) cat = act[id].cat === "coop" ? "coop" : act[id].cat; else if (/^c_/.test(id || "")) cat = "auto"; else cat = "init";
-      if (cat === "book" || (cat === "auto" && id !== "c_list10")) return; /* التواصل مع 10 عملاء يدخل في التنشيط */ const k = mergeOf(e.branchId) + "|" + e.date, p = N(e.pts);
+      if (SYS(id) || cat === "book" || (cat === "auto" && id !== "c_list10")) return; /* التواصل مع 10 عملاء يدخل في التنشيط */ const k = mergeOf(e.branchId) + "|" + e.date, p = N(e.pts);
       /* المبادرة نفسها تُحسب كل مرة تُسجَّل وتُعتمد في اليوم */
       if (cat === "coop") coop[k] = (coop[k] || 0) + p * ((CXM[e.id] && HELP.includes(CXM[e.id].t)) ? 2 : 1); else init[k] = (init[k] || 0) + p;
     });
@@ -171,7 +172,7 @@
   function cfg_help(D) { return CP.lgCfg(D).help || ["b1", "b6"]; }
   function rdata(D, L, lang, opt) {
     const q = RTX[lang] || RTX.ar, td = L.td, wkE = (opt.entries || []).filter(e => e.date >= START && e.status !== "rejected"), es = wkE.filter(e => e.date === td), st = {}; es.forEach(e => { if (st[e.refId] !== "ok") st[e.refId] = e.status; });
-    const m = CP.multOf(D, td), list = (opt.acts || []).filter(a => a.cat !== "book" && a.cat !== "auto"), isC = a => COOP_IDS.includes(a.id) || a.cat === "coop";
+    const m = CP.multOf(D, td), list = (opt.acts || []).filter(a => a.cat !== "book" && a.cat !== "auto" && !SYS(a.id)), isC = a => COOP_IDS.includes(a.id) || a.cat === "coop";
     return { q, es, wkE, st, m, act: list.filter(a => !isC(a)), coop: list.filter(isC), tot: (arr, ids) => arr.filter(e => ids.includes(e.refId)).reduce((z, e) => z + N(e.pts), 0) };
   }
   function rounds(D, L, my, lang, opt) {
@@ -274,7 +275,7 @@
     const relDays = CP.range(START, CP.addDays(L.td, -1)).filter(d => L.matches.some(m => m.date === d)), relCard = `<div class="card" style="border:2px solid #f2b544"><h2>🖼️ بوسترات الدوري التلقائية</h2><p class="mut" style="line-height:1.9">بوستر «مباريات اليوم» وبوستر «نتائج أمس» بهوية الحملة، يتعبآن تلقائياً من بيانات الدوري ويمكن تحميلهما كصورة للنشر.</p><a class="btn" style="text-decoration:none;display:inline-block" id="lgposters" href="posters.html?v=7" target="_blank" rel="noopener">🖼️ فتح البوسترات</a></div><div class="card" style="border:2px solid #17c3d4"><h2>📣 إطلاق وعرض النتائج للشباب</h2><p class="mut" style="line-height:1.9">نتائج أي يوم لا تظهر للشباب أبداً حتى تراجعها وتضغط «إطلاق». أنت ترى النتائج هنا دائماً للمراجعة.</p>${relDays.length ? relDays.map(d => { const on = !!(g.rel || {})[d]; return `<p style="margin:6px 0"><b>${CP.dayName(d, "ar")} ${CP.short(d)}</b> — ${on ? "✅ أُطلقت للشباب" : "🔒 لم تُطلق"} <button class="btn sm ${on ? "sec" : ""}" data-lgrel="${d}" data-to="${on ? 0 : 1}">${on ? "↩️ إخفاء النتائج" : "📣 إطلاق وعرض النتائج"}</button></p>`; }).join("") : `<p class="mut">لا توجد أيام منتهية بعد.</p>`}</div>`;
     const openCard = `<div class="card" style="border:2px solid ${isOpen ? "#2fa65a" : "#d9534f"}"><h2>${isOpen ? "🟢 الدوري مفتوح لكل الفروع" : "🔒 الدوري مغلق للشباب"}</h2><p class="mut" style="line-height:1.9">${isOpen ? "الشباب يرون الآن الدوري كاملاً من الصفحة الرئيسية." : "الشباب يرون «ينتظر إشارة البداية». لا يفتح تلقائياً أبداً؛ يفتح فقط عندما تضغط الزر."}</p><p><button class="btn" id="lgopen" style="${isOpen ? "background:#a33" : "background:#2a8f4f"}">${isOpen ? "🔒 إغلاق الدوري" : "🚀 فتح الدوري للكل"}</button> <span id="lgomsg" class="mut"></span></p>${logT ? `<h4 style="margin:12px 0 4px">سجل الفتح والإغلاق</h4><table class="lgtb"><tr><th>الإجراء</th><th>الوقت</th><th>بواسطة</th></tr>${logT}</table>` : `<p class="mut"><small>لا يوجد سجل بعد.</small></p>`}</div>`;
     const fx = L.rounds.map((ms, i) => `<tr><td>${i + 1}</td><td>${CP.dayName(dates[i], "ar")} ${CP.short(dates[i])}</td><td>${ms.map(([a, b]) => `${clubIc(L.by[a])} ${E(bName(L.by[a], "ar"))} × ${E(bName(L.by[b], "ar"))} ${clubIc(L.by[b])}`).join("<br>")}</td></tr>`).join("");
-    const actsAll = (D.actions || []).filter(a => a.cat !== "auto" && a.cat !== "book" && !COOP_IDS.includes(a.id) && String(a.active) !== "0");
+    const actsAll = (D.actions || []).filter(a => a.cat !== "auto" && a.cat !== "book" && !SYS(a.id) && !COOP_IDS.includes(a.id) && String(a.active) !== "0");
     const catN = { out: "التواصل", b2b: "الشركات", mkt: "النشر والتسويق", guest: "الضيوف", ready: "الجاهزية" }, byC = {}; actsAll.forEach(a => (byC[a.cat] = byC[a.cat] || []).push(a));
     const coopLive = COOP_IDS.map(id => (D.actions || []).find(a => a.id === id)).filter(Boolean), coopSeed = (CP.seedActions || []).filter(a => COOP_IDS.includes(a.id)), coopRows = coopSeed.length ? coopSeed : coopLive;
     const catalog = `<div class="card"><h2>📚 ما الذي يحسبه الدوري؟ (التنشيط والتعاون)</h2>
@@ -337,7 +338,7 @@
   async function syncCoop(D, A) {
     if (SYNCING || !D || !D.entries) return;
     if (!window.__xtDone) { window.__xtDone = 1; /* بنود إشعار التحويل المباشر: تُنشأ مرة واحدة إذا لم تكن موجودة */
-      const have = new Set((D.actions || []).map(a => a.id)); (D.branches || []).forEach(b => { const id = "xt_" + b.id; if (/^b\d+$/.test(b.id) && !have.has(id)) A("upsert", { table: "Actions", row: { id, ic: "📨", ar: "إشعار تحويل ضيف إلى " + b.name_ar, en: "Referral notice", bn: "", pts: 0, cap: 0, cat: "auto", proof: "img", active: 1, order: 998 } }).catch(() => {}); }); }
+      const have = new Set((D.actions || []).map(a => a.id)); (D.branches || []).forEach(b => { const id = "xt_" + b.id; if (/^b\d+$/.test(b.id) && !have.has(id)) A("upsert", { table: "Actions", row: { id, ic: "📨", ar: "إشعار تحويل ضيف إلى " + b.name_ar, en: "Referral notice", bn: "", pts: 0, cap: 0, cat: "ready", proof: "img", active: 1, order: 998 } }).catch(() => {}); }); }
     const g = CP.lgCfg(D), cx = {}, from = "2026-12-15"; /* بداية الإشعارات الإلزامية */
     const act = {}; (D.actions || []).forEach(a => act[a.id] = a);
     D.entries.forEach(e => { if (e.status === "rejected" || e.status === "void" || !e.date || e.date < from) return; const a = act[e.refId]; if (!(COOP_IDS.includes(e.refId) || (a && a.cat === "coop"))) return;
@@ -394,5 +395,5 @@
     <div class="card"><h3>💰 نمو الإيراد مقابل أساس كل نادٍ</h3><div class="tw"><table class="lgtb">${hd}${t2}</table></div></div>
     <div class="card"><h3>📋 ملخص الأندية</h3><div class="tw"><table class="lgtb"><tr><th>النادي</th><th>أساس الإيراد اليومي</th><th>لعب</th><th>فوز / تعادل / خسارة</th><th>نقاط الراحة</th><th>النقاط</th></tr>${t3}</table></div></div>`;
   }
-  window.CPL = { overview, followL, EVT, evHtml, compute, screen, bind, rules, admin, adminBind, syncCoop, TX, COOP_IDS, clubName };
+  window.CPL = { SYS, overview, followL, EVT, evHtml, compute, screen, bind, rules, admin, adminBind, syncCoop, TX, COOP_IDS, clubName };
 })();
