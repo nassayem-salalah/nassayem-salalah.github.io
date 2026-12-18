@@ -27,7 +27,11 @@
     nestoId: "b7",          // الفرع المؤجّر شهرياً بالكامل
     nestoMin: 300,          // الحد الأدنى لقيمة الإحالات (ر.ع) لاحتساب نمو/زخم نستو
     nestoOk: 0,             // اعتماد المدير لقاعدة نستو (وضاح فقط)
-    open: 0                 // فتح للموظفين (مقفل حتى تضغطه الإدارة)
+    open: 0,                // فتح للموظفين (مقفل حتى تضغطه الإدارة)
+    debtAmt: 20,            // حافز تحصيل المديونية (ر.ع)
+    debtPct: 70,            // ... إذا صفّى هذه النسبة % فأكثر من مديونية أول الشهر
+    lateAmt: 10,            // حافز إضافي للمتأخرين (ر.ع)
+    latePct: 50             // ... إذا صفّى هذه النسبة % فأكثر من مديونية العملاء المتأخرين
   };
 
   /* ---------------- أدوات الأشهر ---------------- */
@@ -126,6 +130,24 @@
     return Math.min(1, n / daysIn(m));
   }
 
+  /** المديونية: قائمة أول الشهر (open) مقابل آخر رصيد مرفوع (cur). العميل غير الموجود في cur = صفّى كامل مديونيته.
+   *  pick(row) يحدد الأسطر المحسوبة (فرع، أو موظف داخل فرع). يرجع null إذا لا توجد أسطر. */
+  function debtStats(S, m, pick) {
+    const d = (S.debt || {})[m]; if (!d || !(d.open || []).length) return null;
+    const key = x => x.b + "|" + String(x.c).trim(), cur = {}; (d.cur || d.open).forEach(x => cur[key(x)] = (cur[key(x)] || 0) + num(x.a));
+    const G = { open: 0, left: 0, oopen: 0, oleft: 0, late: [] }, used = {};
+    d.open.forEach(x => { const k = key(x), avail = Math.max(0, (cur[k] || 0) - (used[k] || 0)), left = Math.min(num(x.a), avail); used[k] = (used[k] || 0) + left;
+      if (pick && !pick(x)) return; G.open += num(x.a); G.left += left; if (num(x.o)) { G.oopen += num(x.a); G.oleft += left; if (left > 0) G.late.push({ c: x.c, a: num(x.a), left }); } });
+    if (!G.open) return null;
+    G.pct = (G.open - G.left) / G.open; G.opct = G.oopen ? (G.oopen - G.oleft) / G.oopen : 0; G.idx = G.oopen ? (2 * G.opct + G.pct) / 3 : G.pct; return G;
+  }
+  /** مديونية موظف: أسطره بالاسم إن وُجدت في عمود «الموظف» لفرعه، وإلا كل مديونية الفرع */
+  function staffDebt(S, s, m) {
+    const d = (S.debt || {})[m]; if (!d || !(d.open || []).length) return null;
+    const nm = String(s.name || "").trim(), mine = nm && d.open.some(x => x.b === s.branchId && String(x.e || "").trim() === nm);
+    return debtStats(S, m, x => x.b === s.branchId && (!mine || String(x.e || "").trim() === nm));
+  }
+
   const r3 = x => Math.round(x * 1000) / 1000;
   const sumItems = it => Object.values(it).reduce((s, v) => s + num(v), 0);
 
@@ -146,8 +168,10 @@
       const tq = qtyOf(tasks), tAmt = r3(tq * taskVal);
       if (!x || f === 0) return { s, x, factor: f, items: {}, tasks: tq, taskAmt: tAmt, gross: tAmt, held: 0, total: tAmt, payable: x ? x.payable : false };
       const items = {}; Object.keys(x.items).forEach(k => items[k] = r3(x.items[k] * f));
-      const held = r3(x.held * f), gross = r3(x.base * f + tAmt), total = r3(gross - held);
-      return { s, x, factor: f, items, tasks: tq, taskAmt: tAmt, gross, held, total, payable: x.payable };
+      const debt = staffDebt(S, s, m), dHit = !!(debt && debt.pct * 100 >= num(c.debtPct) - 1e-9), lHit = !!(debt && debt.oopen > 0 && debt.opct * 100 >= num(c.latePct) - 1e-9);
+      items.debt = dHit ? r3(num(c.debtAmt) * f) : 0; items.late = lHit ? r3(num(c.lateAmt) * f) : 0;
+      const held = r3(x.held * f), gross = r3(x.base * f + items.debt + items.late + tAmt), total = r3(gross - held);
+      return { s, x, factor: f, items, tasks: tq, taskAmt: tAmt, gross, held, total, payable: x.payable, debt, debtHits: { debt: dHit, late: lHit } };
     });
     const expected = r3(staff.reduce((t, r) => t + r.total, 0));
     const payNow = r3(staff.filter(r => r.payable).reduce((t, r) => t + r.total, 0));
@@ -198,6 +222,30 @@
     return { cfg: Object.assign({}, DEFAULTS), branches: brs, hist, tgt, col, nesto, staff, ent, chal, paid: {}, ali: {}, audit: [] };
   }
 
-  const ST = { DEFAULTS, num, has, addMonth, monthNo, daysIn, monthsBetween, monthName, cfgOf, inPrevSeason, challengeMin, targetHit, streakAt, branchCalc, staffFactor, compute, statement, demoState, topBranches };
+  /** شاشة الموظف: لكل فرع، تقدّم كل موظف فيه فقط (بدون أسماء عملاء أو أرقام فروع أخرى).
+   *  ينشرها المدير في st_pub، والخادم يرسل لكل فرع جزءه فقط. */
+  function staffView(S, m, today) {
+    const c = cfgOf(S), R = compute(S, m), out = {};
+    const dim = daysIn(m), cur = today && String(today).slice(0, 7) === m ? Number(String(today).slice(8, 10)) : 0;
+    const left = cur ? Math.max(1, dim - cur + 1) : (today && String(today).slice(0, 7) < m ? dim : 0);
+    R.staff.forEach(r => {
+      const x = r.x, b = r.s.branchId, have = x.rev || 0, f = r.factor;
+      const gGrowth = x.isNesto ? undefined : (x.season ? Math.max(x.prev || 0, x.ly || 0) : (x.ly || 0)) + 1;
+      const gMom = x.isNesto ? undefined : Math.max(x.tgt || 0, x.prev || 0, x.ly || 0, x.pp || 0) + 1;
+      const lv = (k, goal) => ({ k, ok: !!x.hits[k], amt: r3(num(c[{ target: "lvlTarget", growth: "lvlGrowth", momentum: "lvlMomentum" }[k]]) * f),
+        goal: goal ? Math.round(goal) : 0, gap: goal ? Math.max(0, Math.round(goal - have)) : 0, daily: goal && left ? Math.round(Math.max(0, goal - have) / left) : 0 });
+      const ad = (k, minK) => ({ k, ok: !!x.hits[k], have: x.counts[k], need: num(c[minK]), amt: r3(num(c.addon) * f) });
+      const d = r.debt, dv = d ? { pct: Math.round(d.pct * 100), goal: num(c.debtPct), ok: r.debtHits.debt, amt: r3(num(c.debtAmt) * f),
+        gap: Math.max(0, Math.round(d.open * num(c.debtPct) / 100 - (d.open - d.left))),
+        late: d.oopen ? { pct: Math.round(d.opct * 100), goal: num(c.latePct), ok: r.debtHits.late, amt: r3(num(c.lateAmt) * f), gap: Math.max(0, Math.round(d.oopen * num(c.latePct) / 100 - (d.oopen - d.oleft))) } : null } : null;
+      (out[b] = out[b] || []).push({ id: r.s.id, name: r.s.name, total: r.total, payable: !!r.payable, held: r.held, rev: Math.round(have), isNesto: !!x.isNesto, left,
+        levels: x.isNesto ? [] : [lv("target", x.tgt), lv("growth", gGrowth), lv("momentum", gMom)],
+        adds: [ad("reviews", "minReviews"), ad("inits", "minInits"), ad("field", "minField")],
+        team: !!x.hits.team, streak: { n: x.streak.count, of: x.streak.N }, debt: dv, col: x.col === undefined ? null : Math.round(x.col * 100), colMin: num(c.collect) });
+    });
+    return { m, at: today || "", b: out };
+  }
+
+  const ST = { DEFAULTS, num, has, addMonth, monthNo, daysIn, monthsBetween, monthName, cfgOf, inPrevSeason, challengeMin, targetHit, streakAt, branchCalc, staffFactor, compute, statement, demoState, topBranches, debtStats, staffDebt, staffView };
   if (typeof module !== "undefined" && module.exports) module.exports = ST; else root.ST = ST;
 })(typeof window !== "undefined" ? window : globalThis);
