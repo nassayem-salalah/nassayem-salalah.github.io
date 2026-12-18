@@ -171,4 +171,22 @@ t("الجاهزية: تكشف الناقص (إيراد السنة السابقة
   assert.ok(ST.readiness(S, "2027").every(x => x.ok));
 });
 
+t("التوقع: بنفس سرعة الشهر وسرعة آخر أسبوع، والمطلوب يومياً", () => {
+  const S = base(); S.tgt["2027-01"] = { a: 3100, b: 1000 }; S.hist.a = { "2027-01": 1000 }; S.hist.b = { "2027-01": 0 };
+  S.snap = { "2027-01": { "2027-01-03": { a: 100, b: 0 } } };
+  const F = ST.forecast(S, "2027-01", 10), a = F.rows.find(x => x.b.id === "a");
+  assert.strictEqual(a.pace, 100); assert.strictEqual(a.proj, 3100); assert.strictEqual(a.need, 100); // (3100-1000)/21
+  assert.strictEqual(a.recent, 129); assert.strictEqual(a.projRecent, Math.round(1000 + 900 / 7 * 21));
+  assert.strictEqual(F.rows.some(x => x.b.id === "n"), false); assert.strictEqual(F.totals.tgt, 4100); assert.strictEqual(F.refDay, 3);
+  assert.strictEqual(ST.forecast(S, "2027-01", 2).totals.projRecent, null); // لا لقطة قبل 5 أيام
+});
+t("كل الأسابيع: تراكمي وإضافة كل أسبوع من اللقطات، والحالي من إيراد اليوم", () => {
+  const S = base(); S.tgt["2027-01"] = { a: 2000, b: 2000 }; S.hist.a = { "2027-01": 1500 }; S.hist.b = { "2027-01": 500 };
+  S.snap = { "2027-01": { "2027-01-06": { a: 300, b: 100 }, "2027-01-07": { a: 400, b: 100 }, "2027-01-14": { a: 900, b: 300 } } };
+  const W = ST.weekView(S, "2027-01", 18).weeks;
+  assert.deepStrictEqual(W.map(w => w.st), ["done", "done", "now", "next"]);
+  assert.deepStrictEqual(W.map(w => w.cum), [500, 1200, 2000, null]); assert.deepStrictEqual(W.map(w => w.add), [500, 700, 800, null]);
+  assert.strictEqual(W[2].pct, 0.5); assert.strictEqual(W[3].to, 31);
+});
+
 console.log(`\n${pass} اختبارات ناجحة`);
