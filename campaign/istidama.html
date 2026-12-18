@@ -91,6 +91,18 @@ details.full{margin-top:14px;background:#fff;border:1px solid var(--line);border
 details.lt{margin-top:6px;font-size:13px}details.lt summary{cursor:pointer;color:#9a6400;font-weight:800}
 .calc1 input[type=range]{width:100%;accent-color:var(--p2);margin:8px 0}.cl{font-size:15px}.marks{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
 .top3{list-style:none;padding:0;display:grid;gap:6px}.top3 li{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 12px}.top3 li span{font-size:22px}.top3 li small{color:var(--mut)}.top3 li em{margin-inline-start:auto;font-style:normal;font-weight:800;color:var(--p)}
+/* خطة 2027 */
+.rdy{display:grid;gap:6px}.rdy .ri{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.rdy .ri>span{font-size:20px;flex:none}.rdy .ri div{flex:1;min-width:0}.rdy .ri small{display:block;color:var(--mut);font-size:12px}.rdy .ri.ok{border-color:#b9e0c8;background:#f3fbf6}
+.rdyb{display:flex;gap:10px;align-items:center;background:linear-gradient(90deg,#1f3b4d,#2f6f73);color:#fff;border-radius:14px;padding:10px 14px;margin:0 0 12px;width:100%;border:0;font:inherit;text-align:start;cursor:pointer}
+.rdyb b{font-size:15px}.rdyb small{opacity:.85;margin-inline-start:auto}
+.ym{border-collapse:separate;border-spacing:3px;width:100%;font-size:12.5px}.ym th{font-weight:800;color:#34454f;padding:4px;text-align:center;white-space:nowrap}.ym th.b{text-align:start}
+.ym td{text-align:center;border-radius:8px;padding:6px 2px;min-width:34px;font-weight:800}.ym td.b{text-align:start;background:none;white-space:nowrap}
+.ym .hit{background:#dff3e6;color:#1f7a45}.ym .miss{background:#fbe7e3;color:#a33}.ym .wait{background:#fff4d6;color:#7a5200}.ym .none{background:#f1f4f6;color:#b5c0c6}
+.ym .ssn{display:block;font-size:10px;color:var(--mut);font-weight:500}
+.bdg{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:800;background:#fff}
+.props{display:grid;gap:8px;margin:0;padding:0;list-style:none}.props li{background:#fff;border:1px solid var(--line);border-inline-start:4px solid var(--acc);border-radius:12px;padding:9px 12px;font-size:14px;line-height:1.8}.props li small{display:block;color:var(--mut)}
+.pl .inp{width:70px}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sc,.scd.open{animation:none}}
 @media print{.nav,.hero,.noprint,.bar2{display:none !important}body{background:#fff}main{margin:0 !important}.card{box-shadow:none;border:0;padding:0}table.f th{background:#eee !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -100,7 +112,7 @@ details.lt{margin-top:6px;font-size:13px}details.lt summary{cursor:pointer;color
 <body class="th-none">
 <div id="app"></div>
 <script src="cp-core.js?v=30"></script>
-<script src="st-core.js?v=1"></script>
+<script src="st-core.js?v=2"></script>
 <script src="cp-brand.js?v=1"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
@@ -161,8 +173,8 @@ async function save(keys, what) {
 }
 
 /* ---------------- الإطار ---------------- */
-/* التبويبات: 6 رئيسية واضحة، والباقي تحت «المزيد» */
-const TABS = [["dash", "🏠 الرئيسية"], ["calc", "🧮 لو حققت كذا؟"], ["debt", "💳 المديونية"], ["week", "📋 ملخص الأسبوع"], ["appr", "✅ الاعتمادات"], ["data", "🗂️ البيانات"]];
+/* التبويبات: 7 رئيسية واضحة، والباقي تحت «المزيد» */
+const TABS = [["dash", "🏠 الرئيسية"], ["y27", "🚀 خطة 2027"], ["calc", "🧮 لو حققت كذا؟"], ["debt", "💳 المديونية"], ["week", "📋 ملخص الأسبوع"], ["appr", "✅ الاعتمادات"], ["data", "🗂️ البيانات"]];
 const MORE = [["how", "🎬 كيف يُحسب؟"], ["stmt", "📄 كشف الحوافز"], ["ali", "🏛️ الحافز الإداري"], ["pv", "👁️ حافزي (للإدارة فقط)"], ["mgr", "📘 شرح النظام للمدير"], ["set", "⚙️ الإعدادات"], ["log", "🧾 السجل"]];
 let SHOWMORE = false;
 function render() {
@@ -170,7 +182,7 @@ function render() {
   clearInterval(SIMT); clearTimeout(HOWT);
   const months = ST.monthsBetween("2025-01", "2027-12").reverse();
   const pend = (S.ent || []).filter(e => e.status === "pending" || e.status === "sup").length;
-  const body = { dash: vDash, calc: vCalc, debt: vDebt, week: vWeek, how: vHow, appr: vAppr, data: vData, stmt: vStmt, ali: vAli, pv: vPv, mgr: vMgr, set: vSet, log: vLog }[TAB]();
+  const body = { dash: vDash, y27: vY27, calc: vCalc, debt: vDebt, week: vWeek, how: vHow, appr: vAppr, data: vData, stmt: vStmt, ali: vAli, pv: vPv, mgr: vMgr, set: vSet, log: vLog }[TAB]();
   const inMore = MORE.some(t => t[0] === TAB), tb = t => `<button data-t="${t[0]}" class="${TAB === t[0] ? "on" : ""}">${t[1]}${t[0] === "appr" && pend ? ` (${pend})` : ""}</button>`;
   $("#app").innerHTML = hero(`للإدارة فقط · ${WHO}`) + `<div class="nav"><div class="in">${TABS.map(tb).join("")}<button id="moreB" class="${inMore ? "on" : ""}">⋯ المزيد</button>${SHOWMORE || inMore ? `<span class="morebox">${MORE.map(tb).join("")}<button id="tvB">📺 شاشة المدير</button></span>` : ""}</div></div>
   <main class="wrap wide"><div class="bar2 noprint"><b>الشهر:</b><select id="mSel">${months.map(m => `<option value="${m}"${m === M ? " selected" : ""}>${ST.monthName(m)}</option>`).join("")}</select>
@@ -188,7 +200,7 @@ function bind() {
   $("#moreB").onclick = () => { SHOWMORE = !SHOWMORE; render(); };
   $$("[data-go]").forEach(b => b.onclick = () => { TAB = b.dataset.go; render(); scrollTo({ top: 0 }); });
   $$("[data-sc]").forEach(b => b.onclick = () => { const d = document.getElementById("sd_" + b.dataset.sc); if (d) d.classList.toggle("open"); });
-  ({ calc: bCalc, debt: bDebt, week: bWeek, how: bHow, appr: bAppr, data: bData, stmt: bStmt, ali: bAli, pv: bPv, mgr: bMgr, set: bSet }[TAB] || (() => { }))();
+  ({ y27: bY27, calc: bCalc, debt: bDebt, week: bWeek, how: bHow, appr: bAppr, data: bData, stmt: bStmt, ali: bAli, pv: bPv, mgr: bMgr, set: bSet }[TAB] || (() => { }))();
   $$("[data-cu]").forEach(el => { el.dataset.v = 0; CP.countUp(el, el.dataset.cu, 800); });
 }
 const SH = { target: "هدف", growth: "نمو", momentum: "زخم", reviews: "تقي", inits: "مبا", field: "انت", team: "فري", challenge: "تحد", streak: "است" };
@@ -213,6 +225,7 @@ function staffCard(r, R) {
 function vDash() {
   const R = ST.compute(S, M), T = R.totals, C = R.company, pend = (S.ent || []).filter(e => e.status === "pending" || e.status === "sup").length, miss = R.branches.filter(x => x.missing.length);
   return `<div class="intro"><b>الفكرة ببساطة:</b> كل موظف ريسبشن يأخذ حتى ${N(R.cfg.lvlTarget) + N(R.cfg.lvlGrowth) + N(R.cfg.lvlMomentum)} ر.ع من 3 مستويات (الهدف، النمو، الزخم) + ${R.cfg.addon} ر.ع لكل إضافة + ${R.cfg.debtAmt} ر.ع لتحصيل المديونية و${R.cfg.lateAmt} للمتأخرين. الشريط يوضح كم باقي لكل مستوى. <button class="lnk" data-go="how">كيف يُحسب؟</button></div>
+  ${rdyBanner()}
   <div class="kp3"><div class="k"><small>الشركة من هدف ${E(ST.monthName(M))}</small><b>${C.tgt ? Math.round(C.pct * 100) + "%" : "—"}</b><div class="tr"><i style="width:${Math.min(100, C.pct * 100)}%"></i></div></div>
   <div class="k"><small>حوافز الموظفين المتوقعة</small><b><span data-cu="${T.expected}">0</span> <small style="display:inline">ر.ع</small></b><span>يُصرف ${F3(T.payNow)} · محجوز ${F3(T.deferred)}</span></div>
   <button class="k kb" data-go="appr"><small>بانتظار اعتمادك</small><b class="${pend ? "st-def" : "st-ok"}">${pend}</b><span>${pend ? "اضغط للمراجعة" : "لا يوجد شيء معلّق"}</span></button></div>
@@ -469,6 +482,66 @@ function bData() {
     rows.slice(1).forEach(r => { const b = idOf(r); if (!b) return; hd.forEach((m, j) => { if (/^\d{4}-\d{2}$/.test(m) && r[j] !== undefined && r[j] !== "" && !isNaN(Number(r[j]))) { S.hist[b] = S.hist[b] || {}; S.hist[b][m] = N(r[j]); n++; } }); });
     if (!n) return toast("لم أجد أرقاماً: استخدم «قالب إكسل» (الأعمدة بصيغة 2026-01)");
     if (await save(["hist"], `رفع ملف إيراد (${n} خانة)`)) { toast(`✓ رُفعت ${n} خانة`); render(); }
+  };
+}
+
+/* ---------------- 🚀 خطة 2027: جاهزية + مولّد الأهداف + خريطة السنة + أبطال السنة ---------------- */
+let YY = "2027", PLP = 10, PLPER = {}, PLAN = null;
+const MW = n => n === 1 ? "شهر واحد" : n === 2 ? "شهران" : n >= 3 && n <= 10 ? n + " أشهر" : n + " شهراً";
+const RDY = { hist: ["💰", "إيراد السنة الماضية لكل فرع (12 شهراً)", "أساس النمو والزخم والتحدي", "data"], tgt: ["🎯", "أهداف كل شهر لكل فرع", "ولّدها بضغطة من الأسفل", "y27"],
+  staff: ["👥", "موظفو الريسبشن في كل فرع", "مع تاريخ بداية الدوام", "data"], nesto: ["🏢", "اعتماد المدير لقاعدة نستو", "يعتمدها وضاح من الإعدادات", "set"], debt: ["💳", "رصيد مديونية يناير", "يُرفع أول يوم في الشهر", "debt"] };
+function rdyBanner() {
+  const y = M.slice(0, 4); if (y > "2027") return ""; const L = ST.readiness(S, "2027"), n = L.filter(x => x.ok).length;
+  return n === L.length ? "" : `<button class="rdyb" data-go="y27"><span>🚀</span><b>جاهزية 2027: ${n} من ${L.length}</b><small>اضغط لإكمال الناقص ←</small></button>`;
+}
+const SSN27 = { 2: "🌙 رمضان", 3: "🌙 العيد", 5: "🐑 الأضحى", 6: "🌧️ الخريف", 7: "🌧️ الخريف", 8: "🌧️ الخريف", 9: "🌧️ الخريف", 11: "🇴🇲 الوطني", 12: "🎆 الختام" };
+function vY27() {
+  const L = ST.readiness(S, YY), n = L.filter(x => x.ok).length, prevY = String(+YY - 1), ms = ST.monthsBetween(YY + "-01", YY + "-12");
+  const nesto = S.cfg.nestoId, brs = S.branches.filter(b => b.id !== nesto);
+  PLAN = ST.planTargets(S, YY, PLP, PLPER);
+  const sumY = (obj, b) => ms.reduce((t, m) => t + N(((obj || {})[m] || {})[b]), 0), sumPrev = b => ST.monthsBetween(prevY + "-01", prevY + "-12").reduce((t, m) => t + N((S.hist[b] || {})[m]), 0);
+  const has = ms.reduce((t, m) => t + Object.keys((S.tgt || {})[m] || {}).filter(b => b !== nesto).length, 0);
+  const Y = ST.yearView(S, YY, MODE === "trial" ? "" : muscatMonth()), T = Y.totals;
+  const cell = z => `<td class="${z.st}" title="${E(ST.monthName(z.m))}">${{ hit: "✓", miss: "✗", wait: "…", none: "·" }[z.st]}</td>`;
+  return `<div class="intro"><b>هدف هذه الصفحة:</b> ندخل ${YY} جاهزين وبقوة، في 3 خطوات: <b>1)</b> أكمل الجاهزية <b>2)</b> ولّد أهداف السنة بضغطة <b>3)</b> تابع السنة شهراً بشهر. <span class="bar2" style="display:inline-flex;margin:0 6px"><select id="yY">${["2026", "2027", "2028"].map(y => `<option${y === YY ? " selected" : ""}>${y}</option>`).join("")}</select></span></div>
+  <div class="card"><h2>✅ 1) جاهزية ${YY} <small class="${n === L.length ? "st-ok" : "st-def"}">${n} من ${L.length}</small></h2><div class="tr"><i style="width:${n / L.length * 100}%"></i></div>
+  <div class="rdy">${L.map(x => { const d = RDY[x.k], det = x.k === "hist" || x.k === "tgt" ? `${x.have} من ${x.of} خانة` : x.k === "staff" ? (x.miss && x.miss.length ? "فروع بلا موظف: " + x.miss.map(bname).join("، ") : x.have + (x.have >= 3 && x.have <= 10 ? " موظفين" : " موظف")) : x.k === "debt" ? (x.have ? x.have + " سطر" : "لم يُرفع") : "";
+    return `<div class="ri ${x.ok ? "ok" : ""}"><span>${x.ok ? "✅" : d[0]}</span><div><b>${E(d[1])}</b><small>${E(d[2])}${det ? " · " + E(det) : ""}</small></div>${x.ok ? `<span class="st-ok" style="font-size:13px">جاهز</span>` : `<button class="btn sec sm" data-go="${d[3]}">أكمل</button>`}</div>`; }).join("")}</div>
+  ${MODE === "trial" ? `<p class="mut" style="font-size:12.5px;margin:8px 0 0">أنت في وضع التجربة. الجاهزية الحقيقية تظهر بعد «التحويل للبيانات الحقيقية».</p>` : ""}</div>
+
+  <div class="card pl"><h2>🎯 2) أهداف ${YY} بضغطة واحدة</h2><p class="sub">الهدف = إيراد نفس الشهر في ${prevY} + نسبة نمو، مقرّب لأقرب 50 ر.ع. غيّر النسبة لأي فرع إذا تحب. ${has ? `<b class="st-def">يوجد ${has} هدف محفوظ لـ${YY} وسيُستبدل عند الحفظ.</b>` : ""}</p>
+  <div class="bar2"><label>نسبة النمو لكل الفروع: <input type="number" id="plP" class="inp" value="${PLP}" step="1"> %</label><button class="btn sm" id="plS">💾 حفظ أهداف ${YY}</button></div>
+  <div class="tw"><table class="f"><tr><th>الفرع</th><th>النمو %</th>${ms.map(m => `<th class="n">${ST.monthName(m).split(" ")[0]}</th>`).join("")}<th class="n">مجموع ${YY}</th><th class="n">فعلي ${prevY}</th></tr>
+  ${brs.map(b => { const tot = sumY(PLAN, b.id), pv = sumPrev(b.id); return `<tr><td><b>${E(b.name_ar)}</b></td><td><input class="inp" data-pp="${E(b.id)}" value="${PLPER[b.id] ?? ""}" placeholder="${PLP}"></td>${ms.map(m => `<td class="n">${PLAN[m][b.id] === undefined ? `<span class="mut">—</span>` : F(PLAN[m][b.id])}</td>`).join("")}<td class="n"><b>${F(tot)}</b></td><td class="n">${pv ? F(pv) : "—"}</td></tr>`; }).join("")}
+  <tr><th>الشركة</th><th></th>${ms.map(m => `<th class="n">${F(brs.reduce((t, b) => t + N(PLAN[m][b.id]), 0))}</th>`).join("")}<th class="n">${F(brs.reduce((t, b) => t + sumY(PLAN, b.id), 0))}</th><th class="n">${F(brs.reduce((t, b) => t + sumPrev(b.id), 0))}</th></tr></table></div>
+  <p class="mut" style="font-size:12.5px;margin:8px 0 0">«—» = لا يوجد إيراد ${prevY} لهذا الشهر: أدخله من «البيانات» أولاً. نستو لا يأخذ هدف إيراد (قاعدته: مؤجّر 100%).</p></div>
+
+  <div class="card"><h2>📅 3) خريطة ${YY}: من حقق هدفه كل شهر؟</h2><p class="sub">✓ حقق الهدف · ✗ لم يحقق · … بانتظار الإيراد · · لم يبدأ${YY === "2027" ? ". المواسم تقريبية." : ""}</p>
+  <div class="tw"><table class="ym"><tr><th class="b">الفرع</th>${ms.map(m => `<th>${ST.monthName(m).split(" ")[0]}${YY === "2027" && SSN27[ST.monthNo(m)] ? `<span class="ssn">${SSN27[ST.monthNo(m)]}</span>` : ""}</th>`).join("")}<th>المحقق</th><th>أطول سلسلة</th></tr>
+  ${Y.branches.map(r => `<tr><td class="b"><b>${E(bname(r.b.id))}</b></td>${r.cells.map(cell).join("")}<td class="b">${r.hits} من ${r.played}</td><td class="b">${r.best ? "🔥 " + r.best : "—"}</td></tr>`).join("")}</table></div>
+  <div class="kp3" style="margin-top:12px"><div class="k"><small>حوافز ${YY} حتى الآن</small><b>${F3(T.inc)} <small style="display:inline">ر.ع</small></b><span>${T.months ? MW(T.months) + " محسوبة" : "لم يُحسب شهر بعد"}</span></div>
+  <div class="k"><small>إيراد فوق الأهداف</small><b>${F(T.above)} <small style="display:inline">ر.ع</small></b><span>${T.tgt ? "الشركة حققت " + Math.round(T.rev / T.tgt * 100) + "% من أهدافها حتى الآن" : "—"}</span></div>
+  <div class="k"><small>العائد على الحوافز</small><b class="${T.roi === undefined ? "" : T.roi >= 1 ? "st-ok" : "st-def"}">${T.roi === undefined ? "—" : "×" + T.roi.toFixed(1)}</b><span>${T.roi === undefined ? "يظهر بعد أول صرف" : "كل 1 ر.ع حافز = " + F(T.roi, 1) + " ر.ع فوق الهدف"}</span></div></div></div>
+
+  <div class="card"><h2>🏅 أبطال ${YY} <small>تقدير بلا مبلغ</small></h2><p class="sub">وسام لكل موظف حسب عدد الأشهر التي حقق فيها فرعه الهدف أثناء دوامه: 🥉 3 أشهر · 🥈 6 · 🥇 9 · 💎 12.</p>
+  ${Y.stars.length ? `<ol class="top3">${Y.stars.slice(0, 5).map((o, i) => `<li><span>${o.badge ? o.badge.icon : ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"][i]}</span><b>${E(o.s.name)}</b><small>${E(bname(o.s.branchId))} · ${MW(o.hits)}${o.badge ? " · وسام " + o.badge.name : ""}</small><em>${F3(o.total)} ر.ع</em></li>`).join("")}</ol>` : `<p class="mut">يظهر بعد أول شهر محسوب.</p>`}</div>
+
+  <div class="card"><h2>💡 مقترحات ${YY} تحتاج قرار المدير</h2><p class="sub">أفكار للتميّز. لا شيء منها مفعّل كمبلغ قبل اعتماد وضاح.</p><ul class="props">
+  <li><b>💎 جائزة الوسام الماسي:</b> موظف فرعه حقق الهدف 12 شهراً يأخذ جائزة نهاية السنة (مبلغ أو يوم إجازة).<small>الوسام نفسه مفعّل الآن كتقدير فقط.</small></li>
+  <li><b>🌧️ هدف الخريف الجماعي:</b> مكافأة واحدة للفريق كله إذا تجاوز خريف ${YY} خريف ${prevY}.<small>يشد الكل في أهم موسم بدل التنافس بين الفروع.</small></li>
+  <li><b>⭐ جودة التقييمات لا عددها:</b> إضافة التقييمات تُحسب فقط إذا متوسط تقييم الفرع 4.5 فأكثر.<small>يحمي سمعة نسائم على جوجل وبوكينج.</small></li>
+  <li><b>📊 مراجعة ربع سنوية:</b> في أبريل ويوليو وأكتوبر نراجع «العائد على الحوافز» ونعدّل النسب إذا لزم.<small>القرار بالأرقام، ليس بالانطباع.</small></li>
+  <li><b>🎯 فتح «حافزي» للموظفين:</b> بعد 3 أشهر تجربة ناجحة، يشوف كل موظف حافزه وما بقي له.<small>يبقى الآن للإدارة فقط.</small></li></ul></div>`;
+}
+function bY27() {
+  $("#yY").onchange = e => { YY = e.target.value; PLPER = {}; render(); };
+  const p = $("#plP"); p.onchange = () => { PLP = N(p.value); render(); };
+  $$("[data-pp]").forEach(i => i.onchange = () => { const v = i.value.trim(); if (v === "") delete PLPER[i.dataset.pp]; else PLPER[i.dataset.pp] = N(v); render(); });
+  $("#plS").onclick = async () => {
+    const n = Object.values(PLAN).reduce((t, o) => t + Object.keys(o).length, 0); if (!n) return toast("لا توجد أهداف مقترحة: أدخل إيراد " + (+YY - 1) + " أولاً");
+    if (!confirm(`حفظ ${n} هدف شهري لسنة ${YY}؟ أي هدف سابق لنفس الفرع والشهر سيُستبدل.`)) return;
+    S.tgt = S.tgt || {}; Object.keys(PLAN).forEach(m => { S.tgt[m] = Object.assign({}, S.tgt[m] || {}, PLAN[m]); });
+    if (await save(["tgt"], `توليد أهداف ${YY} (${n} هدف، نمو ${PLP}%${Object.keys(PLPER).length ? " مع نسب خاصة" : ""})`)) render();
   };
 }
 
