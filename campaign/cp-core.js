@@ -57,13 +57,12 @@
     const d = demoLoad(), now = new Date().toISOString(), td = today(), by = String(q.by || "");
     const allowed = (me, bid) => me.role === "admin" || (me.role === "sales" && me.id === bid) || (me.role === "sup" && (me.id === "all" || (d.branches.find(b => b.id === bid) || {}).teamId === me.id));
     if (a === "board") { const c = clone(d.config); delete c.adminPin; delete c.mktPin; const cl = {};
-      /* «الاستدامة»: مفاتيح st_* لا تُرسل أبداً. الفرع المسجَّل يأخذ جزأه فقط من st_pub إن فتحتها الإدارة */
-      let stView = null; try { const me0 = demoAuth(d, q), pub = JSON.parse(c.st_pub || "null"); if (me0 && me0.role === "sales" && pub && pub.b) stView = { m: pub.m, at: pub.at, staff: pub.b[me0.id] || [] }; } catch (e) { stView = null; }
+      /* «الاستدامة»: مفاتيح st_* لا تُرسل أبداً لصفحة الموظفين */
       Object.keys(c).forEach(k => { if (k.indexOf("st_") === 0) delete c[k]; });
       (d.custlog || []).forEach(r => { if (!r.res) return; const k = r.branchId + "|" + r.date, x = cl[k] = cl[k] || [0, 0, 0]; x[0]++; if (r.res === "مهتم") x[1]++; if (r.res === "حجز" || r.res === "سيجدد") x[2]++; });
       return { ok: true, today: td, config: c, teams: strip(d.teams, ["pin"]), branches: strip(d.branches, ["pin"]), actions: d.actions, missions: d.missions.filter(m => num(m.active) !== 0), tasks: d.tasks,
         E: d.entries.map(r => [r.id, r.date, r.branchId, r.kind, r.refId, num(r.pts), r.status, r.createdAt || ""]), K: d.contracts.map(r => [r.branchId, r.start, num(r.days), num(r.perDay), r.status, r.createdDate, r.kind, num(r.isNew), num(r.amount)]),
-        checks: d.checks, sales: d.sales, daily: d.daily || [], cl, stView }; }
+        checks: d.checks, sales: d.sales, daily: d.daily || [], cl }; }
     const me = demoAuth(d, q);
     if (a === "login") return me ? { ok: true, role: me.role, id: me.id, name: me.name || "" } : { ok: false, error: "pin" };
     if (!me) return { ok: false, error: "pin" };

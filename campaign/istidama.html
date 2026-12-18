@@ -154,9 +154,8 @@ function loadState() {
 /** الحفظ: التجربة على الجهاز فقط، والحقيقي في إعدادات قاعدة البيانات (مفاتيح st_*) */
 async function save(keys, what) {
   if (what) { S.audit = S.audit || []; S.audit.unshift({ at: new Date().toISOString(), by: WHO, what, mode: MODE }); S.audit = S.audit.slice(0, 150); keys = keys.concat("audit"); }
-  const pub = () => { const v = N(S.cfg.staffView) ? ST.staffView(S, MODE === "trial" ? M : muscatMonth(), CP.today()) : null; S.pubAt = v ? new Date().toLocaleString("en-GB", { timeZone: "Asia/Muscat" }).slice(0, 17) : ""; return v ? JSON.stringify(v) : ""; };
-  if (MODE === "trial") { localStorage.setItem(TRIAL_KEY, JSON.stringify(S)); if (CP.demo) await A("setConfig", { values: { st_pub: pub() } }); toast("✓ حُفظ (تجربة)"); return true; }
-  const values = { st_pub: pub() }; [...new Set(keys)].forEach(k => values["st_" + k] = JSON.stringify(S[k]));
+  if (MODE === "trial") { localStorage.setItem(TRIAL_KEY, JSON.stringify(S)); toast("✓ حُفظ (تجربة)"); return true; }
+  const values = { st_pub: "" }; /* «حافزي» للإدارة فقط: لا شيء يُنشر للموظفين */ [...new Set(keys)].forEach(k => values["st_" + k] = JSON.stringify(S[k]));
   const r = await A("setConfig", { values }); if (r && r.ok) { Object.assign(D.config, values); toast("✓ حُفظ"); return true; }
   toast("⚠️ لم يُحفظ، حاول مرة أخرى"); return false;
 }
@@ -164,7 +163,7 @@ async function save(keys, what) {
 /* ---------------- الإطار ---------------- */
 /* التبويبات: 6 رئيسية واضحة، والباقي تحت «المزيد» */
 const TABS = [["dash", "🏠 الرئيسية"], ["calc", "🧮 لو حققت كذا؟"], ["debt", "💳 المديونية"], ["week", "📋 ملخص الأسبوع"], ["appr", "✅ الاعتمادات"], ["data", "🗂️ البيانات"]];
-const MORE = [["how", "🎬 كيف يُحسب؟"], ["stmt", "📄 كشف الحوافز"], ["ali", "🏛️ الحافز الإداري"], ["pv", "👁️ معاينة شاشة الموظف"], ["mgr", "📘 شرح النظام للمدير"], ["set", "⚙️ الإعدادات"], ["log", "🧾 السجل"]];
+const MORE = [["how", "🎬 كيف يُحسب؟"], ["stmt", "📄 كشف الحوافز"], ["ali", "🏛️ الحافز الإداري"], ["pv", "👁️ حافزي (للإدارة فقط)"], ["mgr", "📘 شرح النظام للمدير"], ["set", "⚙️ الإعدادات"], ["log", "🧾 السجل"]];
 let SHOWMORE = false;
 function render() {
   if (!D) return login();
@@ -515,7 +514,7 @@ function vAli() {
 }
 function bAli() { const b = $("#aS"); if (b) b.onclick = async () => { if (!isWadah()) return; S.ali = S.ali || {}; S.ali[M] = { amount: N($("#aA").value), note: $("#aN").value.trim(), by: WHO, at: new Date().toISOString() }; if (await save(["ali"], "اعتماد الحافز الإداري " + ST.monthName(M))) render(); }; }
 
-/* ---------------- معاينة شاشة الموظف (مقفلة على الموظفين) ---------------- */
+/* ---------------- «حافزي»: معاينة للإدارة فقط، لا تظهر للموظفين ---------------- */
 let PVS = "";
 const PVT = {
   ar: { exp: "حافزك المتوقع هذا الشهر", omr: "ر.ع", left: "باقي لك {x} ر.ع مبيعات للمستوى التالي", done: "✓ محقق", daily: "المطلوب بيعه يومياً حتى آخر الشهر", streak: "الاستمرارية: شهر {a} من {b}", chal: "🏁 أعلن تحديك", reg: "➕ سجّل مبادرة أو مهمة مع إثبات", held: "حافزك محجوز حتى يكتمل التحصيل", last: "كشف الشهر الماضي", lv: ["الهدف", "النمو", "الزخم"], ad: ["التقييمات", "المبادرات", "الانتشار"], tot: "الإجمالي" },
@@ -528,7 +527,7 @@ function vPv() {
   const now = CP.today(), dl = M === now.slice(0, 7) ? Math.max(1, ST.daysIn(M) - N(now.slice(8)) + 1) : M > now.slice(0, 7) ? ST.daysIn(M) : 0;
   const need = [x.tgt, x.prev && x.ly ? Math.max(x.tgt || 0, x.prev, x.ly) + 1 : undefined, Math.max(x.tgt || 0, x.prev || 0, x.ly || 0, x.pp || 0) + 1];
   const bar = (i, k) => { const goal = need[i], have = x.rev || 0, p = goal ? Math.min(1, have / goal) : 0; return `<div class="pb"><b>${T.lv[i]}</b> <span style="float:inline-end">${x.hits[k] ? `<span class="st-ok">${T.done} +${F3(r.items[k])}</span>` : ""}</span><div class="tr"><i style="width:${p * 100}%"></i></div><small class="mut">${x.hits[k] ? "" : goal ? T.left.replace("{x}", F(Math.max(0, goal - have))) : "—"}</small></div>`; };
-  return `<div class="info noprint">معاينة فقط لما سيراه الموظف. <b>شاشة الموظفين مقفلة</b> ولا تُفتح إلا بقرار الإدارة بعد المراجعة.</div>
+  return `<div class="info noprint"><b>للإدارة فقط:</b> فكرة «حافزي» ومعاينتها هنا، ولا تظهر في صفحة الموظفين.</div>
   <div class="bar2"><select id="pvS">${st.map(s => `<option value="${E(s.id)}"${s.id === PVS ? " selected" : ""}>${E(s.name)} · ${E(bname(s.branchId))}</option>`).join("")}</select><div class="lg">${["ar", "en", "bn"].map(l => `<button data-lg="${l}" class="${LANG === l ? "on" : ""}">${{ ar: "عربي", en: "English", bn: "বাংলা" }[l]}</button>`).join("")}</div></div>
   <div class="phone" dir="${LANG === "ar" ? "rtl" : "ltr"}"><div class="big1"><small>${T.exp}</small><b>${F3(r.total)} <small style="font-size:16px">${T.omr}</small></b>${r.payable ? "" : `<small>🔒 ${T.held}</small>`}</div>
   ${x.isNesto ? "" : bar(0, "target") + bar(1, "growth") + bar(2, "momentum")}
@@ -536,9 +535,10 @@ function vPv() {
   <div class="adds">${["reviews", "inits", "field"].map((k, i) => `<div class="${x.hits[k] ? "y" : ""}">${x.hits[k] ? "✓" : "○"}<br>${T.ad[i]}<br><small>${x.counts[k]}</small></div>`).join("")}</div>
   <div class="pb">${T.streak.replace("{a}", x.streak.count).replace("{b}", x.streak.N)}</div>
   <p style="display:grid;gap:6px;margin:10px 0 0"><button class="btn" disabled>${T.chal}</button><button class="btn sec" disabled>${T.reg}</button></p>
-  ${P ? `<div class="pb"><b>${T.last}</b><table class="f">${Object.keys(LBL).filter(k => N(P.items[k])).map(k => `<tr><td>${E(LBL[k])}</td><td class="n">${F3(P.items[k])}</td></tr>`).join("")}<tr><th>${T.tot}</th><th class="n">${F3(P.total)}</th></tr></table></div>` : ""}</div>`;
+  ${P ? `<div class="pb"><b>${T.last}</b><table class="f">${Object.keys(LBL).filter(k => N(P.items[k])).map(k => `<tr><td>${E(LBL[k])}</td><td class="n">${F3(P.items[k])}</td></tr>`).join("")}<tr><th>${T.tot}</th><th class="n">${F3(P.total)}</th></tr></table></div>` : ""}</div>
+  <div class="card"><h2>🎯 «حافزي» لكل فرع</h2><p class="sub">أين كل موظف الآن، وكم ينقصه لكل مستوى، وأقرب حافز له.</p>${hafziPreview()}</div>`;
 }
-function bPv() { const s = $("#pvS"); if (s) s.onchange = () => { PVS = s.value; render(); }; $$("[data-lg]").forEach(b => b.onclick = () => { LANG = b.dataset.lg; render(); }); }
+function bPv() { const pb = $("#pvB"); if (pb) pb.onchange = () => { PVB = pb.value; render(); }; const s = $("#pvS"); if (s) s.onchange = () => { PVS = s.value; render(); }; $$("[data-lg]").forEach(b => b.onclick = () => { LANG = b.dataset.lg; render(); }); }
 
 /* ---------------- ملخص للمدير (صفحة واحدة) ---------------- */
 function vMgr() {
@@ -558,23 +558,43 @@ function bMgr() { $("#mp").onclick = () => print(); }
 
 /* ---------------- الإعدادات ---------------- */
 const SETF = [["lvlTarget", "مستوى الهدف (ر.ع)"], ["lvlGrowth", "مستوى النمو (ر.ع)"], ["lvlMomentum", "مستوى الزخم (ر.ع)"], ["addon", "كل إضافة (ر.ع)"], ["minReviews", "حد التقييمات الشهري"], ["minInits", "حد المبادرات المعتمدة"], ["minField", "حد النشاط الميداني"], ["team", "نجاح الفريق لكل موظف (ر.ع)"], ["challenge", "التحدي (ر.ع)"], ["challengeUp", "الحد الأدنى للتحدي: أفضل شهر + %"], ["challengeDays", "إعلان التحدي في أول (أيام)"], ["streak", "الاستمرارية (ر.ع)"], ["streakN", "عدد الأشهر المتتالية"], ["taskBaisa", "قيمة المهمة اليومية (بيسة)"], ["collect", "نسبة التحصيل للصرف %"], ["prevMonths", "أشهر مقارنة الشهر السابق (أرقام)", "text"], ["prorate", "احتساب بنسبة أيام الدوام (1 نعم / 0 لا)"], ["nestoMin", "نستو: الحد الأدنى للإحالات (ر.ع)"], ["debtAmt", "حافز تحصيل المديونية (ر.ع)"], ["debtPct", "نسبة تصفية المديونية المطلوبة %"], ["lateAmt", "حافز المتأخرين (ر.ع)"], ["latePct", "نسبة تصفية المتأخرين المطلوبة %"]];
+/* ---------- «حافزي»: فكرة للإدارة فقط، لا تُنشر للموظفين ---------- */
+let PVB = "";
+function hafziPreview() {
+  const m = MODE === "trial" ? M : muscatMonth(), V = ST.staffView(S, m, CP.today()), bs = S.branches.filter(b => (V.b[b.id] || []).length);
+  if (!bs.length) return `<p class="mut">لا يوجد موظفون لهذا الشهر.</p>`;
+  if (!bs.some(b => b.id === PVB)) PVB = bs[0].id;
+  const n0 = v => Math.round(N(v)).toLocaleString("en-US"), n3 = v => (Math.round(N(v) * 1000) / 1000).toLocaleString("en-US");
+  const LV = ["🎯 الهدف", "📈 النمو", "🚀 الزخم"], AD = ["⭐ التقييمات", "💡 المبادرات", "🚶 الانتشار"];
+  const row = (name, p, ok, amt, txt) => `<div class="myi-r ${ok ? "ok" : ""}"><span>${name}</span><div class="myi-tr"><i style="width:${Math.round(Math.min(1, ok ? 1 : p) * 100)}%"></i></div><b>${ok ? "✓ +" + n3(amt) : txt}</b></div>`;
+  const one = r => {
+    const cand = [];
+    const lv = r.levels.map((l, i) => { if (!l.ok && l.goal) cand.push({ g: l.gap / Math.max(1, l.goal), t: `${LV[i]}: باقي ${n0(l.gap)} ر.ع${l.daily ? " · ≈ " + n0(l.daily) + " ر.ع يومياً" : ""} · +${n3(l.amt)} ر.ع` });
+      return row(LV[i], l.goal ? r.rev / l.goal : 0, l.ok, l.amt, l.goal ? `باقي ${n0(l.gap)} ر.ع` + (l.daily ? `<small>≈ ${n0(l.daily)} ر.ع يومياً</small>` : "") : "—"); }).join("");
+    const ad = r.adds.map((a, i) => { if (!a.ok && a.need) cand.push({ g: (a.need - a.have) / a.need, t: `${AD[i]}: باقي ${a.need - a.have} · +${n3(a.amt)} ر.ع` });
+      return a.need ? row(AD[i], a.have / a.need, a.ok, a.amt, `${a.have} من ${a.need}`) : ""; }).join("");
+    const d = r.debt; let db = "";
+    if (d) { if (!d.ok) cand.push({ g: (d.goal - d.pct) / Math.max(1, d.goal), t: `💳 المديونية: حصّل ${n0(d.gap)} ر.ع أخرى · +${n3(d.amt)} ر.ع` });
+      db = row("💳 المديونية", d.pct / Math.max(1, d.goal), d.ok, d.amt, `${d.pct}% / ${d.goal}%<small>حصّل ${n0(d.gap)} ر.ع أخرى</small>`);
+      if (d.late) { const L = d.late; if (!L.ok) cand.push({ g: (L.goal - L.pct) / Math.max(1, L.goal), t: `⚠️ المتأخرون: حصّل ${n0(L.gap)} ر.ع أخرى · +${n3(L.amt)} ر.ع` });
+        db += row("⚠️ المتأخرون", L.pct / Math.max(1, L.goal), L.ok, L.amt, `${L.pct}% / ${L.goal}%<small>حصّل ${n0(L.gap)} ر.ع أخرى</small>`); } }
+    cand.sort((a, b) => a.g - b.g);
+    return `<div class="myi-c"><div class="myi-h"><b>${E(r.name)}</b><div class="myi-tot"><small>المتوقع هذا الشهر</small><strong>${n3(r.total)} <i>ر.ع</i></strong>${r.payable ? "" : `<small class="bad">🔒 محجوز حتى يصل تحصيل الفرع ${r.colMin}%</small>`}</div></div>
+      ${cand.length ? `<div class="myi-next"><small>👉 أقرب حافز</small><b>${E(cand[0].t)}</b></div>` : ""}
+      <p class="mut myi-now">${r.isNesto ? "قاعدة نستو: الهدف = مؤجّر 100% والإيجار في موعده" : "أين هو الآن: إيراد الفرع " + n0(r.rev) + " ر.ع"}</p>${lv}${ad}${db}
+      <p class="mut myi-ft">${r.team ? "✅" : "○"} 🤝 نجاح الفريق · 🔥 الاستمرارية ${r.streak.n} من ${r.streak.of} أشهر</p></div>`;
+  };
+  return `<p><select id="pvB">${bs.map(b => `<option value="${E(b.id)}"${b.id === PVB ? " selected" : ""}>${E(b.name_ar)}</option>`).join("")}</select></p><div class="myi"><div class="myi-g">${(V.b[PVB] || []).map(one).join("")}</div></div>`;
+}
 function vSet() {
   const c = S.cfg;
   return `<div class="card"><h2>⚙️ الإعدادات</h2><p class="sub">كل المبالغ والنسب والحدود والأشهر هنا، ولا شيء ثابت في الكود. أي تغيير يُسجَّل في السجل.</p><div class="grid-f">${SETF.map(f => `<label>${f[1]}<input data-cf="${f[0]}" type="${f[2] || "number"}" value="${E(c[f[0]])}"></label>`).join("")}
   <label>فرع نستو<select data-cf="nestoId">${S.branches.map(b => `<option value="${E(b.id)}"${b.id === c.nestoId ? " selected" : ""}>${E(b.name_ar)}</option>`).join("")}</select></label></div><p style="margin:12px 0 0"><button class="btn sm" id="cfS">حفظ الإعدادات</button></p></div>
   <div class="card"><h2>قاعدة نستو</h2><p>${N(c.nestoOk) ? `<span class="st-ok">✔ اعتمدها المدير العام</span>` : `<span class="st-def">تحتاج اعتماد المدير</span>`}</p>${isWadah() ? `<button class="btn sm" id="nOk">${N(c.nestoOk) ? "إلغاء الاعتماد" : "اعتماد قاعدة نستو"}</button>` : `<div class="info">الاعتماد متاح فقط برمز المدير العام وضاح.</div>`}</div>
-  <div class="card"><h2>👁️ شاشة «حافزي» للموظفين</h2><p class="sub">عند الفتح يرى كل موظف في صفحة ختامها مسك حافزه هو وزملاء فرعه فقط: أين هو الآن، وكم ينقصه لكل مستوى، وكيف يصل. لا يرى أي فرع آخر ولا أسماء العملاء.</p>
-  <p>${N(c.staffView) ? `<span class="st-ok">🟢 مفتوحة للموظفين · آخر تحديث ${E(S.pubAt || (() => { try { return JSON.parse((D.config || {}).st_pub || "{}").at || "—"; } catch (e) { return "—"; } })())}</span>` : `<span class="st-def">🔒 مقفلة (الافتراضي)</span>`}</p>
-  <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ${N(c.staffView) ? "sec" : ""}" id="svB">${N(c.staffView) ? "🔒 إقفال الشاشة" : "🔓 فتح للموظفين"}</button>${N(c.staffView) ? `<button class="btn sec" id="svR">↻ تحديث أرقام الموظفين الآن</button>` : ""}</p>
-  ${MODE === "trial" && !CP.demo ? `<div class="info">أنت في وضع التجربة: الفتح يُطبّق على البيانات الحقيقية فقط. حوّل للبيانات الحقيقية أولاً.</div>` : ""}</div>`;
+</div>`;
 }
 function bSet() {
   $("#cfS").onclick = async () => { const ch = []; $$("[data-cf]").forEach(i => { const k = i.dataset.cf, v = i.type === "number" ? N(i.value) : i.value.trim(); if (String(S.cfg[k]) !== String(v)) ch.push(k + ": " + S.cfg[k] + " ← " + v); S.cfg[k] = v; }); if (!ch.length) return toast("لا تغيير"); if (await save(["cfg"], "تعديل الإعدادات: " + ch.join("، "))) render(); };
-  const sv = $("#svB"); if (sv) sv.onclick = async () => {
-    if (MODE === "trial" && !CP.demo) return toast("حوّل للبيانات الحقيقية أولاً");
-    const on = !N(S.cfg.staffView); if (on && !confirm("فتح «حافزي»: كل موظف سيرى حافزه وحافز زملاء فرعه في صفحة الموظفين. متابعة؟")) return;
-    S.cfg.staffView = on ? 1 : 0; if (await save(["cfg"], on ? "فتح شاشة «حافزي» للموظفين" : "إقفال شاشة «حافزي»")) render(); };
-  const svr = $("#svR"); if (svr) svr.onclick = async () => { if (await save([], "تحديث أرقام شاشة الموظفين")) render(); };
   const n = $("#nOk"); if (n) n.onclick = async () => { if (!isWadah()) return; S.cfg.nestoOk = N(S.cfg.nestoOk) ? 0 : 1; if (await save(["cfg"], S.cfg.nestoOk ? "اعتماد قاعدة نستو" : "إلغاء اعتماد قاعدة نستو")) render(); };
 }
 
