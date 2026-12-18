@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#155e5c">
+<title>ختامها مسك · نظام الحملة – نسائم صلالة</title>
+<meta property="og:title" content="ختامها مسك · نظام الحملة"><meta property="og:image" content="https://nassayem-salalah.github.io/logo.png">
+<link rel="icon" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="cp-theme.css?v=27">
+<style>
+.cthero{display:block;width:100%;text-align:start;border:0;border-radius:24px;padding:16px 16px 14px;margin-bottom:14px;color:#fff;cursor:pointer;font-family:inherit;background:linear-gradient(135deg,#b3261e 0%,#e8590c 100%);box-shadow:0 12px 30px rgba(179,38,30,.35);position:relative;overflow:hidden}
+.cthero.ok{background:linear-gradient(135deg,#1b8a4c 0%,#2fbf71 100%);box-shadow:0 12px 30px rgba(27,138,76,.3)}
+.cthero:not(.ok){animation:ctp 2.2s ease-in-out infinite}
+@keyframes ctp{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+.cthero .ct1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cthero .ctm{background:#fff;color:#b3261e;font-weight:900;font-size:13px;border-radius:30px;padding:4px 12px}
+.cthero.ok .ctm{color:#1b8a4c}
+.cthero h3{font-size:21px;font-weight:900;margin:8px 0 2px}
+.cthero p{font-size:14px;opacity:.95;line-height:1.7;margin:0 0 10px}
+.cthero .ctn{display:flex;align-items:baseline;gap:8px;font-weight:900}
+.cthero .ctn b{font-size:44px;line-height:1}.cthero .ctn span{font-size:15px;opacity:.95}
+.cthero .ctb{height:12px;border-radius:12px;background:rgba(255,255,255,.3);overflow:hidden;margin:8px 0 12px}
+.cthero .ctb i{display:block;height:100%;border-radius:12px;background:#fff}
+.cthero .ctg{display:block;text-align:center;background:#fff;color:#b3261e;font-weight:900;font-size:17px;border-radius:16px;padding:12px}
+.cthero.ok .ctg{color:#1b8a4c}
+</style>
+</head>
+<body class="th-none">
+<div id="app"></div>
+<script>
+/* شبكة أمان: إذا بقيت الصفحة فارغة نعرض السبب وزر إصلاح بدل الشاشة البيضاء */
+(function () {
+  var errs = [];
+  window.addEventListener("error", function (e) { errs.push((e.message || "error") + " @" + String(e.filename || "").split("/").pop() + ":" + (e.lineno || "")); });
+  window.addEventListener("unhandledrejection", function (e) { errs.push("P: " + ((e.reason && e.reason.message) || e.reason)); });
+  window.cpFix = function () { try { localStorage.clear(); sessionStorage.clear(); } catch (x) {} location.replace(location.pathname + "?r=" + Date.now()); };
+  setTimeout(function () {
+    var a = document.getElementById("app"); if (a && a.children.length) return;
+    document.body.innerHTML = '<div style="font-family:sans-serif;direction:rtl;text-align:center;padding:28px;line-height:2"><h2>⚠️ تعذّر فتح الصفحة</h2><p>اضغط الزر ثم ادخل برمزك من جديد</p><p><button onclick="cpFix()" style="font-size:18px;padding:12px 22px;border:0;border-radius:12px;background:#165f5c;color:#fff">🔧 إصلاح وإعادة التحميل</button></p><p dir="ltr" style="font-size:12px;color:#888;word-break:break-all">' + (errs.join(" | ") || "no-error · " + (window.CP ? "core-ok" : "core-missing")) + '</p></div>';
+  }, 7000);
+})();
+</script>
+<script src="cp-core.js?v=30"></script>
+<script src="cp-hub.js?v=14"></script>
+<script src="cp-league.js?v=36"></script>
+<script>
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const E = CP.esc, F = CP.fmt, N = CP.num;
+let LANG = localStorage.getItem("cp-lang") || "ar", D = null, S = null, MINE = null, TAB = "", STEP = "roles", PICK = null, CAT = "all", HUB = true, LGC = false, timer;
+try { S = JSON.parse(localStorage.getItem("cp-sess3")); } catch (e) {}
+/* معاينة الإدارة: ?pv=<فرع> داخل admin.html — للقراءة فقط، لا تلمس جلسة المتصفح ولا تُرسل شيئاً */
+const PVQ = new URLSearchParams(location.search), PV = PVQ.get("pv") || "";
+if (PV) { S = { role: "sales", id: PV, pin: sessionStorage.getItem("cp-admin") || "", name: "معاينة الإدارة", pv: 1 }; LANG = PVQ.get("lang") || "ar"; const w = PVQ.get("wk"); HUB = w === "w2" ? false : w === "w3" ? "league" : w === "all" ? "all" : true;
+  const o = CP.api; CP.api = (a, d) => ["board", "mine"].includes(a) ? o(a, d) : Promise.resolve({ ok: false, error: "preview" }); }
+/** اسم الموظف: محفوظ لكل فرع/دخول على حدة، وإن لم يُكتب يُؤخذ من اسم موظف الفرع في الإدارة */
+const NK = () => S ? "cp-by-" + S.role + "-" + S.id : "cp-by";
+const STAFF0 = { b6: "عبدالقادر سمنه" }; // افتراضي إلى أن تُكتب الأسماء في «رموز الشباب»
+const NAME = () => localStorage.getItem(NK()) || (S && S.role === "sales" && D && ((D.branches || []).find(b => b.id === S.id) || {}).staff) || (S && S.role === "sales" && STAFF0[S.id]) || (S && S.name) || "";
+const setName = v => localStorage.setItem(NK(), v);
+
+/* ================= texts: Arabic · English · Bengali ================= */
+const T = {
+ar: { title: "ختامها مسك",
+  cCat: "نوع العملاء", cMsgType: "نوع الرسالة",
+  minNeed: "باقي {n} تواصلات للحد الأدنى اليوم", minDone: "أكملت الحد الأدنى اليوم 👏 واصل", minMore: "الحد الأدنى 10 يومياً، والقائمة مفتوحة: تواصل مع أكثر وخذ نقاطاً أكثر",
+  attach: "📎 المطلوب إرفاقه", photoFirst: "أرفق صورة الإثبات أولاً", nCust: "عملائي", cTitle: "عملائي (الضيوف السابقون)", cD: "اضغط واتساب، أرسل الرسالة، ثم سجّل النتيجة وملاحظة قصيرة. كل 10 تواصلات مسجّلة = نقاط تلقائية بدون صور.",
+  cToday: "تواصلت اليوم", cNext: "باقي للنقاط التلقائية", cSearch: "بحث بالاسم أو الرقم", f_all: "الكل", f_hi: "أولوية عالية", f_renew: "تأكيد التجديد", f_dec: "ضيوف ديسمبر", f_new: "لم يُتواصل", f_done: "تم التواصل",
+  lastV: "آخر زيارة", usualM: "يجي عادةً", visits: "زيارات", call: "اتصال", saveRes: "حفظ النتيجة", resNote: "ملاحظة (ماذا قال الضيف؟)", needRes: "اختر النتيجة واكتب ملاحظة", more: "عرض المزيد", loading: "جارٍ التحميل…", noCust: "لا توجد قائمة عملاء لفرعك بعد",
+  res: { "لم يرد": "لم يرد", "مهتم": "مهتم", "حجز": "حجز ✅", "سيجدد": "سيجدد", "غير مهتم": "غير مهتم", "رقم خطأ": "رقم خطأ" }, pr: { "تأكيد التجديد": "تأكيد التجديد", "عالية": "أولوية عالية", "متوسطة": "متوسطة", "منخفضة": "منخفضة" },
+  autoGot: "🎉 حصلت على نقاط تلقائية!", dailyH: "📊 أرقام اليوم", dailyD: "عبّئها نهاية اليوم", vac: "شقق فاضية", inq: "استفسارات", book: "حجوزات جديدة", bk: "Booking.com", streak: "🔥 أيام متتالية", idle: "فروع لم تسجّل أي إنجاز اليوم", contractPhoto: "صورة العقد إلزامية للحجز الجديد",
+  req: "مهمتك الإلزامية اليوم", reqTag: "إلزامية", missed: "مهام إلزامية فائتة", missedD: "أنجز مهمة اليوم ولا تتركها تتراكم",
+  myPin: "دخول برمزي الشخصي", myPinD: "الإدارة · الإشراف العام · التسويق", enter: "دخول", allTeams: "الإشراف العام",
+  gTitle: "راسل العملاء السابقين", gD: "أضف أرقام ضيوفك السابقين، واضغط واتساب لكل واحد. الرسالة جاهزة بالعروض.", gOffers: "عروض ديسمبر", o99: "إقامة شهرية بـ 89 ر.ع (فرع الوادي فقط)", oCash: "كاش باك 500 بيسة عن كل يوم إقامة", oRef: "500 بيسة للعميل عن كل ضيف يأتي عن طريقه",
+  gPaste: "الصق الأسماء والأرقام (كل سطر: الاسم ثم الرقم)", gAdd: "إضافة", gSentToday: "أرسلت اليوم", gMsgLang: "لغة الرسالة", gClaim: "سجّل نقاط: مراسلة 10 عملاء", gSent: "أُرسلت", gNone: "أضف أرقام العملاء أولاً", gHelp: "القائمة محفوظة على هذا الجهاز فقط", gap: "لتتجاوز", gapPts: "نقطة", first: "فرعك في المركز الأول 👑 حافظ عليه", sub: "نظام الحملة · نسائم صلالة", pickRole: "من أنت؟", pickBranch: "اختر فرعك", pickTeam: "اختر فريقك", pin: "أدخل الرمز", wrong: "الرمز غير صحيح", back: "رجوع", out: "خروج", guide: "الدليل",
+  hi: "أهلاً", yourName: "اكتب اسمك مرة واحدة ليظهر مع إنجازاتك", save: "حفظ", nToday: "اليوم", nPts: "النقاط", nSales: "العقود", nTarget: "هدفي", nBoard: "الترتيب", nTeam: "الفريق", nReview: "التحقق", nTasks: "المهام", nPoster: "اللوحة",
+  ptsToday: "نقاط اليوم", ptsAll: "مجموع النقاط", rank: "ترتيب الفرع", mission: "مهمة اليوم الرئيسية", steps: "الخطوات", script: "الرسالة الجاهزة", copy: "نسخ", copied: "تم النسخ ✅", doubled: "النقاط ×2", goal: "الهدف",
+  didIt: "أنجزتها – أرسل الإثبات", doneWait: "أُرسلت ⏳ بانتظار التحقق", doneOk: "معتمدة ✅", extra: "مهام إضافية لليوم", from: "من", fromAdmin: "الإدارة", fromSup: "المشرف",
+  quick: "سجّل بسرعة", bigPts: "سجّل نقاط", bigSale: "سجّل عقد / حجز", bigOwn: "مبادرة من عندي", ownD: "أي فكرة نفّذتها وليست في القائمة = 5 نقاط. أرسلها مع صورة",
+  cats: { all: "الكل", out: "التواصل", book: "الحجوزات", b2b: "الشركات", mkt: "النشر", guest: "الضيوف", ready: "الجاهزية", coop: "🤝 التعاون" },
+  pts: "نقطة", left: "متبقٍ اليوم", full: "اكتمل اليوم", proof: "الإثبات", addPhoto: "📷 صورة / لقطة شاشة", note: "ملاحظة (أسماء، أرقام، تفاصيل)", by: "اسم الموظف", send: "إرسال", sending: "جارٍ الإرسال…", cancel: "إلغاء",
+  ownTitle: "ما المبادرة؟", ownPh: "مثال: طبعنا إعلانات ووزعناها على المحلات", needPhoto: "هذه المهمة تحتاج صورة", needProof: "أرفق صورة أو اكتب ملاحظة واضحة",
+  sent: "تم الإرسال 🎉 النقاط تُحتسب الآن، والإدارة تتحقق منها", log: "سجلّ إنجازاتي", st_pending: "⏳ بانتظار التحقق", st_ok: "✅ معتمد", st_rejected: "✗ مرفوض", st_void: "ملغى", undo: "إلغاء", noLog: "لا توجد إدخالات بعد",
+  saleH: "تسجيل عقد / حجز", saleD: "سجّل كل عقد فور توقيعه. العقد يُوزَّع على أيامه: الشهري = 30 يوماً.", kNight: "يومي", kWeek: "أسبوعي", kMonth: "شهري", kOther: "مدة أخرى",
+  nights: "عدد الأيام", amount: "المبلغ الكامل للعقد (ر.ع)", start: "تاريخ بداية الإقامة", isNew: "حجز جديد (يحصل على نقاط)", isOld: "عقد قائم من قبل (تسجيل فقط بلا نقاط)",
+  guest: "اسم الضيف (اختياري)", unit: "رقم الشقة", ref: "رقم العقد (اختياري)", cPhoto: "📷 صورة العقد", perDay: "يُحتسب يومياً", inDec: "يدخل في ديسمبر", period: "المدة", saveSale: "حفظ العقد",
+  myContracts: "عقود الفرع", none: "لا يوجد", todayRev: "إيراد اليوم", secured: "مضمون حتى نهاية الشهر",
+  tTarget: "هدف الشهر", tDone: "المحقق", tLeft: "المتبقي", tDaily: "المطلوب يومياً من حجوزات جديدة", tOrig: "الهدف اليومي الأصلي", tReq: "الهدف حتى اليوم", tPace: "مسارك حتى اليوم",
+  lvl_crit: "يحتاج دفعة قوية", lvl_near: "قريب من المسار", lvl_top: "فوق المسار 🔥", howWin: "كيف تنجح وتتفوّق؟",
+  team: "الفرق", branches: "الفروع", teamNote: "الفريق يُرتَّب بمتوسط نقاط الفرع (للعدالة)", avg: "متوسط", pend: "بانتظار التحقق",
+  err: { toomany: "محاولات كثيرة خاطئة. انتظر 10 دقائق ثم حاول", proof: "أرفق صورة أو اكتب ملاحظة", photo: "هذه المهمة تحتاج صورة إثبات", cap: "وصلت للحد اليومي لهذه المهمة", done: "أرسلت هذه المهمة من قبل", title: "اكتب عنوان المبادرة", locked: "لا يمكن الإلغاء الآن", amount: "اكتب المبلغ", days: "اكتب عدد الأيام", start: "تاريخ البداية غير صحيح", forbidden: "غير مسموح", pin: "انتهت الجلسة، ادخل من جديد", net: "تعذّر الاتصال، حاول مرة أخرى" } },
+en: { title: "Khitamuha Misk",
+  cCat: "Guest type", cMsgType: "Message type",
+  minNeed: "{n} more contacts to reach today's minimum", minDone: "Daily minimum reached 👏 keep going", minMore: "Minimum 10 a day, the list is open: contact more to earn more",
+  attach: "📎 What to attach", photoFirst: "Attach the proof photo first", nCust: "My guests", cTitle: "My guests (past guests)", cD: "Press WhatsApp, send the message, then save the result and a short note. Every 10 saved contacts = automatic points, no photos needed.",
+  cToday: "Contacted today", cNext: "left for auto points", cSearch: "Search name or number", f_all: "All", f_hi: "High priority", f_renew: "Renewal", f_dec: "Last December", f_new: "Not contacted", f_done: "Contacted",
+  lastV: "Last visit", usualM: "Usually comes", visits: "visits", call: "Call", saveRes: "Save result", resNote: "Note (what did the guest say?)", needRes: "Choose a result and write a note", more: "Show more", loading: "Loading…", noCust: "No guest list for your branch yet",
+  res: { "لم يرد": "No answer", "مهتم": "Interested", "حجز": "Booked ✅", "سيجدد": "Will renew", "غير مهتم": "Not interested", "رقم خطأ": "Wrong number" }, pr: { "تأكيد التجديد": "Renewal", "عالية": "High", "متوسطة": "Medium", "منخفضة": "Low" },
+  autoGot: "🎉 You earned automatic points!", dailyH: "📊 Today's numbers", dailyD: "Fill at the end of the day", vac: "Vacant units", inq: "Inquiries", book: "New bookings", bk: "Booking.com", streak: "🔥 Day streak", idle: "Branches with no entries today", contractPhoto: "Contract photo is required for a new booking",
+  req: "Your mandatory task today", reqTag: "Mandatory", missed: "missed mandatory tasks", missedD: "Do today's task and don't let them pile up",
+  myPin: "Log in with my personal code", myPinD: "Management · General supervisor · Marketing", enter: "Log in", allTeams: "General supervision",
+  gTitle: "Message past guests", gD: "Add your past guests' numbers and press WhatsApp for each one. The message with the offers is ready.", gOffers: "December offers", o99: "Monthly stay 89 OMR (Al Wadi branch only)", oCash: "500 baisa cashback for every night", oRef: "500 baisa for every guest they refer",
+  gPaste: "Paste names and numbers (one per line: name then number)", gAdd: "Add", gSentToday: "Sent today", gMsgLang: "Message language", gClaim: "Claim points: messaged 10 guests", gSent: "Sent", gNone: "Add guest numbers first", gHelp: "The list is saved on this device only", gap: "To pass", gapPts: "pts", first: "Your branch is first 👑 keep it", sub: "Campaign system · Nassayem Salalah", pickRole: "Who are you?", pickBranch: "Choose your branch", pickTeam: "Choose your team", pin: "Enter your code", wrong: "Wrong code", back: "Back", out: "Log out", guide: "Guide",
+  hi: "Hello", yourName: "Type your name once so it appears on your work", save: "Save", nToday: "Today", nPts: "Points", nSales: "Contracts", nTarget: "My target", nBoard: "Ranking", nTeam: "Team", nReview: "Verify", nTasks: "Tasks", nPoster: "Board",
+  ptsToday: "Points today", ptsAll: "Total points", rank: "Branch rank", mission: "Today's main mission", steps: "Steps", script: "Ready message", copy: "Copy", copied: "Copied ✅", doubled: "Points ×2", goal: "Goal",
+  didIt: "Done – send proof", doneWait: "Sent ⏳ waiting for check", doneOk: "Approved ✅", extra: "Extra tasks today", from: "from", fromAdmin: "Management", fromSup: "Supervisor",
+  quick: "Quick add", bigPts: "Add points", bigSale: "Add contract / booking", bigOwn: "My own initiative", ownD: "Any idea you did that is not in the list = 5 points. Send it with a photo",
+  cats: { all: "All", out: "Outreach", book: "Bookings", b2b: "Companies", mkt: "Posting", guest: "Guests", ready: "Readiness", coop: "🤝 Cooperation" },
+  pts: "pts", left: "left today", full: "Done for today", proof: "Proof", addPhoto: "📷 Photo / screenshot", note: "Note (names, numbers, details)", by: "Employee name", send: "Send", sending: "Sending…", cancel: "Cancel",
+  ownTitle: "What was the initiative?", ownPh: "e.g. We printed flyers and handed them to shops", needPhoto: "This task needs a photo", needProof: "Add a photo or write a clear note",
+  sent: "Sent 🎉 Points count now; management will verify", log: "My log", st_pending: "⏳ Waiting", st_ok: "✅ Approved", st_rejected: "✗ Rejected", st_void: "Cancelled", undo: "Cancel", noLog: "Nothing yet",
+  saleH: "Add a contract / booking", saleD: "Add every contract when it is signed. It is spread over its days: monthly = 30 days.", kNight: "Daily", kWeek: "Weekly", kMonth: "Monthly", kOther: "Other length",
+  nights: "Number of days", amount: "Full contract amount (OMR)", start: "Stay start date", isNew: "New booking (earns points)", isOld: "Existing contract (record only, no points)",
+  guest: "Guest name (optional)", unit: "Apartment no.", ref: "Contract no. (optional)", cPhoto: "📷 Contract photo", perDay: "Counted per day", inDec: "Inside December", period: "Period", saveSale: "Save contract",
+  myContracts: "Branch contracts", none: "None", todayRev: "Revenue today", secured: "Secured until month end",
+  tTarget: "Month target", tDone: "Achieved", tLeft: "Remaining", tDaily: "Needed daily from new bookings", tOrig: "Original daily target", tReq: "Target until today", tPace: "Your pace until today",
+  lvl_crit: "Needs a strong push", lvl_near: "Close to track", lvl_top: "Above track 🔥", howWin: "How to succeed and lead",
+  team: "Teams", branches: "Branches", teamNote: "Teams are ranked by average points per branch (fair)", avg: "avg", pend: "waiting",
+  err: { toomany: "Too many wrong attempts. Wait 10 minutes and try again", proof: "Add a photo or a note", photo: "This task needs a photo", cap: "Daily limit reached for this task", done: "Already sent", title: "Write the initiative title", locked: "Can't cancel now", amount: "Enter the amount", days: "Enter the days", start: "Wrong start date", forbidden: "Not allowed", pin: "Session ended, log in again", net: "Connection failed, try again" } },
+bn: { title: "খতামুহা মিস্ক",
+  cCat: "অতিথির ধরন", cMsgType: "বার্তার ধরন",
+  minNeed: "আজকের ন্যূনতম পূরণে আরও {n}টি যোগাযোগ", minDone: "আজকের ন্যূনতম পূর্ণ 👏 চালিয়ে যান", minMore: "দৈনিক ন্যূনতম ১০, তালিকা খোলা: বেশি যোগাযোগে বেশি পয়েন্ট",
+  attach: "📎 যা সংযুক্ত করবেন", photoFirst: "আগে প্রমাণের ছবি দিন", nCust: "আমার অতিথি", cTitle: "আমার অতিথি (পুরনো অতিথি)", cD: "হোয়াটসঅ্যাপ চাপুন, বার্তা পাঠান, তারপর ফলাফল ও ছোট নোট সেভ করুন। প্রতি ১০টি সেভ করা যোগাযোগ = স্বয়ংক্রিয় পয়েন্ট, ছবি লাগবে না।",
+  cToday: "আজ যোগাযোগ", cNext: "স্বয়ংক্রিয় পয়েন্টের জন্য বাকি", cSearch: "নাম বা নম্বর খুঁজুন", f_all: "সব", f_hi: "উচ্চ অগ্রাধিকার", f_renew: "নবায়ন", f_dec: "গত ডিসেম্বর", f_new: "যোগাযোগ হয়নি", f_done: "যোগাযোগ হয়েছে",
+  lastV: "শেষ ভিজিট", usualM: "সাধারণত আসেন", visits: "ভিজিট", call: "কল", saveRes: "ফলাফল সেভ", resNote: "নোট (অতিথি কী বললেন?)", needRes: "ফলাফল বেছে নোট লিখুন", more: "আরও দেখুন", loading: "লোড হচ্ছে…", noCust: "আপনার শাখার অতিথি তালিকা এখনো নেই",
+  res: { "لم يرد": "উত্তর দেননি", "مهتم": "আগ্রহী", "حجز": "বুক ✅", "سيجدد": "নবায়ন করবেন", "غير مهتم": "আগ্রহী নন", "رقم خطأ": "ভুল নম্বর" }, pr: { "تأكيد التجديد": "নবায়ন", "عالية": "উচ্চ", "متوسطة": "মাঝারি", "منخفضة": "নিম্ন" },
+  autoGot: "🎉 স্বয়ংক্রিয় পয়েন্ট পেয়েছেন!", dailyH: "📊 আজকের সংখ্যা", dailyD: "দিনের শেষে পূরণ করুন", vac: "খালি অ্যাপার্টমেন্ট", inq: "জিজ্ঞাসা", book: "নতুন বুকিং", bk: "Booking.com", streak: "🔥 টানা দিন", idle: "আজ কোনো এন্ট্রি নেই এমন শাখা", contractPhoto: "নতুন বুকিংয়ের জন্য চুক্তির ছবি বাধ্যতামূলক",
+  req: "আজকের বাধ্যতামূলক কাজ", reqTag: "বাধ্যতামূলক", missed: "বাদ পড়া বাধ্যতামূলক কাজ", missedD: "আজকের কাজটি করুন, জমতে দেবেন না",
+  myPin: "আমার ব্যক্তিগত কোড দিয়ে প্রবেশ", myPinD: "ব্যবস্থাপনা · সাধারণ সুপারভাইজার · মার্কেটিং", enter: "প্রবেশ", allTeams: "সাধারণ তত্ত্বাবধান",
+  gTitle: "পুরনো অতিথিদের মেসেজ", gD: "পুরনো অতিথিদের নম্বর যোগ করুন এবং প্রত্যেকের জন্য হোয়াটসঅ্যাপ চাপুন। অফারসহ বার্তা তৈরি।", gOffers: "ডিসেম্বরের অফার", o99: "মাসিক থাকা ৮৯ রিয়াল (শুধু আল-ওয়াদি শাখা)", oCash: "প্রতি রাতে ৫০০ বাইসা ক্যাশব্যাক", oRef: "প্রতিটি রেফার করা অতিথির জন্য ৫০০ বাইসা",
+  gPaste: "নাম ও নম্বর পেস্ট করুন (প্রতি লাইনে: নাম তারপর নম্বর)", gAdd: "যোগ করুন", gSentToday: "আজ পাঠানো", gMsgLang: "বার্তার ভাষা", gClaim: "পয়েন্ট নিন: ১০ জনকে মেসেজ", gSent: "পাঠানো", gNone: "আগে নম্বর যোগ করুন", gHelp: "তালিকা শুধু এই ডিভাইসে সেভ থাকে", gap: "এগিয়ে যেতে", gapPts: "পয়েন্ট", first: "আপনার শাখা প্রথম 👑 ধরে রাখুন", sub: "ক্যাম্পেইন সিস্টেম · নাসায়েম সালালাহ", pickRole: "আপনি কে?", pickBranch: "আপনার শাখা বেছে নিন", pickTeam: "আপনার দল বেছে নিন", pin: "কোড দিন", wrong: "ভুল কোড", back: "ফিরে যান", out: "বের হন", guide: "গাইড",
+  hi: "স্বাগতম", yourName: "একবার আপনার নাম লিখুন, এটি আপনার কাজের সাথে দেখাবে", save: "সেভ", nToday: "আজ", nPts: "পয়েন্ট", nSales: "চুক্তি", nTarget: "আমার টার্গেট", nBoard: "র‍্যাঙ্কিং", nTeam: "দল", nReview: "যাচাই", nTasks: "কাজ", nPoster: "বোর্ড",
+  ptsToday: "আজকের পয়েন্ট", ptsAll: "মোট পয়েন্ট", rank: "শাখার র‍্যাঙ্ক", mission: "আজকের প্রধান মিশন", steps: "ধাপ", script: "তৈরি বার্তা", copy: "কপি", copied: "কপি হয়েছে ✅", doubled: "পয়েন্ট ×২", goal: "লক্ষ্য",
+  didIt: "করেছি – প্রমাণ পাঠান", doneWait: "পাঠানো হয়েছে ⏳ যাচাইয়ের অপেক্ষায়", doneOk: "অনুমোদিত ✅", extra: "আজকের অতিরিক্ত কাজ", from: "থেকে", fromAdmin: "ব্যবস্থাপনা", fromSup: "সুপারভাইজার",
+  quick: "দ্রুত যোগ করুন", bigPts: "পয়েন্ট যোগ করুন", bigSale: "চুক্তি / বুকিং যোগ করুন", bigOwn: "আমার নিজের উদ্যোগ", ownD: "তালিকায় নেই এমন যেকোনো উদ্যোগ = ৫ পয়েন্ট। ছবিসহ পাঠান",
+  cats: { all: "সব", out: "যোগাযোগ", book: "বুকিং", b2b: "কোম্পানি", mkt: "পোস্ট", guest: "অতিথি", ready: "প্রস্তুতি", coop: "🤝 সহযোগিতা" },
+  pts: "পয়েন্ট", left: "আজ বাকি", full: "আজকের সীমা পূর্ণ", proof: "প্রমাণ", addPhoto: "📷 ছবি / স্ক্রিনশট", note: "নোট (নাম, নম্বর, বিবরণ)", by: "কর্মীর নাম", send: "পাঠান", sending: "পাঠানো হচ্ছে…", cancel: "বাতিল",
+  ownTitle: "উদ্যোগটি কী ছিল?", ownPh: "যেমন: লিফলেট ছাপিয়ে দোকানে বিতরণ করেছি", needPhoto: "এই কাজের জন্য ছবি দরকার", needProof: "ছবি দিন বা পরিষ্কার নোট লিখুন",
+  sent: "পাঠানো হয়েছে 🎉 পয়েন্ট এখনই গণনা হবে, ব্যবস্থাপনা যাচাই করবে", log: "আমার রেকর্ড", st_pending: "⏳ অপেক্ষায়", st_ok: "✅ অনুমোদিত", st_rejected: "✗ বাতিল", st_void: "বাতিল", undo: "বাতিল", noLog: "এখনো কিছু নেই",
+  saleH: "চুক্তি / বুকিং যোগ করুন", saleD: "প্রতিটি চুক্তি সই হওয়ার সাথে সাথে যোগ করুন। চুক্তির টাকা দিনে ভাগ হয়: মাসিক = ৩০ দিন।", kNight: "দৈনিক", kWeek: "সাপ্তাহিক", kMonth: "মাসিক", kOther: "অন্য মেয়াদ",
+  nights: "দিনের সংখ্যা", amount: "চুক্তির মোট টাকা (রিয়াল)", start: "থাকা শুরুর তারিখ", isNew: "নতুন বুকিং (পয়েন্ট পাবে)", isOld: "আগের চলমান চুক্তি (শুধু রেকর্ড, পয়েন্ট নেই)",
+  guest: "অতিথির নাম (ঐচ্ছিক)", unit: "অ্যাপার্টমেন্ট নং", ref: "চুক্তি নং (ঐচ্ছিক)", cPhoto: "📷 চুক্তির ছবি", perDay: "প্রতিদিন গণনা", inDec: "ডিসেম্বরের মধ্যে", period: "মেয়াদ", saveSale: "চুক্তি সেভ করুন",
+  myContracts: "শাখার চুক্তি", none: "নেই", todayRev: "আজকের আয়", secured: "মাস শেষ পর্যন্ত নিশ্চিত",
+  tTarget: "মাসের টার্গেট", tDone: "অর্জিত", tLeft: "বাকি", tDaily: "নতুন বুকিং থেকে দৈনিক প্রয়োজন", tOrig: "মূল দৈনিক টার্গেট", tReq: "আজ পর্যন্ত টার্গেট", tPace: "আজ পর্যন্ত আপনার গতি",
+  lvl_crit: "জোরালো চেষ্টা দরকার", lvl_near: "ট্র্যাকের কাছাকাছি", lvl_top: "ট্র্যাকের উপরে 🔥", howWin: "কীভাবে সফল হবেন ও এগিয়ে থাকবেন",
+  team: "দল", branches: "শাখা", teamNote: "দলের র‍্যাঙ্ক শাখাপ্রতি গড় পয়েন্টে", avg: "গড়", pend: "অপেক্ষায়",
+  err: { toomany: "অনেকবার ভুল হয়েছে। ১০ মিনিট পর আবার চেষ্টা করুন", proof: "ছবি বা নোট দিন", photo: "এই কাজের জন্য ছবি দরকার", cap: "এই কাজের আজকের সীমা পূর্ণ", done: "আগেই পাঠানো হয়েছে", title: "উদ্যোগের নাম লিখুন", locked: "এখন বাতিল করা যাবে না", amount: "টাকার পরিমাণ লিখুন", days: "দিনের সংখ্যা লিখুন", start: "শুরুর তারিখ ভুল", forbidden: "অনুমতি নেই", pin: "আবার লগইন করুন", net: "সংযোগ হয়নি, আবার চেষ্টা করুন" } }
+};
+const t = k => (T[LANG] && T[LANG][k] !== undefined) ? T[LANG][k] : T.ar[k] !== undefined ? T.ar[k] : k;
+const errMsg = r => (T[LANG].err[r && r.error] || T.ar.err[r && r.error]) || t("err").net;
+
+/* إرسال متين: مهلة + إعادة محاولة مرتين، مع التأكد أن الطلب السابق لم يصل فعلاً قبل الإعادة (لا تكرار) */
+async function subRetry(payload, onWait) {
+  const t0 = Date.now() - 5000, td0 = TD(), ref = payload.kind === "own" ? "own" : payload.refId; let last = { ok: false };
+  for (let i = 0; i < 3; i++) {
+    if (i) {
+      if (onWait) onWait(i);
+      await new Promise(r => setTimeout(r, 3000));
+      const b = await Promise.race([CP.api("board", auth()).catch(() => null), new Promise(r => setTimeout(() => r(null), 40000))]);
+      if (b && b.ok && !b.minimal && (b.entries || []).some(e => e.branchId === payload.branchId && e.refId === ref && e.date === td0 && e.status !== "rejected" && e.status !== "void" && Date.parse(e.createdAt || 0) >= t0)) return { ok: true, recovered: true };
+    }
+    last = await Promise.race([CP.api("submit", auth(payload)).catch(() => ({ ok: false })), new Promise(r => setTimeout(() => r({ ok: false, timeout: 1 }), 60000))]);
+    if (last.ok || last.error) return last;
+  }
+  return last;
+}
+const L = (o, base) => o ? (o[base + "_" + LANG] || o[base + "_ar"] || o[base] || "") : "";
+const actName = a => a ? (a[LANG] || a.ar || "") : "";
+const bName = b => b ? (b["name_" + LANG] || b.name_ar) : "";
+const tName = x => x ? (LANG === "ar" ? x.name : x["name_" + LANG] || x.name) : "";
+const toast = m => { const x = document.createElement("div"); x.className = "toast"; x.textContent = m; document.body.appendChild(x); setTimeout(() => x.remove(), 2600); };
+const dirFix = () => { ensureBn(); document.documentElement.lang = LANG; document.documentElement.dir = LANG === "en" ? "ltr" : "rtl"; };
+
+/* ================= daily motivation (rotates by day + person) ================= */
+const QUOTES = [
+ ["كل اتصال اليوم بذرة حجز غداً.", "Every call today is a booking tomorrow.", "আজকের প্রতিটি কল আগামীকালের বুকিং।"],
+ ["الضيف يتذكر الابتسامة قبل السعر.", "Guests remember the smile before the price.", "অতিথি দামের আগে হাসিটা মনে রাখেন।"],
+ ["خطوة صغيرة كل ساعة تصنع فرقاً كبيراً آخر الشهر.", "A small step every hour makes a big difference by month end.", "প্রতি ঘণ্টার ছোট পদক্ষেপ মাস শেষে বড় পার্থক্য আনে।"],
+ ["أنت واجهة نسائم صلالة، وكل ضيف يبدأ منك.", "You are the face of Nassayem; every guest starts with you.", "আপনিই নাসায়েমের মুখ, প্রতিটি অতিথি আপনার কাছ থেকে শুরু।"],
+ ["الرد السريع نصف الحجز.", "A fast reply is half the booking.", "দ্রুত উত্তর মানে অর্ধেক বুকিং।"],
+ ["لا تنتظر الضيف، اذهب إليه برسالة.", "Don't wait for guests — reach them with a message.", "অতিথির অপেক্ষা করবেন না, মেসেজ দিয়ে পৌঁছে যান।"],
+ ["اليوم فرصة جديدة لتكون الأول.", "Today is a new chance to be number one.", "আজ প্রথম হওয়ার নতুন সুযোগ।"],
+ ["الفريق القوي يرفع بعضه بعضاً.", "A strong team lifts each other up.", "শক্তিশালী দল একে অপরকে এগিয়ে নেয়।"],
+ ["ما توثّقه اليوم يُحسب لك، وما تتركه يضيع.", "What you record counts; what you skip is lost.", "যা লিখবেন তা গণনা হবে, যা বাদ দেবেন তা হারাবে।"],
+ ["السؤال الأخير «نؤكد لك الحجز؟» يصنع الفرق.", "The last question \"Shall we confirm?\" makes the difference.", "শেষ প্রশ্ন \"বুকিং নিশ্চিত করি?\" পার্থক্য গড়ে।"],
+ ["ختامها مسك… وأنت جزء من هذا الختام.", "Ending on a high note — and you are part of it.", "সুন্দর সমাপ্তি — আর আপনি তার অংশ।"],
+ ["كل ضيف راضٍ يجلب ضيفاً آخر.", "Every happy guest brings another guest.", "প্রতিটি সন্তুষ্ট অতিথি আরেকজন অতিথি আনেন।"],
+ ["ابدأ بالأصعب في الصباح، والباقي يسهل.", "Do the hardest task in the morning; the rest gets easy.", "সকালে কঠিন কাজটা করুন, বাকিটা সহজ হবে।"],
+ ["إنجازك اليوم يقرّب فريقك من القمة.", "Your work today brings your team closer to the top.", "আপনার আজকের কাজ দলকে শীর্ষের কাছে নেয়।"],
+ ["ثق بنفسك، أنت قادر على أكثر مما تتوقع.", "Believe in yourself — you can do more than you think.", "নিজের উপর বিশ্বাস রাখুন, আপনি ভাবার চেয়েও বেশি পারেন।"]
+];
+function quote(seed) {
+  const td = CP.today(), n = Number(td.replace(/-/g, "")) + [...String(seed || "")].reduce((s, c) => s + c.charCodeAt(0), 0);
+  return QUOTES[n % QUOTES.length][LANG === "en" ? 1 : LANG === "bn" ? 2 : 0];
+}
+
+/* ================= data ================= */
+let LOADERR = "";
+const BK = "cp-board-v5";
+try { const c = JSON.parse(localStorage.getItem(BK)); if (!PV && c && c.ok && !c.minimal && S) D = c; else if (!S) localStorage.removeItem(BK); } catch (e) {}
+try { MINE = JSON.parse(localStorage.getItem("cp-mine-v5")); } catch (e) {}
+async function load(soft) {
+  let ex = ""; const r = await CP.api("board", S ? auth() : {}).catch(e => { ex = String(e && e.message || e); return null; });
+  if (!(r && r.ok)) { LOADERR = ex || (r && (T[LANG].err[r.error] || r.error)) || "no-data"; if (!D) render(); return; }
+  if (r.minimal) { // بلا رمز صحيح: أسماء فقط
+    if (S) { const had = S; logout(); if (r.authFail) toast(LANG === "ar" ? "الرمز تغيّر، أدخل الرمز الجديد" : "PIN changed, sign in again"); return; }
+    LOADERR = ""; D = r; render(soft); return;
+  }
+  LOADERR = ""; D = r; if (!PV) try { localStorage.setItem(BK, JSON.stringify(r)); } catch (e) {}
+  if (S && ["sales", "sup"].includes(S.role)) await loadMine(); render(soft);
+}
+function ensureBn() { if (LANG !== "bn" || document.getElementById("bnf")) return; const l = document.createElement("link"); l.id = "bnf"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap"; document.head.appendChild(l); }
+async function loadMine() {
+  const r = await CP.api("mine", auth()).catch(() => null);
+  if (r && r.ok) { MINE = r; if (!PV) try { localStorage.setItem("cp-mine-v5", JSON.stringify(r)); } catch (e) {} } else if (r && r.error === "pin") logout();
+}
+const auth = o => S.pv ? { role: "admin", id: "all", pin: S.pin, by: "معاينة" } : Object.assign({ role: S.role, id: S.id, pin: S.pin, by: NAME() }, o || {});
+const branchOf = id => D.branches.find(b => b.id === id);
+const teamOf = id => D.teams.find(x => x.id === id);
+const myTeamId = () => S ? (S.role === "sales" ? (branchOf(S.id) || {}).teamId : S.role === "sup" ? S.id : "") : "";
+const actsAll = () => D.actions.filter(a => N(a.active) !== 0 || a.active === "").sort((a, b) => N(a.order) - N(b.order));
+const HIDE = ["o1", "o3", "o5", "o7", "x3"]; // مراسلة العملاء كلها صارت من صفحة «عملائي» (تلقائية)، ويبقى الاتصال
+const acts = () => actsAll().filter(a => a.cat !== "auto" && !HIDE.includes(a.id) && !CPL.SYS(a.id));
+const TD = () => D.today || CP.today();
+const mainMission = d => CP.missionOf(D, d || TD());
+const myEntries = () => ((MINE && MINE.entries) || D.entries || []).filter(e => e.branchId === S.id && !/^xt_/.test(e.refId || ""));
+function extraMissions(bid) {
+  const b = branchOf(bid) || {};
+  return (D.missions || []).filter(m => m.date === TD() && N(m.active) !== 0 && !(m.scope === "all" && N(m.main) === 1) && (m.scope === "all" || m.scope === b.teamId || m.scope === bid));
+}
+function logout() { if (PV) return; HUB = true; try { if (S) localStorage.removeItem("cp-cust-" + S.id); localStorage.removeItem(BK); localStorage.removeItem("cp-mine-v5"); } catch (e) {} CUST = null; D = D && D.minimal ? D : null; localStorage.removeItem("cp-sess3"); S = null; MINE = null; TAB = ""; STEP = "roles"; PICK = null; render(); }
+
+/* ================= shell ================= */
+function hero(title, subtitle, badges, teamId) {
+  const th = CP.THEMES[teamId] || CP.THEMES.none;
+  document.body.className = th.cls;
+  const bd = (badges || []).map(b => `<div class="badge2"><b data-cu="${E(b[1])}">${E(b[1])}</b><span>${E(b[0])}</span></div>`).join("");
+  const lg = [["ar", "ع"], ["en", "EN"], ["bn", "বাং"]].map(x => `<button class="pill ${LANG === x[0] ? "on" : ""}" data-lang="${x[0]}">${x[1]}</button>`).join("");
+  return `<header class="hero"><div class="hero-bg"></div>${CP.art(teamId)}<div class="wrap"><div class="row"><div class="logo"><img src="../logo.png" alt=""></div><div><h1>${E(title)}</h1><small>${E(subtitle)}</small></div>${S && S.role === "sales" && S.id ? `<img class="bphero" src="img/${E(S.id)}.jpg" alt="" onerror="this.remove()">` : ""}</div>
+  <div class="toolrow">${lg}<span style="flex:1"></span>${S && HUB !== true ? `<button class="pill" id="hubB">🧩</button>` : ""}${S ? `<button class="pill" id="gd">📖 ${t("guide")}</button><button class="pill" id="out">${t("out")}</button>` : ""}</div>
+  ${bd ? `<div class="heroinfo">${bd}</div>` : ""}</div></header>`;
+}
+function bindShell() {
+  $$("[data-lang]").forEach(b => b.onclick = () => { LANG = b.dataset.lang; if (!PV) localStorage.setItem("cp-lang", LANG); dirFix(); render(); });
+  const hb = $("#hubB"); if (hb) hb.onclick = () => { HUB = true; render(); window.scrollTo({ top: 0 }); };
+  const o = $("#out"); if (o) o.onclick = logout;
+  const g = $("#gd"); if (g) g.onclick = openGuide;
+  $$("[data-cu]").forEach(el => { const v = el.dataset.cu; if (/^-?[\d.]+$/.test(v)) { el.dataset.v = 0; CP.countUp(el, v, 800); } });
+  $$("[data-w]").forEach(el => setTimeout(() => el.style.width = el.dataset.w + "%", 60));
+  $$("[data-copy]").forEach(b => b.onclick = () => { const x = $(b.dataset.copy); navigator.clipboard && navigator.clipboard.writeText(x.textContent); toast(t("copied")); });
+}
+function tabs(list) { return `<nav class="tabs"><div class="in">${list.map(x => `<button data-tab="${x[0]}" class="${TAB === x[0] ? "on" : ""}"><i>${x[1]}</i>${t(x[2])}</button>`).join("")}</div></nav>`; }
+function bindTabs() { $$("[data-tab]").forEach(b => b.onclick = () => { TAB = b.dataset.tab; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }); }
+
+/* ================= landing / login ================= */
+function viewLanding() {
+  document.body.className = "th-none";
+  let body = "";
+  if (STEP === "roles") {
+    body = `<div class="card"><h2>${t("pickRole")}</h2><p class="sub">${E(D.config.campaignName || "")}</p><div class="roles stagger">` +
+      ["sales", "sup", "mkt"].map(k => { const r = CP.ROLES[k]; return `<button class="role" data-role="${k}"><i>${r.ic}</i><b>${E(r[LANG] || r.ar)}</b></button>`; }).join("") +
+      `</div><p class="c" style="margin:14px 0 0"><a href="admin.html" class="mut" style="font-size:13px">🏛️ ${E(CP.ROLES.admin[LANG] || CP.ROLES.admin.ar)}</a></p></div>`;
+  } else if (STEP === "pick") {
+    const isB = PICK.role === "sales";
+    const items = isB ? D.branches.filter(b => N(b.active) !== 0 || b.active === "").sort((a, b) => a.order - b.order) : D.teams.slice().sort((a, b) => a.order - b.order);
+    body = `<div class="card"><h2>${isB ? t("pickBranch") : t("pickTeam")}</h2><p class="sub"> </p><div class="pick stagger">` + items.map(x => {
+      const tid = isB ? x.teamId : x.id, th = CP.THEMES[tid] || CP.THEMES.none;
+      return `<button class="pk" data-id="${x.id}"><span class="dot">${th.ic}</span><b>${E(isB ? bName(x) : tName(x))}</b><span>${E(isB ? tName(teamOf(x.teamId)) : x.tag)}</span></button>`;
+    }).join("") + `</div><p><button class="btn sec sm" id="bk">${t("back")}</button></p></div>`;
+  } else if (STEP === "pin") {
+    body = `<div class="card c"><h2>${E(PICK.label)}</h2><p class="sub">${t("pin")}</p><form id="pinf" class="pin1"><input id="pin1" inputmode="numeric" type="password" autocomplete="off" maxlength="8" placeholder="••••"><button class="btn">${t("enter")}</button></form><div id="perr" class="bad"></div><p><button type="button" class="btn sec sm" id="bk">${t("back")}</button></p></div>`;
+  }
+  $("#app").innerHTML = hero(t("title"), t("sub"), null, "none") + `<main class="wrap">${body}</main>`;
+  bindShell();
+  $$("[data-role]").forEach(b => b.onclick = () => {
+    const r = b.dataset.role;
+    PICK = { role: r === "sup" ? "user" : r }; if (r === "sup") { PICK.id = ""; PICK.label = CP.ROLES.sup[LANG] || CP.ROLES.sup.ar; STEP = "pin"; } else if (r === "user") { PICK.id = ""; PICK.label = "🔑 " + t("myPin"); STEP = "pin"; } else if (r === "mkt") { PICK.id = "all"; PICK.label = CP.ROLES.mkt[LANG] || CP.ROLES.mkt.ar; STEP = "pin"; } else STEP = "pick"; render();
+  });
+  $$(".pk").forEach(b => b.onclick = () => { PICK.id = b.dataset.id; PICK.label = b.querySelector("b").textContent; STEP = "pin"; render(); });
+  const bk = $("#bk"); if (bk) bk.onclick = () => { STEP = STEP === "pin" && !["mkt", "user"].includes(PICK.role) ? "pick" : "roles"; render(); };
+  const pf = $("#pinf");
+  if (pf) { const pi = $("#pin1"); pi.focus(); pi.oninput = () => { pi.value = pi.value.replace(/\D/g, ""); };
+    pf.onsubmit = e => { e.preventDefault(); if (pi.value.length >= 4) doLogin(pi.value); }; }
+}
+async function doLogin(pin) {
+  const r = await CP.api("login", { role: PICK.role, id: PICK.id, pin }).catch(() => ({ ok: false }));
+  if (r.ok) {
+
+    if (r.role === "admin") { sessionStorage.setItem("cp-admin", pin); location.href = "admin.html"; return; }
+    S = { role: r.role, id: r.id, pin, name: r.name || "" }; localStorage.setItem("cp-sess3", JSON.stringify(S)); TAB = S.role === "sup" ? "team" : "today"; HUB = true; await load();
+  } else { const b = $("#pinf"); b.classList.add("shake"); $("#perr").textContent = r.error === "toomany" ? errMsg(r) : t("wrong"); setTimeout(() => { b.classList.remove("shake"); $("#pin1").value = ""; $("#pin1").focus(); }, 450); }
+}
+
+/* ================= submit sheet (proof + note) ================= */
+let SHEET = null;
+function openSheet(o) { // o: {kind, refId, title, pts, ic, hint, needPhoto, own}
+  SHEET = Object.assign({ files: [] }, o);
+  const box = document.createElement("div"); box.className = "modal"; box.id = "sheet";
+  box.innerHTML = `<div class="box sheet"><div class="sh-h"><span class="sh-ic">${o.ic || "⭐"}</span><div><b>${E(o.title)}</b><small>+${E(o.pts)} ${t("pts")}${o.own ? " · " + t("ownD") : ""}</small></div></div>
+  ${o.own ? `<label>${t("ownTitle")}</label><input id="s_title" maxlength="140" placeholder="${E(t("ownPh"))}">` : ""}
+  ${o.coop ? `<label>${({ ar: "الفرع المستفيد / الذي ساعدكم", en: "The receiving / helping branch", bn: "গ্রহণকারী / সাহায্যকারী শাখা" })[LANG]}</label><select id="s_to">${(D.branches || []).filter(b => b.id !== S.id && String(b.active) !== "0").map(b => `<option value="${b.id}">${E(b["name_" + LANG] || b.name_ar)}</option>`).join("")}</select>` : ""}
+  ${o.how ? `<details class="how" style="margin:8px 0;background:#f6f1e4;border-radius:10px;padding:8px 10px"><summary style="cursor:pointer;font-weight:700">${({ ar: "📖 شرح المهمة", en: "📖 Task explained", bn: "📖 কাজের ব্যাখ্যা" })[LANG]}</summary><div style="white-space:pre-line;margin-top:6px;line-height:1.8">${E(o.how)}</div></details>` : ""}
+  <div class="need"><b>${t("attach")}</b><span>${E(o.hint || t("photoFirst"))}</span></div>
+  <div class="ph" id="ph"><label class="phadd">${t("addPhoto")}<input type="file" accept="image/*" multiple id="s_file" hidden></label></div>
+  <label>${t("note")}</label><textarea id="s_note" rows="3" maxlength="600">${E(o.note || "")}</textarea>
+  <label>${t("by")}</label><input id="s_by" value="${E(NAME())}">
+  <div class="sh-f"><button class="btn sec" id="s_x">${t("cancel")}</button><button class="btn" id="s_go">${t("send")}</button></div></div>`;
+  document.body.appendChild(box);
+  box.onclick = e => { if (e.target === box) closeSheet(); };
+  $("#s_x").onclick = closeSheet;
+  $("#s_file").onchange = async e => {
+    for (const f of [...e.target.files].slice(0, 10 - SHEET.files.length)) { try { SHEET.files.push({ data: await CP.shrink(f, CP.demo ? 600 : (SHEET.files.length >= 3 ? 1000 : 1280), CP.demo ? .6 : (SHEET.files.length >= 3 ? .65 : .72)) }); } catch (x) {} }
+    drawThumbs(); e.target.value = "";
+  };
+  $("#s_go").onclick = sendSheet; $("#s_go").classList.add("dim");
+}
+function drawThumbs() {
+  const ph = $("#ph"); $$(".th", ph).forEach(x => x.remove());
+  SHEET.files.forEach((f, i) => { const d = document.createElement("div"); d.className = "th"; d.innerHTML = `<img src="${f.data}"><button data-rm="${i}">✕</button>`; ph.insertBefore(d, ph.lastElementChild); });
+  $$("[data-rm]", ph).forEach(b => b.onclick = () => { SHEET.files.splice(+b.dataset.rm, 1); drawThumbs(); });
+  $(".phadd", ph).style.display = SHEET.files.length >= 10 ? "none" : "";
+  $("#s_go").classList.toggle("dim", !SHEET.files.length);
+}
+function closeSheet() { const s = $("#sheet"); if (s) s.remove(); SHEET = null; }
+async function sendSheet() {
+  let note = $("#s_note").value.trim(); const by = $("#s_by").value.trim(), title = $("#s_title") ? $("#s_title").value.trim() : "";
+  if (SHEET.coop && $("#s_to")) { const sel = $("#s_to"); note = `[🤝 ${SHEET.refId === "h9" ? "←" : "→"} ${sel.value} ${sel.options[sel.selectedIndex].text}] ` + note; }
+  if (SHEET.own && !title) return toast(T[LANG].err.title);
+  if (!SHEET.files.length) return toast(t("photoFirst"));
+  if (by) setName(by);
+  const b = $("#s_go"); b.disabled = true; b.textContent = t("sending");
+  const r = await subRetry(({ branchId: S.id, kind: SHEET.kind, refId: SHEET.refId, title, note, by, files: SHEET.files }), n => { b.textContent = "⏳ الخادم مشغول، نعيد المحاولة (" + n + "/2)…"; });
+  if (r.ok && !r.recovered && SHEET.coop && SHEET.refId !== "h9" && $("#s_to") && /^b\d+$/.test($("#s_to").value) && (D.actions || []).some(x => x.id === "xt_" + $("#s_to").value)) {
+    const tg = $("#s_to").value, tn = $("#s_to").options[$("#s_to").selectedIndex].text; /* إشعار مباشر للفرع المستلم، لا يمر بلوحة الإدارة */
+    subRetry({ branchId: S.id, kind: "action", refId: "xt_" + tg, title: "", note: "[إشعار تحويل → " + tg + "] " + (SHEET.refId || ""), by, files: [{ data: cxProof(["إشعار تحويل ضيف", tn]) }] }).catch(() => {});
+  }
+  if (r.ok) { const p = N(SHEET.pts), k = SHEET.kind; closeSheet(); toast(t("sent")); if (p >= 10 || k === "mission") CP.confetti(document.body); await load(); }
+  else { b.disabled = false; b.textContent = t("send"); toast(errMsg(r)); if (r.error === "pin") logout(); }
+}
+
+/* إشعار الرفض الفوري: يظهر للفرع مع السبب بمجرد أن ترفض الإدارة */
+function checkRej() {
+  if (!S || S.role !== "sales" || S.pv || PV || document.getElementById("rejm")) return;
+  const K = "cp-rejseen-" + S.id; let seen = []; try { seen = JSON.parse(localStorage.getItem(K) || "[]"); } catch (e) {}
+  const rejDay = e => e.reviewedAt ? new Date(Date.parse(e.reviewedAt) + 4 * 36e5).toISOString().slice(0, 10) : e.date; /* بتوقيت عُمان */
+  const nw = myEntries().filter(e => e.status === "rejected" && !seen.includes(e.id) && rejDay(e) === TD());
+  if (!nw.length) return;
+  const nmOf = e => { const a = (D.actions || []).find(x => x.id === e.refId); return e.title || (a ? actName(a) : e.refId); };
+  const hd = { ar: ["❌ تم رفض مبادرة", "السبب", "لم تُذكر", "حسناً، فهمت"], en: ["❌ An initiative was rejected", "Reason", "not stated", "OK, got it"], bn: ["❌ একটি উদ্যোগ প্রত্যাখ্যাত", "কারণ", "উল্লেখ নেই", "ঠিক আছে"] }[LANG];
+  const box = document.createElement("div"); box.className = "modal"; box.id = "rejm";
+  box.innerHTML = `<div class="box sheet"><h3 style="margin:0 0 8px;color:#c0392b">${hd[0]}</h3>${nw.map(e => `<div style="background:#fff3f0;border:1px solid #f1c2ba;border-radius:12px;padding:10px;margin:8px 0"><b>${E(nmOf(e))}</b><br><small>${hd[1]}: ${E(e.reviewNote || hd[2])}</small></div>`).join("")}<div class="sh-f"><button class="btn" id="rejok">${hd[3]}</button></div></div>`;
+  document.body.appendChild(box);
+  $("#rejok").onclick = () => { try { localStorage.setItem(K, JSON.stringify(seen.concat(nw.map(e => e.id)).slice(-200))); } catch (e) {} box.remove(); };
+}
+
+/* إشعارات التعاون: تظهر في أعلى الشاشة الرئيسية كقائمة، ولا تختفي إلا بالاعتماد أو الرفض (والشاب حرّ في التنقل) */
+function cxList() {
+  if (!S || S.role !== "sales" || !D) return [];
+  const cx = (CP.lgCfg(D).cx) || {}; let seen = []; try { seen = JSON.parse(localStorage.getItem("cp-cxack-" + S.id) || "[]"); } catch (e) {}
+  const me = [S.id].concat(S.id === "b4" ? ["b8"] : []), min = CP.addDays(TD(), -2), ok = d => d >= "2026-12-15" && d >= min;
+  const xt = (D.entries || []).filter(e => me.some(m => e.refId === "xt_" + m) && e.status !== "rejected" && e.status !== "void" && ok(e.date) && e.date >= "2026-12-17");
+  const nXt = {}; xt.forEach(e => { const g = e.branchId + "|" + e.date; nXt[g] = (nXt[g] || 0) + 1; });
+  const out = []; xt.forEach(e => { if (!seen.includes(e.id)) out.push({ k: e.id, f: e.branchId, t: S.id, d: e.date, n: "تحويل ضيف", p: 0 }); });
+  const skip = Object.assign({}, nXt); /* ما وصل عبر الإشعار المباشر لا يُكرَّر من مسار لوحة الإدارة */
+  Object.keys(cx).filter(k => me.includes(cx[k].t) && ok(cx[k].d)).sort().forEach(k => { const g = cx[k].f + "|" + cx[k].d; if (skip[g] > 0) { skip[g]--; return; } if (!seen.includes(k)) out.push(Object.assign({ k }, cx[k], { t: S.id })); });
+  return out;
+}
+function coopBox() {
+  const L = cxList(); if (!L.length) return "";
+  const nm = id => { const b = (D.branches || []).find(x => x.id === id); return b ? (b["name_" + LANG] || b.name_ar) : id; };
+  const z = { ar: ["🤝 فروع ساعدتكم، اعتمدوا الاستلام", "ساعدكم", "✅ اعتماد", "❌ رفض"], en: ["🤝 Branches helped you — confirm", "helped you", "✅ Confirm", "❌ Reject"], bn: ["🤝 শাখা সাহায্য করেছে — নিশ্চিত করুন", "সাহায্য করেছে", "✅ নিশ্চিত", "❌ প্রত্যাখ্যান"] }[LANG];
+  return `<div class="card" style="border:3px solid #f2b544;background:#fffaf0"><h2 style="margin:0 0 6px;color:#0d6b34">${z[0]} (${L.length})</h2>${L.map(x => `<div style="background:#effaf3;border:1px solid #9bd9b3;border-radius:12px;padding:10px;margin:8px 0"><b>${E(nm(x.f))}</b> ${z[1]}<br><small>${E(x.n)}</small><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1" data-cxok="${x.k}">${z[2]}</button><button class="btn sec" style="flex:1;color:#c0392b" data-cxno="${x.k}">${z[3]}</button></div></div>`).join("")}</div>`;
+}
+function cxProof(txt) {
+  const cv = document.createElement("canvas"); cv.width = 640; cv.height = 260; const g = cv.getContext("2d"); g.fillStyle = "#155e5c"; g.fillRect(0, 0, 640, 260); g.textAlign = "center"; g.direction = "rtl"; g.fillStyle = "#ffd98a"; g.font = "bold 28px Tajawal,sans-serif"; g.fillText(txt[0], 320, 90); g.fillStyle = "#fff"; g.font = "24px Tajawal,sans-serif"; g.fillText(txt[1], 320, 145); g.fillText(TD(), 320, 195); return cv.toDataURL("image/jpeg", .8);
+}
+
+/* 🆘 شواغر الفروع المحتاجة مساعدة (الوادي والحصيلة): الفرع المعني يحدّثها كل صباح، وبقية الفروع تراها وتحوّل لها ضيوفها */
+const VAC_HELP = ["b1", "b6"];
+function vacBox() {
+  if (!S || S.role !== "sales" || !D) return "";
+  const g = CP.lgCfg(D), V = g.vac || {}, help = g.help || VAC_HELP, td = TD(), nm = id => { const b = (D.branches || []).find(x => x.id === id); return b ? (b["name_" + LANG] || b.name_ar) : id; };
+  let h = "";
+  if (help.includes(S.id) && !(V[S.id] && V[S.id].d === td && V[S.id].by === "app")) {
+    const done = (D.entries || []).some(e => e.branchId === S.id && e.refId === "v1" && e.date === td && e.status !== "rejected");
+    if (!done) h += `<div class="card" style="border:3px solid #d9534f;background:#fff5f4"><h2 style="margin:0 0 4px;color:#c0392b">🌅 ${({ ar: "أول شيء الصباح: حدّث الشواغر", en: "First thing: update vacancies", bn: "সকালে প্রথম কাজ: খালি ইউনিট" })[LANG]}</h2><p class="mut" style="line-height:1.8;margin:0 0 8px">${({ ar: "اكتب أرقام الشقق الشاغرة أو تحت النظافة (المتاحة قريباً) من نت سويت وأرفق لقطة، لتراها كل الفروع وتحوّل لك ضيوفها.", en: "List vacant / under-cleaning units from NetSuite with a screenshot so other branches can send you guests.", bn: "নেটসুইট থেকে খালি ইউনিটের তালিকা ও স্ক্রিনশট দিন।" })[LANG]}</p><button class="btn" id="vacgo" style="width:100%">🏠 ${({ ar: "تحديث الشواغر الآن", en: "Update vacancies now", bn: "এখনই আপডেট" })[LANG]}</button></div>`;
+  }
+  const rows = help.filter(b => b !== S.id).map(b => { const v = V[b]; if (!v) return `<div style="padding:8px 0;border-top:1px solid #f0d9a8"><b>${E(nm(b))}</b> <small class="mut">⏳ ${({ ar: "بانتظار تحديث الشواغر", en: "waiting for vacancy update", bn: "আপডেটের অপেক্ষায়" })[LANG]}</small></div>`;
+    const stale = v.d !== td, list = (v.free || []).join("، "), msg = ({ ar: `السلام عليكم، لدينا شقق مفروشة متاحة في ${nm(b)} (${(v.free || []).length} شقة). للحجز والاستفسار تواصل معنا.`, en: `Hello, we have furnished apartments available at ${nm(b)}. Contact us to book.`, bn: `আসসালামু আলাইকুম, ${nm(b)} শাখায় ফার্নিশড অ্যাপার্টমেন্ট খালি আছে।` })[LANG];
+    return `<div style="padding:8px 0;border-top:1px solid #f0d9a8"><b>${E(nm(b))}</b> · <b style="color:#c0392b">${(v.free || []).length}</b> ${({ ar: "شقة متاحة", en: "available", bn: "খালি" })[LANG]} ${stale ? `<small style="color:#a33">(${CP.short(v.d)})</small>` : `<small class="mut">✅ ${({ ar: "محدّثة اليوم", en: "updated today", bn: "আজ আপডেট" })[LANG]}</small>`}<br><small>${E(list) || "—"}</small>${v.n ? `<br><small class="mut">${E(v.n)}</small>` : ""}<div style="display:flex;gap:8px;margin-top:6px"><a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">📲 ${({ ar: "أرسل لضيف واتساب", en: "WhatsApp a guest", bn: "হোয়াটসঅ্যাপ" })[LANG]}</a><button class="btn sm sec" data-vacco="${b}">🤝 ${({ ar: "حوّلت ضيفاً (سجّل تعاون)", en: "I referred a guest", bn: "অতিথি পাঠিয়েছি" })[LANG]}</button></div></div>`; }).join("");
+  if (rows) h += `<div class="card" style="border:3px solid #f2b544;background:#fffaf0"><h2 style="margin:0 0 4px">🆘 ${({ ar: "شواغر تحتاج مساعدتكم", en: "Vacancies that need your help", bn: "খালি ইউনিট — সাহায্য দরকার" })[LANG]}</h2><p class="mut" style="margin:0 0 4px;line-height:1.8">${({ ar: "حوّلوا ضيوفكم لهذه الفروع: نقاط التعاون لها <b>مضاعفة ×2</b> في الدوري.", en: "Refer guests to these branches: cooperation points are <b>doubled ×2</b> in the league.", bn: "এই শাখায় অতিথি পাঠান: সহযোগিতার পয়েন্ট <b>দ্বিগুণ ×২</b>।" })[LANG]}</p>${rows}</div>`;
+  return h;
+}
+function bindVac() {
+  const g = $("#vacgo"); if (g) g.onclick = () => { const a = (D.actions || []).find(x => x.id === "v1"); openSheet({ kind: "action", refId: "v1", title: a ? actName(a) : "🏠 تحديث الشواغر", pts: N(a && a.pts), ic: "🏠", hint: (a && a.hint) || "", needPhoto: true, note: "" }); };
+  document.querySelectorAll("[data-vacco]").forEach(b => b.onclick = () => { const a = (D.actions || []).find(x => x.id === "h30"); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * 2 * CP.multOf(D, TD()), ic: a.ic, hint: a.hint, needPhoto: true, coop: true, how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); });
+}
+
+/* 🃏🛡️🔄 بطاقات الفرع: جوكر ودرع وقلب الخسارة — تُستخدم متى شاء الفرع في يوم مباراته */
+function cardsBox() {
+  if (!S || S.role !== "sales" || !D || !(CP.lgCfg(D).open | 0) && !PV && !S.pv) return "";
+  let L; try { L = CPL.compute(D); } catch (e) { return ""; } if (!L.opened) return "";
+  const id = L.ids.includes(S.id) ? S.id : (S.id === "b8" ? "b4" : ""), c = L.cards[id]; if (!c) return "";
+  const td = TD(), m = L.matches.find(x => x.date === td && (x.a === id || x.b === id)), play = !!m;
+  const used = k => (D.entries || []).some(e => e.branchId === S.id && e.refId === k && e.date === td && e.status !== "rejected" && e.status !== "void");
+  const card = (k, ic, tt, dd, ok, st) => `<div style="flex:1 1 140px;border:2px solid ${ok ? "#f2b544" : "#ccc"};border-radius:14px;padding:10px;background:${ok ? "#fffaf0" : "#f4f4f4"};text-align:center"><div style="font-size:30px">${ic}</div><b>${tt}</b><br><small class="mut" style="line-height:1.6">${dd}</small><div style="margin:6px 0;font-weight:800">${st}</div>${ok ? `<button class="btn sm" data-card="${k}" style="width:100%">${play ? "استخدمها اليوم" : "🔒 لا مباراة اليوم"}</button>` : ""}</div>`;
+  const wLeft = c.earned - c.used, wAct = used("cw");
+  return `<div class="card" style="border:3px solid #7b4fd1;background:#faf7ff"><h2 style="margin:0 0 6px">🎴 بطاقاتك</h2><p class="mut" style="margin:0 0 8px;line-height:1.8">فعّل البطاقة في يوم مباراتك قبل نهاية اليوم. تسري فوراً على نتيجة مباراة اليوم.</p><div style="display:flex;gap:8px;flex-wrap:wrap">
+  ${card("cj", "🃏", "الجوكر", "يضاعف نقاط جولاتك في مباراة اليوم (مرة في الدوري)", c.joker && !used("cj") && play, c.joker ? "متاحة ×1" : "✅ استُخدمت")}
+  ${card("cs", "🛡️", "الدرع", "يحوّل خسارة اليوم إلى تعادل (مرة في الدوري)", c.shield && !used("cs") && play, c.shield ? "متاحة ×1" : "✅ استُخدمت")}
+  ${card("cw", "🔄", "قلب الخسارة", `تحوّل خسارة اليوم إلى <b>فوز</b>! تكسبها كل ${c.need} مساعدات معتمدة للحصيلة أو الوادي`, wLeft > 0 && !wAct && play, wLeft > 0 ? `متاحة ×${wLeft}` : `${c.helps % c.need} / ${c.need} مساعدات`)}</div></div>`;
+}
+function bindCards() {
+  document.querySelectorAll("[data-card]").forEach(b => b.onclick = async () => {
+    if (S.pv || PV) return toast("معاينة: لا يُرسل");
+    const k = b.dataset.card, nmx = { cj: "الجوكر", cs: "الدرع", cw: "قلب الخسارة" }[k]; if (!confirm(`تفعيل بطاقة «${nmx}» لمباراة اليوم؟ لا يمكن التراجع.`)) return;
+    b.disabled = true; b.textContent = "⏳ جارٍ التفعيل… قد يستغرق نصف دقيقة"; const cv = document.createElement("canvas"); cv.width = 640; cv.height = 240; const g = cv.getContext("2d"); g.fillStyle = "#4b2a8a"; g.fillRect(0, 0, 640, 240); g.fillStyle = "#ffd98a"; g.font = "bold 34px Tajawal,sans-serif"; g.textAlign = "center"; g.fillText("تفعيل بطاقة " + nmx, 320, 100); g.fillStyle = "#fff"; g.font = "24px Tajawal,sans-serif"; g.fillText(TD(), 320, 160);
+    const r = await subRetry(({ branchId: S.id, kind: "action", refId: k, title: "", note: "[بطاقة] " + nmx, by: NAME(), files: [{ data: cv.toDataURL("image/jpeg", .8) }] })).catch(() => ({ ok: false }));
+    if (r.ok) { CP.confetti(document.body); toast("🎴 فُعّلت البطاقة"); await load(true); render(); } else { b.disabled = false; toast(errMsg(r)); }
+  });
+}
+function bindCoopBox() {
+  bindCards();
+  bindVac();
+  if (S && S.pv) { /* معاينة الإدارة: لا إرسال */ }
+  const nm = id => { const b = (D.branches || []).find(x => x.id === id); return b ? (b["name_" + LANG] || b.name_ar) : id; };
+  const done = async (k, ok) => {
+    const x = cxList().find(v => v.k === k); if (!x) return;
+    if (S.pv || PV) return toast("معاينة: لا يُرسل");
+    let note = "";
+    if (!ok) { note = (prompt({ ar: "اكتب سبب الرفض (لم نستلم / غير صحيح…)", en: "Reason for rejecting", bn: "প্রত্যাখ্যানের কারণ" }[LANG]) || "").trim(); if (note.length < 3) return toast(t("needRes") || "اكتب السبب"); }
+    const base = { branchId: S.id, by: NAME() };
+    const r = ok ? await subRetry((Object.assign({ kind: "action", refId: "h9", title: "", note: `[🤝 ← ${x.f} ${nm(x.f)}] ✅ تأكيد استلام المساعدة: ${x.n}`, files: [{ data: cxProof(["تأكيد استلام مساعدة", nm(x.f) + " → " + nm(S.id)]) }] }, base))).catch(() => ({ ok: false }))
+      : await subRetry((Object.assign({ kind: "own", refId: "own", title: `❌ رفض استلام مساعدة من ${nm(x.f)}: ${note}`, note: `[رفض] ${x.n}`, files: [{ data: cxProof(["رفض استلام مساعدة", nm(x.f) + " → " + nm(S.id)]) }] }, base))).catch(() => ({ ok: false }));
+    if (r.ok || r.error === "cap" || r.error === "done") { let seen = []; try { seen = JSON.parse(localStorage.getItem("cp-cxack-" + S.id) || "[]"); } catch (e) {} try { localStorage.setItem("cp-cxack-" + S.id, JSON.stringify(seen.concat(k).slice(-100))); } catch (e) {} toast(ok ? t("sent") : "✅"); if (ok && r.ok) CP.confetti(document.body); await load(true); render(); } else toast(errMsg(r));
+  };
+  document.querySelectorAll("[data-cxok]").forEach(b => b.onclick = () => done(b.dataset.cxok, true));
+  document.querySelectorAll("[data-cxno]").forEach(b => b.onclick = () => done(b.dataset.cxno, false));
+}
+setInterval(async () => { if (document.hidden || !S || S.role !== "sales" || PV) return; await loadMine().catch(() => {}); checkRej(); if ((window.__tk = (window.__tk || 0) + 1) % 3 === 0) await load(true).catch(() => {}); }, 20000);
+
+/* ================= shared widgets ================= */
+function missionCard(m, forBranch) {
+  if (!m) return "";
+  const steps = String(L(m, "steps")).split("|").filter(Boolean), mult = N(m.mult) || 1;
+  let btn = "";
+  if (forBranch) {
+    const e = myEntries().find(x => x.refId === m.id && !["void", "rejected"].includes(x.status));
+    btn = e ? `<div class="tag ${e.status === "ok" ? "ok" : "amb"} big">${e.status === "ok" ? t("doneOk") : t("doneWait")}</div>`
+      : `<button class="btn block go" data-mission="${m.id}">✅ ${t("didIt")} · +${N(m.pts) * mult}</button>`;
+  }
+  return `<div class="card mission"><div class="dayline"><span class="tag ok">${t("mission")}</span><b>${CP.dayName(m.date, LANG)} ${CP.short(m.date)}</b> ${mult > 1 ? `<span class="x2">${t("doubled")}</span>` : ""}</div>
+  <h2>${E(L(m, "title"))}</h2><p class="sub">${t("goal")}: ${E(L(m, "goal"))}</p>
+  ${steps.map((s, i) => `<div class="step"><i>${i + 1}</i><div>${E(s)}</div></div>`).join("")}
+  ${m.script ? `<div class="script"><small class="mut">${t("script")}</small><div id="scr_${m.id}" dir="rtl">${E(m.script)}</div><button class="btn sec sm" data-copy="#scr_${m.id}" style="margin-top:6px">📋 ${t("copy")}</button></div>` : ""}
+  ${btn}</div>`;
+}
+function extraCard(m, forBranch) {
+  const e = forBranch && myEntries().find(x => x.refId === m.id && !["void", "rejected"].includes(x.status));
+  const src = m.by === "admin" ? t("fromAdmin") : t("fromSup");
+  return `<div class="xtask"><div class="xt">${N(m.required) ? `<span class="tag red">${t("reqTag")}</span> ` : ""}<b>${E(L(m, "title"))}</b><small class="mut">${E(L(m, "goal"))} · ${t("from")} ${src}</small></div>
+  ${forBranch ? (e ? `<span class="tag ${e.status === "ok" ? "ok" : "amb"}">${e.status === "ok" ? "✅" : "⏳"}</span>` : `<button class="btn sm" data-mission="${m.id}">+${N(m.pts)}</button>`) : `<span class="tag">+${N(m.pts)}</span>`}</div>`;
+}
+function bindMissionBtns() {
+  $$("[data-mission]").forEach(b => b.onclick = () => { const m = D.missions.find(x => x.id === b.dataset.mission); openSheet({ kind: "mission", refId: m.id, title: L(m, "title"), pts: N(m.pts) * (N(m.mult) || 1), ic: N(m.required) ? "🔴" : "🎯", hint: N(m.required) ? (LANG === "ar" ? String(m.goal_ar || "").replace("الإثبات: ", "يرجى إرفاق: ") : t("photoFirst")) : ({ ar: "يرجى إرفاق صورة أو لقطة تثبت تنفيذ المهمة", en: "Attach a photo or screenshot proving the mission", bn: "মিশন সম্পন্নের প্রমাণের ছবি বা স্ক্রিনশট দিন" })[LANG] }); });
+  $$("[data-act]").forEach(b => b.onclick = () => { const a = D.actions.find(x => x.id === b.dataset.act); if (b.classList.contains("off")) return toast(t("full"));
+    openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop", how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); });
+  $$("[data-own]").forEach(b => b.onclick = () => openSheet({ kind: "own", refId: "own", title: t("bigOwn"), pts: (N(D.config.ownPts) || 5) * CP.multOf(D, TD()), ic: "💡", own: true, hint: ({ ar: "يرجى إرفاق صورة توضح المبادرة واكتب ما فعلت", en: "Attach a photo of the initiative and describe it", bn: "উদ্যোগের ছবি দিন ও কী করেছেন লিখুন" })[LANG] }));
+}
+function usedToday(aid) { return myEntries().filter(e => e.date === TD() && e.refId === aid && !["void", "rejected"].includes(e.status)).length; }
+function actCard(a) {
+  const mult = CP.multOf(D, TD()), cap = N(a.cap), u = usedToday(a.id), off = cap && u >= cap;
+  return `<button class="ac ${off ? "off" : ""}" data-act="${a.id}"><span class="ic">${a.ic}</span><b>${E(actName(a))}</b><span class="pp">+${N(a.pts) * mult}</span>${cap ? `<small>${off ? t("full") : `${cap - u} ${t("left")}`}</small>` : ""}</button>`;
+}
+function teamBars(C, mineTeam) {
+  const mx = Math.max(1, ...C.teams.map(x => x.avg));
+  return C.teams.map((x, i) => { const th = CP.THEMES[x.id] || CP.THEMES.none;
+    return `<div class="lb ${x.id === mineTeam ? "me" : ""}"><div class="n">${i + 1}</div><div class="nm"><b>${th.ic} ${E(tName(x.team))} <small class="tb">· ${E(CP.teamBranches(D, x.id, LANG))}</small></b><div class="bar"><i data-w="${x.avg / mx * 100}"></i></div></div><div class="pt"><span data-cu="${Math.round(x.avg)}">0</span><small class="mut"> ${t("avg")}</small></div></div>`; }).join("");
+}
+function podium(C) {
+  const o = C.teams.slice(0, 3), ord = [o[1], o[0], o[2]].filter(Boolean), cls = { 0: "r2", 1: "r1", 2: "r3" };
+  return `<div class="podium">${ord.map((x, i) => { const rk = o.indexOf(x) + 1, th = CP.THEMES[x.id] || CP.THEMES.none; return `<div class="pod ${cls[i]}">${rk === 1 ? '<div class="crown">👑</div>' : ""}<div class="rk">${th.ic}</div><b>${E(tName(x.team))}</b><small class="tb2">${E(CP.teamBranches(D, x.id, LANG))}</small><div class="v" data-cu="${Math.round(x.avg)}">0</div><small>${t("avg")}</small></div>`; }).join("")}</div>`;
+}
+function branchBoard(C, meId) {
+  return C.ranked.map((r, i) => `<div class="lb ${r.id === meId ? "me" : ""}"><div class="n">${i + 1}</div><div class="nm"><b>${E(bName(r.name))}</b><small class="mut">${(CP.THEMES[r.name.teamId] || {}).ic || ""} ${E(tName(teamOf(r.name.teamId)))}${r.pendPts ? ` · ⏳ ${Math.round(r.pendPts)} ${t("pend")}` : ""}</small></div><div class="pt" data-cu="${Math.round(r.pts)}">0</div></div>`).join("");
+}
+function gapCard(C) {
+  const i = C.ranked.findIndex(x => x.id === S.id); if (i < 0) return "";
+  if (i === 0) return `<div class="gap ok">🥇 ${t("first")}</div>`;
+  const up = C.ranked[i - 1], g = Math.floor(up.pts - C.ranked[i].pts) + 1;
+  return `<div class="gap">🎯 ${t("gap")} <b>${E(bName(up.name))}</b> (#${i}): <b>${g}</b> ${t("gapPts")}</div>`;
+}
+function viewBoard(C, meId) {
+  return (S && S.role === "sales" ? gapCard(C) : "") + `<div class="card"><h2>🏆 ${t("team")}</h2><p class="sub">${t("teamNote")}</p>${podium(C)}${teamBars(C, myTeamId())}</div><div class="card"><h2>🏅 ${t("branches")}</h2><p class="sub"> </p>${branchBoard(C, meId)}</div>`;
+}
+const stTag = s => `<span class="tag ${s === "ok" ? "ok" : s === "pending" ? "amb" : "red"}">${t("st_" + s)}</span>`;
+function logList(days) {
+  const from = CP.addDays(TD(), -(days || 3)), L0 = myEntries().filter(e => e.date >= from).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  const aBy = {}; D.actions.forEach(a => aBy[a.id] = a);
+  return `<div class="card"><h2>🧾 ${t("log")}</h2>${L0.length ? L0.map(e => { const a = aBy[e.refId], m = D.missions.find(x => x.id === e.refId);
+    const nm = e.kind === "own" ? "💡 " + e.title : a ? a.ic + " " + actName(a) + (e.kind === "contract" ? " · " + (e.title.split("·")[1] || "") : "") : m ? "🎯 " + L(m, "title") : e.title;
+    const v = e.status === "void" || e.status === "rejected";
+    return `<div class="lb"><div class="nm"><b style="${v ? "opacity:.5;text-decoration:line-through" : ""}">${E(nm)}</b><small class="mut">${CP.short(e.date)} · ${E(e.by || "")}${e.reviewNote ? " · " + E(e.reviewNote) : ""}</small></div>
+    <div style="text-align:center"><div class="pt">${Math.round(N(e.pts) || (e.kind === "own" ? N(D.config.ownPts) || 5 : 0))}</div>${stTag(e.status)}${e.status === "pending" && e.date === TD() && e.kind !== "contract" ? `<br><button class="btn sec sm" data-void="${e.id}" style="margin-top:4px">${t("undo")}</button>` : ""}</div></div>`; }).join("") : `<p class="mut">${t("noLog")}</p>`}</div>`;
+}
+function bindLog() { $$("[data-void]").forEach(b => b.onclick = async () => { if (!confirm(t("undo") + "?")) return; const r = await CP.api("void", auth({ entryId: b.dataset.void })).catch(() => ({ ok: false })); if (r.ok) await load(); else toast(errMsg(r)); }); }
+
+/* ================= guide ================= */
+function openGuide() {
+  const rows = acts().map(a => `<tr><td>${a.ic} ${E(actName(a))}</td><td><b>${a.pts}</b></td><td>${N(a.cap) || "∞"}</td></tr>`).join("");
+  const auto = actsAll().filter(a => a.cat === "auto").map(a => `<tr><td>${a.ic} ${E(actName(a))}</td><td><b>${a.pts}</b></td><td>—</td></tr>`).join("");
+  const G = {
+    ar: [["ما المطلوب منك؟", "سجّل كل عمل تقوم به في النظام مع صورة أو ملاحظة. كل عمل له نقاط، والنقاط تجمع لفرعك وفريقك. الإدارة تتحقق من الإثبات وتعتمده أو ترفضه."],
+         ["المهمة الرئيسية", "كل يوم مهمة رئيسية للجميع. نفّذها واضغط «أنجزتها» وأرفق الإثبات لتأخذ نقاطها. قد تصلك مهام إضافية من الإدارة أو المشرف."],
+         ["المبادرة الشخصية", "عملت شيئاً مفيداً من نفسك وليس في قائمة النقاط؟ اضغط «مبادرة من عندي»، اكتب ما فعلت وأرفق صورة، وتأخذ 5 نقاط."],
+         ["تسجيل العقود", "سجّل كل عقد في «العقود». المبلغ يُوزّع على أيام الإقامة: الشهري 30 يوماً، الأسبوعي 7 أيام. مثال: عقد شهري 300 ر.ع اليوم = 10 ر.ع يومياً تبدأ من اليوم. الحجز الجديد يعطي نقاطاً تلقائياً. العقد القائم من قبل يُسجّل مرة واحدة فقط ولا يعطي نقاطاً."],
+         ["القواعد", "لا إثبات = لا نقاط · لكل مهمة حدّ يومي · الإدخال الخاطئ ألغِه في نفس اليوم · أي إدخال غير صحيح يُرفض وتسقط نقاطه."]],
+    en: [["What do you do?", "Record every task you do in the system with a photo or a note. Each task has points for your branch and team. Management checks the proof and approves or rejects it."],
+         ["Main mission", "Every day has a main mission for everyone. Do it, press \"Done\" and attach proof to earn its points. You may also get extra tasks from management or your supervisor."],
+         ["Own initiative", "Did something useful on your own (e.g. printed flyers and handed them out)? Press \"My own initiative\", describe it, add a photo, and get 5 points."],
+         ["Contracts", "Add every contract under \"Contracts\". The amount is spread over the stay: monthly = 30 days, weekly = 7 days. Example: a 300 OMR monthly contract today = 10 OMR per day from today. New bookings earn points automatically. Existing older contracts are recorded once, without points."],
+         ["Rules", "No proof = no points · each task has a daily limit · cancel a wrong entry the same day · any false entry is rejected and loses its points."]],
+    bn: [["আপনার কাজ কী?", "আপনি যা করেন তা ছবি বা নোটসহ সিস্টেমে লিখুন। প্রতিটি কাজের পয়েন্ট আছে যা আপনার শাখা ও দলে যোগ হয়। ব্যবস্থাপনা প্রমাণ যাচাই করে অনুমোদন বা বাতিল করে।"],
+         ["প্রধান মিশন", "প্রতিদিন সবার জন্য একটি প্রধান মিশন। কাজটি করে \"করেছি\" চাপুন এবং প্রমাণ দিন। ব্যবস্থাপনা বা সুপারভাইজার অতিরিক্ত কাজও দিতে পারেন।"],
+         ["নিজের উদ্যোগ", "নিজে থেকে ভালো কিছু করেছেন (যেমন লিফলেট ছাপিয়ে বিতরণ)? \"আমার নিজের উদ্যোগ\" চাপুন, লিখুন ও ছবি দিন, ৫ পয়েন্ট পাবেন।"],
+         ["চুক্তি", "প্রতিটি চুক্তি \"চুক্তি\" অংশে লিখুন। টাকা থাকার দিনগুলোতে ভাগ হয়: মাসিক ৩০ দিন, সাপ্তাহিক ৭ দিন। উদাহরণ: আজ ৩০০ রিয়ালের মাসিক চুক্তি = আজ থেকে প্রতিদিন ১০ রিয়াল। নতুন বুকিং নিজে থেকেই পয়েন্ট পায়। আগের চলমান চুক্তি একবার লিখুন, পয়েন্ট নেই।"],
+         ["নিয়ম", "প্রমাণ নেই = পয়েন্ট নেই · প্রতিটি কাজের দৈনিক সীমা আছে · ভুল এন্ট্রি একই দিনে বাতিল করুন · ভুয়া এন্ট্রি বাতিল হবে।"]]
+  }[LANG];
+  const box = document.createElement("div"); box.className = "modal"; box.id = "gm";
+  box.innerHTML = `<div class="box"><h2>📖 ${t("guide")}</h2>${G.map((g, i) => `<details ${i === 0 ? "open" : ""}><summary>${E(g[0])}</summary><p>${E(g[1])}</p></details>`).join("")}
+  <details><summary>⭐ ${t("nPts")}</summary><div class="tw"><table><tr><th></th><th>${t("pts")}</th><th>/day</th></tr>${auto}${rows}<tr><td>💡 ${t("bigOwn")}</td><td><b>${N(D.config.ownPts) || 5}</b></td><td>∞</td></tr></table></div></details>
+  <button class="btn block" id="gx" style="margin-top:8px">✓</button></div>`;
+  document.body.appendChild(box); box.onclick = e => { if (e.target === box || e.target.id === "gx") box.remove(); };
+}
+
+/* ================= SALES (reception) ================= */
+const SALES_TABS = [["today", "🌅", "nToday"], ["pts", "⭐", "nPts"], ["sales", "💰", "nSales"], ["target", "🎯", "nTarget"], ["board", "🏆", "nBoard"]];
+/** أيام متتالية أنجز فيها الفرع مهمة اليوم الرئيسية */
+function streakOf(bid) {
+  const done = d => { const m = mainMission(d); return m && (D.entries || []).some(e => e.branchId === bid && e.refId === m.id && ["ok", "pending"].includes(e.status)); };
+  let n = 0, d = TD(); if (!done(d)) d = CP.addDays(d, -1);
+  while (d >= (D.config.campaignStart || "2026-12-07") && done(d)) { n++; d = CP.addDays(d, -1); }
+  return n;
+}
+function salesHero(C, sub) {
+  const b = branchOf(S.id), r = C.byId[S.id], rank = C.ranked.findIndex(x => x.id === S.id) + 1, mine = myTeamId();
+  return hero(bName(b), sub || `${(CP.THEMES[mine] || {}).ic || ""} ${tName(teamOf(mine))} · ${CP.dayName(TD(), LANG)} ${CP.short(TD())}`, [[t("ptsToday"), Math.round(r.byDay[TD()] || 0)], [t("ptsAll"), Math.round(r.pts)], [t("rank"), rank], [t("streak"), streakOf(S.id)]], mine);
+}
+function reqCard() {
+  const all = (D.missions || []).filter(m => N(m.required) && N(m.active) !== 0 && m.scope === S.id && m.date <= TD());
+  const done = m => myEntries().some(x => x.refId === m.id && !["void", "rejected"].includes(x.status));
+  const today = all.filter(m => m.date === TD()), missed = all.filter(m => m.date < TD() && !done(m)).length;
+  if (!today.length && !missed) return "";
+  return `<div class="card reqc"><h2>🔴 ${t("req")}</h2>${today.map(m => extraCard(m, true)).join("")}${missed ? `<p class="miss">⚠️ ${missed} ${t("missed")} · ${t("missedD")}</p>` : ""}</div>`;
+}
+const CTX = {
+  ar: { h: "التواصل مع العملاء", must: "إلزامي كل يوم", d: "اتصل أو راسل ضيوفك السابقين على واتساب، ثم سجّل النتيجة. هذا أهم عمل في اليوم.", go: "ابدأ التواصل الآن 📲", ok: "أنجزت المطلوب اليوم 👏 واصل", need: "باقي {n} للحد الأدنى", of: "اتصال اليوم" },
+  en: { h: "Guest outreach", must: "Required every day", d: "Call or WhatsApp your past guests, then save the result. This is the most important job of the day.", go: "Start contacting now 📲", ok: "Today's target done 👏 keep going", need: "{n} more to reach the minimum", of: "contacts today" },
+  bn: { h: "অতিথিদের সঙ্গে যোগাযোগ", must: "প্রতিদিন বাধ্যতামূলক", d: "পুরনো অতিথিদের ফোন বা হোয়াটসঅ্যাপ করুন, তারপর ফল সেভ করুন। এটি দিনের সবচেয়ে গুরুত্বপূর্ণ কাজ।", go: "এখনই যোগাযোগ শুরু করুন 📲", ok: "আজকের লক্ষ্য পূরণ 👏 চালিয়ে যান", need: "ন্যূনতমে আরও {n}টি বাকি", of: "আজকের যোগাযোগ" }
+};
+function contactHero() {
+  if (!S || S.role !== "sales" || !D) return "";
+  const c = CTX[LANG] || CTX.ar, mn = N(D.config.custMin) || 10, td = TD(), x = (D.cl || {})[S.id + "|" + td] || [0];
+  let n = N(x[0]); if (CUST && CUST.logs) n = Math.max(n, CUST.logs.filter(l => l.date === td && l.res).length);
+  const ok = n >= mn, pct = Math.min(100, Math.round(n / mn * 100));
+  return `<button class="cthero ${ok ? "ok" : ""}" data-cgo><div class="ct1"><span class="ctm">${ok ? "✅" : "🔴"} ${c.must}</span><span style="font-size:30px">📲</span></div><h3>${c.h}</h3><p>${c.d}</p><div class="ctn"><b>${n}</b><span>/ ${mn} ${c.of} · ${ok ? c.ok : c.need.replace("{n}", mn - n)}</span></div><div class="ctb"><i style="width:${pct}%"></i></div><span class="ctg">${c.go}</span></button>`;
+}
+function goCust() { HUB = "league"; LGC = true; TAB = "cust"; render(); window.scrollTo({ top: 0 }); }
+function bindContactHero() { document.querySelectorAll("[data-cgo]").forEach(b => b.onclick = goCust); }
+function minCard() {
+  const mn = N(D.config.custMin) || 10, x = (D.cl || {})[S.id + "|" + TD()] || [0], n = x[0];
+  if (n >= mn) return "";
+  return `<button class="card ownc wa" data-goto="cust" style="border-color:var(--amb)"><span>📲</span><div><b>${n} / ${mn} · ${t("minNeed").replace("{n}", mn - n)}</b><small>${t("minMore")}</small></div></button>`;
+}
+function annCard() {
+  const c = D.config || {}, id = String(c.annId || ""), tx = c["ann" + ({ ar: "Ar", en: "En", bn: "Bn" })[LANG]] || c.annAr || "";
+  if (!id || !tx) return ""; let seen = ""; try { seen = localStorage.getItem("cp-ann"); } catch (e) {}
+  if (seen === id) return "";
+  const go = ({ ar: "افتح قائمة النشر", en: "Open Posting list", bn: "পোস্ট তালিকা খুলুন" })[LANG], ok = ({ ar: "تم", en: "Got it", bn: "ঠিক আছে" })[LANG];
+  return `<div class="card" id="annc" style="border:2px solid #d4a62a;background:#fff8e1"><b style="display:block;line-height:1.7">${E(tx)}</b><div style="margin-top:8px;display:flex;gap:8px"><button class="btn sm" id="annGo">${go}</button><button class="btn sec sm" id="annX">${ok}</button></div></div>`;
+}
+function viewToday(C) {
+  const nm = NAME(), m = mainMission(), ex = extraMissions(S.id).filter(x => !N(x.required));
+  const fav = ["o2", "x4", "r1", "p2", "g1", "k1"].map(id => D.actions.find(a => a.id === id)).filter(Boolean);
+  return salesHero(C) + `<main class="wrap stagger">
+  <div class="card hello"><div class="hl">${nm ? `<b>${t("hi")} ${E(nm)} 👋 <button class="pill sm" id="nmed" title="✏️">✏️</button></b>` : `<b>${t("hi")} 👋</b>`}<p>✨ ${E(quote(nm + S.id))}</p></div>
+  ${nm ? "" : `<div class="nmrow"><input id="nm" placeholder="${E(t("yourName"))}"><button class="btn sm" id="nmsave">${t("save")}</button></div>`}</div>
+  ${annCard()}${reqCard()}${coopBox()}${vacBox()}${cardsBox()}${contactHero()}${gapCard(C)}<button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("o99")} · ${t("oCash")}</small></div></button>
+  <div class="bigs"><button class="big b1" data-goto="pts"><i>⭐</i>${t("bigPts")}</button><button class="big b2" data-goto="sales"><i>💰</i>${t("bigSale")}</button><button class="big b3" data-own><i>💡</i>${t("bigOwn")}</button></div>
+  ${missionCard(m, true)}
+  ${ex.length ? `<div class="card"><h2>📌 ${t("extra")}</h2>${ex.map(x => extraCard(x, true)).join("")}</div>` : ""}
+  <div class="card"><h2>⚡ ${t("quick")}</h2><div class="acs">${fav.map(actCard).join("")}</div></div>
+  <div class="card"><h2>🏆 ${t("team")}</h2><p class="sub">${t("teamNote")}</p>${teamBars(C, myTeamId())}</div></main>` + tabs(SALES_TABS);
+}
+function bindToday() {
+  bindMissionBtns(); bindContactHero(); bindCoopBox();
+  const hideAnn = () => { try { localStorage.setItem("cp-ann", String((D.config || {}).annId || "")); } catch (e) {} };
+  const ax = $("#annX"); if (ax) ax.onclick = () => { hideAnn(); const c = $("#annc"); if (c) c.remove(); };
+  const ag = $("#annGo"); if (ag) ag.onclick = () => { hideAnn(); CAT = "mkt"; TAB = "pts"; render(); window.scrollTo({ top: 0 }); };
+  $$("[data-goto]").forEach(b => b.onclick = () => { if (b.dataset.goto === "cust") return goCust(); TAB = b.dataset.goto; render(); window.scrollTo({ top: 0 }); });
+  const ed = $("#nmed"); if (ed) ed.onclick = () => { const v = prompt(t("yourName"), NAME()); if (v && v.trim()) { setName(v.trim()); render(); } };
+  const s = $("#nmsave"); if (s) s.onclick = () => { const v = $("#nm").value.trim(); if (v) { setName(v); render(); } };
+}
+function viewPts(C) {
+  const cats = Object.keys(T.ar.cats), list = acts().filter(a => CAT === "all" || a.cat === CAT);
+  return salesHero(C, t("bigPts")) + `<main class="wrap stagger">
+  <button class="card ownc wa" data-goto="cust"><span>📲</span><div><b>${t("cTitle")}</b><small>${t("gOffers")}</small></div></button>
+  <button class="card ownc" data-own><span>💡</span><div><b>${t("bigOwn")}</b><small>${t("ownD")}</small></div></button>
+  <div class="chips">${cats.map(c => `<button class="chip ${CAT === c ? "on" : ""}" data-cat="${c}">${t("cats")[c]}</button>`).join("")}</div>
+  <div class="card"><div class="acs">${list.map(actCard).join("")}</div></div>
+  ${logList(3)}</main>` + tabs(SALES_TABS);
+}
+
+/* ---- «عملائي»: الضيوف السابقون من قائمة الفرع (من الخادم بعد الرمز) ---- */
+let CUST = null, CF2 = { f: "all", st: "all", q: "", n: 25, mt: "auto" }, OPEN = {}, PICKRES = {};
+/** فئات العملاء (من بيانات الملف) */
+const CCATS = [
+  ["all", "كل العملاء", "All guests", "সব অতিথি", c => true],
+  ["renew", "🔔 عقودهم تنتهي (تأكيد التجديد)", "🔔 Contract ending (renewal)", "🔔 চুক্তি শেষ হচ্ছে", c => c.pr === "تأكيد التجديد"],
+  ["now", "🏠 ساكنون الآن", "🏠 Staying now", "🏠 এখন আছেন", c => c.st === "ساكن الآن"],
+  ["dec", "🎄 كانوا معنا في ديسمبر (أعوام سابقة)", "🎄 Stayed in December before", "🎄 আগের ডিসেম্বরে ছিলেন", c => N(c.dec) >= 1],
+  ["season", "📅 يجون عادةً في ديسمبر أو يناير", "📅 Usually come in Dec/Jan", "📅 সাধারণত ডিসেম্বর/জানুয়ারিতে আসেন", c => ["ديسمبر", "يناير"].includes(c.usual)],
+  ["seasonal", "🔁 موسميون (يرجعون بفترات متشابهة)", "🔁 Seasonal (regular returns)", "🔁 মৌসুমি (নিয়মিত ফেরেন)", c => String(c.seg).startsWith("يرجع بفترات")],
+  ["irregular", "↩️ يرجعون على فترات غير منتظمة", "↩️ Return irregularly", "↩️ অনিয়মিতভাবে ফেরেন", c => c.seg === "يرجع على فترات غير منتظمة"],
+  ["stayed", "⏸️ استمروا فترة وانقطعوا", "⏸️ Stayed a while, then stopped", "⏸️ কিছুদিন থেকে বন্ধ করেছেন", c => c.seg === "استمر فترة وانقطع"],
+  ["year", "📆 تكرروا في سنة واحدة وانقطعوا", "📆 Repeated in one year, then stopped", "📆 এক বছরে বারবার, তারপর বন্ধ", c => c.seg === "تكرر في سنة واحدة وانقطع"],
+  ["once", "1️⃣ زيارة واحدة وانقطعوا", "1️⃣ One visit only", "1️⃣ একবার এসেছিলেন", c => c.seg === "زيارة واحدة وانقطع"],
+  ["loyal", "⭐ أوفياء (أكثر من سنة أو 3 زيارات فأكثر)", "⭐ Loyal (2+ years or 3+ visits)", "⭐ বিশ্বস্ত (২+ বছর বা ৩+ ভিজিট)", c => N(c.yr) >= 2 || N(c.n) >= 3],
+  ["old", "🕰️ قدامى (آخر زيارة 2023 أو 2024)", "🕰️ Old guests (last visit 2023–2024)", "🕰️ পুরনো (শেষ ভিজিট ২০২৩–২৪)", c => /202[34]/.test(c.last || "")],
+  ["monthly", "🗓️ كانت إقامتهم شهرية", "🗓️ Monthly stayers", "🗓️ মাসিক থাকতেন", c => c.vt === "شهري"],
+  ["hi", "🎯 أولوية عالية", "🎯 High priority", "🎯 উচ্চ অগ্রাধিকার", c => c.pr === "عالية"]
+];
+const MTYPES = [
+  ["auto", "🤖 تلقائي حسب العميل", "🤖 Automatic", "🤖 স্বয়ংক্রিয়"],
+  ["offers", "🎁 عروض ديسمبر", "🎁 December offers", "🎁 ডিসেম্বরের অফার"],
+  ["renew", "🔔 تجديد العقد", "🔔 Contract renewal", "🔔 চুক্তি নবায়ন"],
+  ["season", "🎄 نفس الموسم من السنوات الماضية", "🎄 Same season as before", "🎄 আগের মতো একই মৌসুম"],
+  ["miss", "💚 دعوة للعودة (منقطع)", "💚 Welcome back invitation", "💚 ফিরে আসার আমন্ত্রণ"],
+  ["early", "📅 حجز مبكر لموسمه", "📅 Early booking for his season", "📅 মৌসুমের আগাম বুকিং"],
+  ["monthly", "🏠 عرض الوادي الشهري 89 ر.ع", "🏠 Al Wadi monthly 89 OMR offer", "🏠 ওয়াদি মাসিক ৮৯ রিয়াল অফার"],
+  ["referral", "🤝 اطلب توصية (500 بيسة)", "🤝 Ask for a referral", "🤝 সুপারিশ চাওয়া"]
+];
+const LI = () => LANG === "en" ? 2 : LANG === "bn" ? 3 : 1;
+const CK = () => "cp-cust-" + S.id;
+const RES = ["لم يرد", "مهتم", "حجز", "سيجدد", "غير مهتم", "رقم خطأ"];
+async function loadCust(force) {
+  if (!CUST) { try { CUST = JSON.parse(localStorage.getItem(CK())); } catch (e) {} }
+  if (CUST && !force && CUST.t && Date.now() - CUST.t < 5 * 60000) return;
+  const r = await CP.api("custList", auth()).catch(() => null);
+  if (r && r.ok) { CUST = { t: Date.now(), customers: r.customers || [], logs: r.logs || [] }; try { localStorage.setItem(CK(), JSON.stringify(CUST)); } catch (e) {} }
+}
+const hashS = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const pickV = (arr, h, salt) => arr[(h + salt * 7) % arr.length];
+function firstName(nm) { let s = String(nm || "").split(" - ").pop().trim(); s = s.replace(/^(room|flat|shop)\s*\d+\s*/i, ""); const w = s.split(/\s+/)[0] || ""; return w.length >= 2 && !/\d/.test(w) ? w : ""; }
+/** رسالة واتساب حسب وضع العميل، بصيغ متنوعة حتى لا تتكرر الرسائل */
+function custMsg(c, lang, type) {
+  type = type || CF2.mt || "auto";
+  const h = hashS(c.id), fn = firstName(c.nm), en = lang ? lang === "en" : /^[A-Za-z]/.test(fn), me = NAME() || "", b = branchOf(S.id) || {};
+  if (en) {
+    const MO = { "يناير": "January", "فبراير": "February", "مارس": "March", "أبريل": "April", "مايو": "May", "يونيو": "June", "يوليو": "July", "أغسطس": "August", "سبتمبر": "September", "أكتوبر": "October", "نوفمبر": "November", "ديسمبر": "December" };
+    const tr = s => String(s || "").replace(/[\u0600-\u06FF]+/g, w => MO[w] || "").replace(/\s+/g, " ").trim();
+    c = Object.assign({}, c, { fl: tr(c.fl), last: tr(c.last), usual: tr(c.usual) });
+    const latin = s => /^[A-Za-z][A-Za-z .'-]*$/.test(s || "");
+    const g = pickV(["Hello", "Hi", "Good day", "Dear"], h, 0) + (latin(fn) ? " " + fn : (pickV(["Hello", "Hi", "Good day", "Dear"], h, 0) === "Dear" ? " guest" : ""));
+    const intro = latin(me) ? `This is ${me} from Nassayem Salalah – ${b.name_en || "our"} branch.` : `This is the ${b.name_en || ""} reception team at Nassayem Salalah.`.replace("the  reception", "the reception");
+    let body;
+    const EB = { offers: `We have special December offers for you.`, renew: `Your contract with us ends ${c.fl || "soon"}. Shall we prepare your renewal?`,
+      season: `You stayed with us around this time in previous years, and we would love to host you again this season.`, miss: `Your last stay with us was ${c.last}, and it would be our pleasure to welcome you back.`,
+      early: `You usually visit Salalah in ${c.usual || "the season"}, so we would like to reserve early for you at the best price.`, monthly: `Looking for a comfortable monthly stay? Our monthly stay is only 89 OMR at our Al Wadi branch.`,
+      referral: `Do you know family or friends looking for accommodation in Salalah? You get 500 baisa for every guest who books through you.` };
+    if (type !== "auto" && EB[type]) body = EB[type];
+    else if (c.pr === "تأكيد التجديد") body = `Your contract with us ends ${c.fl || "soon"}. Shall we prepare your renewal?`;
+    else if (N(c.dec) >= 1) body = `You stayed with us last December, and we would love to host you again this December.`;
+    else if (String(c.seg).startsWith("يرجع بفترات")) body = `Your last visit was ${c.last}. If you are planning to visit Salalah soon, we can reserve early for you.`;
+    else body = pickV([`Your last stay with us was ${c.last}, and it would be our pleasure to welcome you back.`, `It was a pleasure hosting you, and we have special December offers for you.`], h, 2);
+    const offers = `🏠 Monthly stay for only 89 OMR (Al Wadi branch only)\n💰 500 baisa cashback for every night\n🤝 500 baisa for you for every guest you refer`;
+    const close = pickV(["When shall we prepare your apartment?", "Just reply and we will take care of everything.", "Would you like us to book for you?"], h, 3);
+    return `${g} 🌴\n${intro}\n${body}\n\n${offers}\n\n${close}`;
+  }
+  // صيغة الجمع المحترمة (كم) تناسب الرجل والمرأة، بدون عبارات عاطفية
+  const g = pickV(["السلام عليكم", "السلام عليكم ورحمة الله", "مساء الخير، السلام عليكم", "أهلاً وسهلاً"], h, 0).replace("مساء الخير، ", "") + (fn ? "، " + fn : "");
+  const intro = (me ? pickV([`معكم ${me} من نسائم صلالة – فرع ${b.name_ar}.`, `${me} من استقبال ${b.name_ar} – نسائم صلالة.`], h, 1) : `معكم فريق استقبال ${b.name_ar} – نسائم صلالة.`);
+  let body;
+  const AB = { offers: `يسعدنا أن نشارككم عروض ديسمبر الخاصة.`, renew: `عقدكم معنا ينتهي ${c.fl || "قريباً"}، ونود التأكد من رغبتكم في التجديد.`,
+    season: `شرّفتمونا في نفس هذه الفترة من السنوات الماضية، ويسعدنا استضافتكم هذا الموسم أيضاً.`, miss: `آخر إقامة لكم عندنا كانت في ${c.last}، ويسعدنا استقبالكم مرة أخرى.`,
+    early: `عادةً تكون زيارتكم لصلالة في ${c.usual || "الموسم"}، ويسعدنا حجز إقامتكم مبكراً بأفضل سعر.`, monthly: `إذا كنتم تبحثون عن سكن شهري مريح، تتوفر لدينا إقامة شهرية بـ 89 ر.ع فقط في فرع الوادي.`,
+    referral: `إذا كان لدى أحد من الأهل أو المعارف حاجة لسكن في صلالة، فلكم 500 بيسة عن كل عميل يحجز عن طريقكم.` };
+  if (type !== "auto" && AB[type]) body = AB[type];
+  else if (c.pr === "تأكيد التجديد") body = pickV([AB.renew, `بخصوص عقدكم الذي ينتهي ${c.fl || "قريباً"}: هل نجهّز لكم التجديد؟`], h, 2);
+  else if (N(c.dec) >= 1) body = pickV([`شرّفتمونا في ديسمبر${N(c.dec) > 1 ? " أكثر من سنة" : " الماضي"}، ويسعدنا استضافتكم هذا الديسمبر أيضاً.`, `اقترب ديسمبر، وأنتم من ضيوفنا الكرام في هذا الوقت من السنة.`], h, 2);
+  else if (String(c.seg).startsWith("يرجع بفترات")) body = pickV([`آخر زيارة لكم كانت في ${c.last}، وعادةً تشرّفوننا في ${c.usual}.`, `نتذكر زيارتكم لنا في ${c.last}، وإن كانت لديكم زيارة قريبة لصلالة يسعدنا حجزها لكم مبكراً.`], h, 2);
+  else body = pickV([AB.miss, `سعدنا باستضافتكم سابقاً، ويسعدنا أن نشارككم عروض ديسمبر.`, `نتمنى أن تكونوا بخير، ويسعدنا استقبالكم مرة أخرى.`], h, 2);
+  const offers = `🏠 إقامة شهرية بـ 89 ر.ع فقط (فرع الوادي فقط)\n💰 كاش باك 500 بيسة عن كل يوم إقامة\n🤝 500 بيسة لكم عن كل عميل يأتي عن طريقكم`;
+  const close = pickV(["متى يناسبكم نجهّز لكم الشقة؟", "يسعدنا ردّكم في الوقت المناسب لكم، ونرتّب لكم كل شيء.", "هل تودّون أن نحجز لكم؟"], h, 3);
+  return `${g} 🌴\n${intro}\n${body}\n\n${offers}\n\n${close}`;
+}
+function custView(c, lg) {
+  const open = OPEN[c.id], pr = c.pr || "", tag = pr === "تأكيد التجديد" ? "red" : pr === "عالية" ? "amb" : "";
+  const wa = l => c.wa ? `whatsapp://send?phone=${encodeURIComponent(c.wa)}&text=${encodeURIComponent(custMsg(c, l))}` : "";
+  const act = String(c.act || "").replace(/\s*\([^)]*7\s*ليال[^)]*\)/g, "").replace(/عرض العودة/g, "عروض ديسمبر");
+  return `<div class="cu ${lg ? "logged" : ""}" data-cid="${E(c.id)}"><div class="cu-h"><div class="nm"><b>${E(c.nm || "—")}</b><small class="mut" dir="ltr">${E(c.ph || "")}</small></div>
+  <div class="cu-tags">${pr ? `<span class="tag ${tag}">${E(t("pr")[pr] || pr)}</span>` : ""}${N(c.dec) >= 1 ? `<span class="tag">🎄</span>` : ""}</div></div>
+  <div class="cu-i mut">${t("lastV")}: <b>${E(c.last || "—")}</b> · ${t("usualM")}: <b>${E(c.usual || "—")}</b> · ${N(c.n)} ${t("visits")}</div>
+  ${act && LANG === "ar" ? `<div class="cu-a">💡 ${E(act)}</div>` : ""}
+  ${lg ? `<div class="cu-l">✓ ${E(t("res")[lg.res] || lg.res)} · ${CP.short(lg.date)}${lg.note ? " · " + E(lg.note) : ""}</div>` : ""}
+  <div class="cu-b">${c.wa ? `<a class="wa-btn" href="${wa("ar")}" data-wa="${E(c.id)}">💬 واتساب عربي</a><a class="wa-btn en" href="${wa("en")}" data-wa="${E(c.id)}">💬 English</a>` : ""}<a class="btn sec sm" href="tel:${E(c.wa ? "+" + c.wa : c.ph)}" data-wa="${E(c.id)}">📞 ${t("call")}</a><button class="btn sm ${open ? "" : "sec"}" data-op="${E(c.id)}">📝</button></div>
+  ${open ? `<div class="cu-r"><div class="chips">${RES.map(x => `<button class="chip ${PICKRES[c.id] === x ? "on" : ""}" data-res="${E(x)}" data-for="${E(c.id)}">${E(t("res")[x])}</button>`).join("")}</div>
+  <input class="cu-n" data-note="${E(c.id)}" placeholder="${E(t("resNote"))}" value="${E((lg && lg.date === TD() && lg.note) || "")}"><button class="btn block" data-save="${E(c.id)}" style="margin-top:6px">${t("saveRes")}</button></div>` : ""}</div>`;
+}
+function viewCust(C, lg) {
+  const td = TD(), shell = lg ? "" : salesHero(C, t("cTitle")), tb = lg ? "" : tabs(SALES_TABS);
+  if (!CUST) return shell + `<main class="wrap"><div class="card c"><p class="mut">${t("loading")}</p></div></main>` + tb;
+  const logs = {}; CUST.logs.forEach(l => logs[l.id] = l);
+  const doneToday = CUST.logs.filter(l => l.date === td && l.res).length, nextAt = 10 - doneToday % 10, mn = N(D.config.custMin) || 10;
+  const q = CF2.q.trim().toLowerCase();
+  const cat = (CCATS.find(x => x[0] === CF2.f) || CCATS[0])[4];
+  let L0 = CUST.customers.filter(c => {
+    const lg = logs[c.id];
+    if (!cat(c)) return false; if (CF2.st === "new" && lg) return false; if (CF2.st === "done" && !lg) return false;
+    if (q && !(String(c.nm).toLowerCase().includes(q) || String(c.ph).includes(q))) return false; return true;
+  });
+  const idx = new Map(CUST.customers.map((c, i) => [c.id, i]));
+  L0.sort((a, b) => (!!logs[a.id] - !!logs[b.id]) || (idx.get(a.id) - idx.get(b.id))); // حسب جدول الأيام، والمُتواصَل معهم في الأسفل
+  const cnt = f => CUST.customers.filter(f).length;
+  const lgP = (D.actions || []).find(a => a.id === "c_list10"), lgPts = lgP ? N(lgP.pts) * CP.multOf(D, td) : 5, lgBox = lg ? `<button class="btn sec" id="lgback" style="margin-bottom:10px">${({ ar: "→ رجوع للدوري", en: "← Back to the league", bn: "← লিগে ফিরুন" })[LANG]}</button><div class="card" style="border:2px solid #17c3d4;background:linear-gradient(135deg,#0b3b3a,#155e5c);color:#fff"><h2 style="margin:0;color:#ffd98a">🏆 ${({ ar: "جولة التنشيط · التواصل مع العملاء", en: "Activation round · Guest outreach", bn: "সক্রিয়করণ রাউন্ড · গ্রাহক যোগাযোগ" })[LANG]}</h2><p style="margin:6px 0 0;line-height:1.9">${({ ar: `عندما تصل إلى <b>${mn} تواصلاً</b> في اليوم تحصل <b>تلقائياً</b> على <b>+${lgPts} نقاط</b> تدخل في نتيجة مباراة ناديك (جولة التنشيط). تُحسب مرة واحدة باليوم.`, en: `Reach <b>${mn} contacts</b> in a day and you automatically earn <b>+${lgPts} points</b> in your club match (activation round). Counted once a day.`, bn: `দিনে <b>${mn}টি যোগাযোগ</b> করলে স্বয়ংক্রিয়ভাবে <b>+${lgPts} পয়েন্ট</b> পাবেন (সক্রিয়করণ রাউন্ড)। দিনে একবার।` })[LANG]}</p></div>` : "";
+  return shell + `<main class="wrap stagger">${lgBox}
+  <div class="card offers"><h2>🎁 ${t("gOffers")}</h2><div class="of"><i>🏠</i>${t("o99")}</div><div class="of"><i>💰</i>${t("oCash")}</div><div class="of"><i>🤝</i>${t("oRef")}</div></div>
+  <div class="card"><h2>📲 ${t("cTitle")}</h2><p class="sub">${t("cD")}</p>
+  <div class="minbox ${doneToday >= mn ? "ok" : ""}"><b>${doneToday} / ${mn}</b><span>${doneToday >= mn ? t("minDone") : t("minNeed").replace("{n}", mn - doneToday)}</span></div>
+  <div class="bar" style="margin:6px 0 4px"><i data-w="${Math.min(100, doneToday / mn * 100)}"></i></div><p class="mut" style="margin:0 0 10px;font-size:13px">${t("minMore")} · ${nextAt} ${t("cNext")}</p>
+  <input id="cq" placeholder="🔍 ${E(t("cSearch"))}" value="${E(CF2.q)}">
+  <div class="grid2" style="margin-top:8px"><div><label>${t("cCat")}</label><select id="ccat">${CCATS.map(x => { const n = cnt(x[4]); return n || x[0] === "all" ? `<option value="${x[0]}" ${CF2.f === x[0] ? "selected" : ""}>${E(x[LI()])} (${n})</option>` : ""; }).join("")}</select></div>
+  <div><label>${t("cMsgType")}</label><select id="cmt">${MTYPES.map(x => `<option value="${x[0]}" ${CF2.mt === x[0] ? "selected" : ""}>${E(x[LI()])}</option>`).join("")}</select></div></div>
+  <div class="chips" style="margin-top:8px">${[["all", "f_all"], ["new", "f_new"], ["done", "f_done"]].map(f => `<button class="chip ${CF2.st === f[0] ? "on" : ""}" data-cst="${f[0]}">${t(f[1])}</button>`).join("")}<span class="mut" style="align-self:center;font-size:13px;margin-inline-start:6px">${L0.length}</span></div>
+  ${CF2.mt !== "auto" ? `<details class="msgp"><summary>👁️ ${t("script")}</summary><div class="script" style="white-space:pre-line">${E(custMsg({ id: "x", nm: "", last: "سبتمبر 2026", usual: "ديسمبر", fl: "15 ديسمبر" }, "ar"))}</div></details>` : ""}</div>
+  ${CUST.customers.length ? L0.slice(0, CF2.n).map(c => custView(c, logs[c.id])).join("") + (L0.length > CF2.n ? `<button class="btn sec block" id="cmore">${t("more")} (${L0.length - CF2.n})</button>` : "") : `<div class="card"><p class="mut">${t("noCust")}</p></div>`}
+  </main>` + tb;
+}
+function bindCust() {
+  if (!CUST || !CUST.t || Date.now() - CUST.t > 5 * 60000) loadCust(true).then(() => { if (TAB === "cust") render(); });
+  const qi = $("#cq"); if (qi) { let tm; qi.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { CF2.q = qi.value; CF2.n = 25; render(); const n = $("#cq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 350); }; }
+  const sc = $("#ccat"); if (sc) sc.onchange = () => { CF2.f = sc.value; CF2.n = 25; render(); };
+  const mt = $("#cmt"); if (mt) mt.onchange = () => { CF2.mt = mt.value; render(); };
+  $$("[data-cst]").forEach(b => b.onclick = () => { CF2.st = b.dataset.cst; CF2.n = 25; render(); });
+  const m = $("#cmore"); if (m) m.onclick = () => { CF2.n += 25; render(); };
+  $$("[data-op]").forEach(b => b.onclick = () => { OPEN[b.dataset.op] = !OPEN[b.dataset.op]; render(); });
+  $$("[data-wa]").forEach(a => a.addEventListener("click", () => { OPEN[a.dataset.wa] = true; setTimeout(render, 600); }));
+  $$("[data-res]").forEach(b => b.onclick = () => { PICKRES[b.dataset.for] = b.dataset.res; const card = b.closest(".cu"); $$("[data-res]", card).forEach(x => x.classList.toggle("on", x === b)); });
+  $$("[data-save]").forEach(b => b.onclick = async () => {
+    const id = b.dataset.save, note = $(`[data-note="${CSS.escape(id)}"]`).value.trim(), res = PICKRES[id];
+    if (!res || note.length < 3) return toast(t("needRes"));
+    b.disabled = true; b.textContent = t("sending");
+    const r = await CP.api("custLog", auth({ custId: id, res, note })).catch(() => ({ ok: false }));
+    if (r.ok) {
+      const c = CUST.customers.find(x => x.id === id); CUST.logs = CUST.logs.filter(l => l.id !== id); CUST.logs.push({ id, branchId: S.id, nm: c.nm, res, note, date: TD(), at: new Date().toISOString(), by: NAME() });
+      try { localStorage.setItem(CK(), JSON.stringify(CUST)); } catch (e) {}
+      OPEN[id] = false; delete PICKRES[id];
+      if (r.awarded && r.awarded.length) { toast(t("autoGot")); CP.confetti(document.body); load(); } else toast("✅");
+      render();
+    } else { b.disabled = false; b.textContent = t("saveRes"); toast(errMsg(r)); }
+  });
+}
+
+/* ---- contracts ---- */
+let CF = { kind: "month", days: 30, isNew: 1 };
+function viewSales(C) {
+  const SS = CP.salesStats(D), row = SS.rows.find(x => x.id === S.id) || {};
+  const list = ((MINE && MINE.contracts) || D.contracts || []).filter(c => c.branchId === S.id && c.status !== "void").sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  const kinds = [["night", "🛏️", "kNight", 1], ["week", "🗓️", "kWeek", 7], ["month", "🏨", "kMonth", 30], ["other", "✏️", "kOther", ""]];
+  return salesHero(C, t("saleH")) + `<main class="wrap stagger">
+  <div class="kpis"><div class="kpi"><small>${t("todayRev")}</small><b>${F(row.today, 1)}</b><span class="mut">ر.ع</span></div><div class="kpi"><small>${t("tDone")}</small><b>${F(row.cum)}</b><span class="mut">/ ${F(row.b && row.b.monthly)}</span></div><div class="kpi"><small>${t("secured")}</small><b>${F(row.secured)}</b><span class="mut">ر.ع</span></div></div>
+  ${dailyCard()}
+  <div class="card"><h2>💰 ${t("saleH")}</h2><p class="sub">${t("saleD")}</p>
+  <div class="seg">${kinds.map(k => `<button class="${CF.kind === k[0] ? "on" : ""}" data-kind="${k[0]}" data-d="${k[3]}"><i>${k[1]}</i>${t(k[2])}</button>`).join("")}</div>
+  <div class="grid2"><div><label>${t("amount")}</label><input id="c_amt" type="number" inputmode="decimal" min="0" step="0.001" value="${E(CF.amount || "")}"></div>
+  <div><label>${t("nights")}</label><input id="c_days" type="number" inputmode="numeric" min="1" value="${E(CF.days || "")}"></div></div>
+  <div class="grid2"><div><label>${t("start")}</label><input id="c_start" type="date" value="${E(CF.start || TD())}"></div><div><label>${t("unit")}</label><input id="c_unit" value="${E(CF.unit || "")}"></div></div>
+  <div class="tog"><button class="${CF.isNew ? "on" : ""}" data-new="1">🆕 ${t("isNew")}</button><button class="${CF.isNew ? "" : "on"}" data-new="0">📁 ${t("isOld")}</button></div>
+  ${CF.isNew ? `<div class="need"><b>${t("attach")}</b><span>${t("contractPhoto")}</span></div>` : ""}
+  <div class="ph" id="cph" style="margin-top:8px"><label class="phadd">${t("cPhoto")}<input type="file" accept="image/*" id="c_file" hidden></label></div>
+  <details><summary>➕ ${t("guest")} · ${t("ref")}</summary><label>${t("guest")}</label><input id="c_guest" value="${E(CF.guest || "")}"><label>${t("ref")}</label><input id="c_ref" value="${E(CF.ref || "")}"></details>
+  <div class="prev" id="prev"></div>
+  <button class="btn block go" id="c_go">💾 ${t("saveSale")}</button></div>
+  <div class="card"><h2>📄 ${t("myContracts")}</h2>${list.length ? list.slice(0, 40).map(c => `<div class="lb"><div class="n">${{ night: "🛏️", week: "🗓️", month: "🏨" }[c.kind] || "✏️"}</div><div class="nm"><b>${F(c.amount, 3)} ر.ع · ${c.days} ${t("nights")}</b><small class="mut">${CP.short(c.start)} → ${CP.short(c.end)} · ${F(c.perDay, 3)}/${t("perDay")}${c.unit ? " · #" + E(c.unit) : ""}${c.guest ? " · " + E(c.guest) : ""}${N(c.isNew) ? " · 🆕" : ""}</small></div>${c.createdDate === TD() ? `<button class="btn sec sm" data-vc="${c.id}">${t("undo")}</button>` : ""}</div>`).join("") : `<p class="mut">${t("none")}</p>`}</div>
+  </main>` + tabs(SALES_TABS);
+}
+function dailyCard() {
+  const r = (D.daily || []).find(x => x.id === TD() + "|" + S.id) || {};
+  return `<div class="card"><h2>${t("dailyH")}</h2><p class="sub">${t("dailyD")}</p><div class="grid4">${["vac", "inq", "book", "bk"].map(k => `<div><label>${t(k)}</label><input type="number" min="0" inputmode="numeric" id="dl_${k}" value="${E(r[k] === undefined ? "" : r[k])}"></div>`).join("")}</div><button class="btn sec block" id="dl_go" style="margin-top:8px">💾 ${t("save")}</button></div>`;
+}
+function bindSales() {
+  $("#dl_go").onclick = async () => { const b = $("#dl_go"); b.disabled = true; const v = k => $("#dl_" + k).value;
+    const r = await CP.api("saveDaily", auth({ vac: v("vac"), inq: v("inq"), book: v("book"), bk: v("bk") })).catch(() => ({ ok: false }));
+    b.disabled = false; if (r.ok) { toast("✅"); load(); } else toast(errMsg(r)); };
+  CF.file = CF.file || null;
+  const keep = () => { CF.amount = $("#c_amt").value; CF.days = $("#c_days").value; CF.start = $("#c_start").value; CF.unit = $("#c_unit").value; CF.guest = $("#c_guest").value; CF.ref = $("#c_ref").value; };
+  const prev = () => {
+    keep(); const a = N(CF.amount), d = Math.round(N(CF.days)), box = $("#prev");
+    if (!a || !d || !CF.start) { box.innerHTML = ""; return; }
+    const im = CP.inMonth(D, CF.start, d, a), act = D.actions.find(x => x.id === (CF.kind === "month" || d >= 28 ? "c_month" : CF.kind === "week" || d >= 7 ? "c_week" : "c_night"));
+    box.innerHTML = `<div><span>${t("perDay")}</span><b>${F(a / d, 3)} ر.ع</b></div><div><span>${t("period")}</span><b>${CP.short(CF.start)} → ${CP.short(im.end)}</b></div><div><span>${t("inDec")}</span><b>${F(im.amount, 3)} ر.ع · ${im.days} ${t("nights")}</b></div>${CF.isNew && act ? `<div><span>⭐</span><b>+${N(act.pts) * CP.multOf(D, TD())} ${t("pts")}</b></div>` : ""}`;
+  };
+  $$("[data-kind]").forEach(b => b.onclick = () => { keep(); CF.kind = b.dataset.kind; if (b.dataset.d) CF.days = b.dataset.d; render(); });
+  $$("[data-new]").forEach(b => b.onclick = () => { keep(); CF.isNew = +b.dataset.new; render(); });
+  ["#c_amt", "#c_days", "#c_start"].forEach(s => $(s).oninput = prev);
+  const drawC = () => { const ph = $("#cph"); $$(".th", ph).forEach(x => x.remove()); if (CF.file) { const d = document.createElement("div"); d.className = "th"; d.innerHTML = `<img src="${CF.file}"><button>✕</button>`; ph.insertBefore(d, ph.lastElementChild); $("button", d).onclick = () => { CF.file = null; drawC(); }; } };
+  $("#c_file").onchange = async e => { const f = e.target.files[0]; if (f) { CF.file = await CP.shrink(f, CP.demo ? 600 : 1400, .7); drawC(); } };
+  drawC(); prev();
+  $("#c_go").onclick = async () => {
+    keep(); if (!N(CF.amount)) return toast(T[LANG].err.amount); if (!N(CF.days)) return toast(T[LANG].err.days); if (CF.isNew && !CF.file) return toast(t("contractPhoto"));
+    const b = $("#c_go"); b.disabled = true; b.textContent = t("sending");
+    const r = await CP.api("addContract", auth({ branchId: S.id, kind: CF.kind, isNew: CF.isNew, amount: CF.amount, days: CF.days, start: CF.start || TD(), unit: CF.unit, guest: CF.guest, ref: CF.ref, files: CF.file ? [{ data: CF.file }] : [] })).catch(() => ({ ok: false }));
+    if (r.ok) { const wasNew = CF.isNew; CF = { kind: CF.kind, days: CF.kind === "other" ? "" : CF.days, isNew: 1 }; toast(t("sent")); if (wasNew) CP.confetti(document.body); await load(); }
+    else { b.disabled = false; b.textContent = t("saveSale"); toast(errMsg(r)); }
+  };
+  $$("[data-vc]").forEach(b => b.onclick = async () => { if (!confirm(t("undo") + "?")) return; const r = await CP.api("voidContract", auth({ contractId: b.dataset.vc })).catch(() => ({ ok: false })); if (r.ok) await load(); else toast(errMsg(r)); });
+}
+
+/* ---- my target ---- */
+const COACH = {
+  crit: { ar: ["قبل الظهر: راسل 10 ضيوف سابقين واتصل بـ5", "ردّ على كل استفسار خلال 10 دقائق واختم بسؤال الحجز", "اعرض الشهري على كل من يسأل عن أكثر من 3 ليالٍ", "سجّل كل عقد فوراً حتى يظهر في هدفك"],
+          en: ["Before noon: message 10 past guests and call 5", "Reply to every inquiry within 10 minutes and close with a booking question", "Offer monthly to anyone asking for more than 3 nights", "Add every contract right away so it shows in your target"],
+          bn: ["দুপুরের আগে: ১০ জন পুরনো অতিথিকে মেসেজ ও ৫ জনকে কল", "প্রতিটি জিজ্ঞাসার উত্তর ১০ মিনিটে দিন এবং বুকিং প্রশ্ন দিয়ে শেষ করুন", "৩ রাতের বেশি জিজ্ঞাসায় মাসিক অফার দিন", "প্রতিটি চুক্তি সাথে সাথে লিখুন"] },
+  near: { ar: ["أضف حجزاً واحداً إضافياً كل يوم", "تابع كل من سأل ولم يحجز خلال 48 ساعة", "اعرض التمديد على كل ضيف تنتهي إقامته خلال يومين"],
+          en: ["Add one extra booking every day", "Follow up everyone who asked but didn't book within 48 hours", "Offer an extension to every guest leaving within 2 days"],
+          bn: ["প্রতিদিন একটি অতিরিক্ত বুকিং যোগ করুন", "যারা জিজ্ঞাসা করে বুক করেননি তাদের ৪৮ ঘণ্টার মধ্যে ফলো-আপ", "২ দিনের মধ্যে যাদের থাকা শেষ তাদের মেয়াদ বাড়ানোর অফার দিন"] },
+  top: { ar: ["ركّز على الإقامات الطويلة والتوصيات (أعلى نقاط)", "ساند فرعاً من فريقك بإحالة الطلبات", "اطلب تقييم Google من كل ضيف راضٍ"],
+         en: ["Focus on long stays and referrals (highest points)", "Support a team branch by referring guests", "Ask every happy guest for a Google review"],
+         bn: ["দীর্ঘ থাকা ও সুপারিশে মনোযোগ দিন (সর্বোচ্চ পয়েন্ট)", "অতিথি পাঠিয়ে দলের অন্য শাখাকে সাহায্য করুন", "প্রতিটি সন্তুষ্ট অতিথির কাছে Google রিভিউ চান"] }
+};
+function ring(p, col) { const R = 54, Cc = 2 * Math.PI * R, off = Cc * (1 - Math.min(1, p)); return `<svg viewBox="0 0 140 140" width="150" height="150"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--soft)" stroke-width="13"/><circle class="rg" cx="70" cy="70" r="${R}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${Cc}" stroke-dashoffset="${Cc}" data-off="${off}" transform="rotate(-90 70 70)" style="transition:stroke-dashoffset 1.2s"/><text x="70" y="78" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">${Math.round(p * 100)}%</text></svg>`; }
+function viewTarget(C) {
+  const SS = CP.salesStats(D), row = SS.rows.find(x => x.id === S.id), b = branchOf(S.id), mine = myTeamId();
+  const lvl = SS.dn <= 1 || row.vsReq < .8 ? "crit" : row.vsReq < 1 ? "near" : "top", col = lvl === "top" ? "var(--ok)" : lvl === "near" ? "var(--amb)" : "var(--red)";
+  return hero(bName(b), `${t("tTarget")} ${F(b.monthly)} ر.ع`, [[t("tLeft"), Math.round(row.rem)], [t("tDaily"), Math.round(row.daily)]], mine) + `<main class="wrap stagger">
+  <div class="card c"><div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">${ring(row.pct, col)}<div style="text-align:start"><span class="tag ${lvl === "top" ? "ok" : lvl === "near" ? "amb" : "red"}">${t("lvl_" + lvl)}</span>
+  <div style="font-size:30px;font-weight:800;margin-top:6px">${F(row.cum)} <small class="mut" style="font-size:15px">/ ${F(b.monthly)} ر.ع</small></div><div class="mut">${t("tPace")}: <b>${CP.pct(row.vsReq)}</b></div></div></div></div>
+  <div class="kpis"><div class="kpi"><small>${t("tDaily")}</small><b style="color:var(--p)">${F(row.daily)}</b><span class="mut">ر.ع × ${SS.left}</span></div><div class="kpi"><small>${t("tOrig")}</small><b>${F(row.dailyTarget)}</b><span class="mut">ر.ع</span></div>
+  <div class="kpi"><small>${t("secured")}</small><b>${F(row.secured)}</b><span class="mut">ر.ع</span></div><div class="kpi"><small>${t("tReq")}</small><b>${F(row.req)}</b><span class="mut">${t("tDone")} ${F(row.cum)}</span></div></div>
+  <div class="card"><h2>🚀 ${t("howWin")}</h2>${COACH[lvl][LANG].map((s, i) => `<div class="step"><i>${i + 1}</i><div>${E(s)}</div></div>`).join("")}</div></main>` + tabs(SALES_TABS);
+}
+
+/* ================= SUPERVISOR ================= */
+const SUP_TABS = [["team", "👥", "nTeam"], ["review", "✅", "nReview"], ["tasks", "📝", "nTasks"], ["board", "🏆", "nBoard"]];
+const supBranches = () => D.branches.filter(b => S.id === "all" || b.teamId === S.id);
+const supTitle = () => S.id === "all" ? t("allTeams") : tName(teamOf(S.id));
+function idleCard(C, brs) {
+  const hr = new Date(Date.now() + (new Date().getTimezoneOffset() + 240) * 60000).getHours(); if (hr < 13 && !CP.demo) return "";
+  const idle = brs.filter(b => !(C.byId[b.id].byDay[TD()] > 0));
+  return idle.length ? `<div class="card reqc"><h2>⚠️ ${t("idle")}</h2><p style="margin:0;font-weight:800">${idle.map(b => E(bName(b))).join(" · ")}</p></div>` : "";
+}
+function viewTeam(C) {
+  const all = S.id === "all", tr = all ? { avg: C.total / Math.max(1, C.units.length), total: C.total } : C.teams.find(x => x.id === S.id), td = TD(), SS = CP.salesStats(D), brs = supBranches();
+  const rows = brs.map(b => { const r = C.byId[b.id], s = SS.rows.find(x => x.id === b.id);
+    return `<tr><td><b>${E(bName(b))}</b></td><td>${Math.round(r.byDay[td] || 0)}</td><td><b>${Math.round(r.pts)}</b></td><td>${r.pendCount ? `<span class="tag amb">${r.pendCount}</span>` : "—"}</td><td class="${s.vsReq >= 1 ? "good" : s.vsReq < .8 ? "bad" : ""}">${CP.pct(s.vsReq)}</td><td>${F(s.today, 1)}</td><td>${F(s.daily)}</td></tr>`; }).join("");
+  const rank = all ? C.teams.length : C.teams.findIndex(x => x.id === S.id) + 1;
+  return hero(supTitle(), `${t("hi")} ${NAME() || ""} · ✨ ${quote(S.id)}`, all ? [[t("ptsAll"), Math.round(tr.total)], [t("pend"), C.branches.reduce((s, b) => s + b.pendCount, 0)]] : [[t("avg"), Math.round(tr.avg)], [t("ptsAll"), Math.round(tr.total)], [t("rank"), rank]], all ? "none" : S.id) + `<main class="wrap stagger">
+  <div class="card"><h2>👥 ${t("branches")}</h2><div class="tw"><table><tr><th></th><th>${t("ptsToday")}</th><th>${t("ptsAll")}</th><th>⏳</th><th>${t("tPace")}</th><th>${t("todayRev")}</th><th>${t("tDaily")}</th></tr>${rows}</table></div></div>
+  ${idleCard(C, brs)}
+  ${all ? `<div class="card"><h2>🏆 ${t("team")}</h2>${teamBars(C, "")}</div>` : ""}
+  ${missionCard(mainMission(), false)}
+  ${supChecklist()}</main>` + tabs(SUP_TABS);
+}
+function supChecklist() {
+  const cm = {}; (D.checks || []).forEach(c => cm[c.id] = N(c.done));
+  const Lt = D.tasks.filter(x => x.role === "sup" && (x.date === TD() || x.kind === "side")).sort((a, b) => (a.kind === "side") - (b.kind === "side") || N(a.order) - N(b.order));
+  if (!Lt.length) return "";
+  return `<div class="card"><h2>✅ ${t("nTasks")}</h2>${Lt.map(x => { const d = cm[x.id + "|" + S.id]; return `<div class="check ${d ? "done" : ""}" data-task="${x.id}" data-done="${d ? 1 : 0}"><div class="bx">${d ? "✓" : ""}</div><div class="tx">${E(x.text)}</div></div>`; }).join("")}</div>`;
+}
+function bindChecks() {
+  $$("[data-task]").forEach(el => el.onclick = async () => {
+    const nd = el.dataset.done === "1" ? 0 : 1; el.classList.toggle("done", !!nd); el.dataset.done = nd; el.querySelector(".bx").textContent = nd ? "✓" : "";
+    const r = await CP.api("check", auth({ taskId: el.dataset.task, done: nd })).catch(() => ({ ok: false })); if (!r.ok) toast("⚠️");
+  });
+}
+function reviewCard(e, canPts) {
+  const b = branchOf(e.branchId) || {}, a = D.actions.find(x => x.id === e.refId), m = D.missions.find(x => x.id === e.refId);
+  const nm = e.kind === "own" ? "💡 " + e.title : a ? a.ic + " " + actName(a) : m ? "🎯 " + L(m, "title") : e.title;
+  const ph = String(e.proofs || "").split("|").filter(Boolean);
+  return `<div class="rv" data-id="${e.id}"><div class="rv-h"><b>${E(nm)}</b>${stTag(e.status)}</div>
+  <small class="mut">${E(bName(b))} · ${CP.short(e.date)} ${(e.createdAt || "").slice(11, 16)} · ${E(e.by || "")}</small>
+  ${e.kind === "contract" ? `<div class="mut">${E(e.title)}</div>` : ""}${e.note ? `<p class="rv-n">${E(e.note)}</p>` : ""}
+  ${ph.length ? `<div class="rv-ph">${ph.map(p => `<a href="${CP.proofLink(p)}" target="_blank" rel="noopener"><img loading="lazy" src="${CP.proofUrl(p, 400)}"></a>`).join("")}</div>` : ""}
+  <div class="rv-a"><b class="pt">${Math.round(N(e.pts) || (e.kind === "own" ? N(D.config.ownPts) || 5 : 0))}</b>
+  <button class="btn sm" data-rv="ok">✅</button><button class="btn sm red" data-rv="rejected">✗</button></div></div>`;
+}
+function viewReview() {
+  const brs = supBranches().map(b => b.id);
+  const L0 = ((MINE && MINE.entries) || []).filter(e => brs.includes(e.branchId) && e.status === "pending").sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  const done = ((MINE && MINE.entries) || []).filter(e => brs.includes(e.branchId) && ["ok", "rejected"].includes(e.status)).sort((a, b) => (b.reviewedAt || "").localeCompare(a.reviewedAt || "")).slice(0, 15);
+  return hero(t("nReview"), `⏳ ${L0.length}`, [], S.id === "all" ? "none" : S.id) + `<main class="wrap stagger"><div class="card"><h2>⏳ ${t("pend")}</h2>${L0.length ? L0.map(e => reviewCard(e, false)).join("") : `<p class="mut">${t("none")}</p>`}</div>
+  <div class="card"><h2>🧾 ${t("log")}</h2>${done.map(e => reviewCard(e, false)).join("") || `<p class="mut">${t("none")}</p>`}</div></main>` + tabs(SUP_TABS);
+}
+function bindReview() {
+  $$("[data-rv]").forEach(b => b.onclick = async () => {
+    const card = b.closest(".rv"), p = $(".rv-p", card), st = b.dataset.rv;
+    let note = ""; if (st === "rejected") { note = prompt("سبب الرفض / Reason") || ""; }
+    b.disabled = true;
+    const r = await CP.api("review", auth({ entryId: card.dataset.id, status: st, pts: p ? p.value : undefined, reviewNote: note })).catch(() => ({ ok: false }));
+    if (r.ok) { card.style.opacity = .4; await load(); } else { b.disabled = false; toast(errMsg(r)); }
+  });
+}
+function viewSupTasks() {
+  const brs = supBranches();
+  const mine = (D.missions || []).filter(m => N(m.active) !== 0 && m.date >= TD() && (m.by === "sup:" + S.id)).sort((a, b) => a.date.localeCompare(b.date));
+  return hero(t("nTasks"), supTitle(), [], S.id === "all" ? "none" : S.id) + `<main class="wrap stagger">
+  <div class="card"><h2>➕ ${t("extra")}</h2><p class="sub">مهمة إضافية لفريقك أو لفرع منه، تظهر لهم في «اليوم» وتعطي نقاطاً عند الإنجاز</p>
+  <div class="grid2"><div><label>التاريخ</label><input type="date" id="m_date" value="${TD()}"></div><div><label>لمن؟</label><select id="m_scope">${S.id === "all" ? `<option value="all">الجميع</option>${D.teams.map(x => `<option value="${x.id}">فريق ${E(x.name)}</option>`).join("")}` : `<option value="${S.id}">كل الفريق</option>`}${brs.map(b => `<option value="${b.id}">${E(b.name_ar)}</option>`).join("")}</select></div></div>
+  <label>المهمة</label><input id="m_title" maxlength="120" placeholder="مثال: تصوير كل الشقق الشاغرة ونشرها"><label>التفاصيل (اختياري)</label><input id="m_goal" maxlength="300">
+  <div class="grid2"><div><label>النقاط</label><input id="m_pts" type="number" min="0" max="20" value="5"></div><div><label>English (optional)</label><input id="m_en" maxlength="120"></div></div>
+  <button class="btn block" id="m_go" style="margin-top:10px">إضافة المهمة</button></div>
+  <div class="card"><h2>📌 مهامي المضافة</h2>${mine.length ? mine.map(m => `<div class="xtask"><div class="xt"><b>${E(m.title_ar)}</b><small class="mut">${CP.short(m.date)} · ${E(m.scope === "all" ? "الجميع" : m.scope === S.id ? "كل الفريق" : (teamOf(m.scope) || {}).name || (branchOf(m.scope) || {}).name_ar || "")} · +${N(m.pts)}</small></div><button class="btn sec sm" data-rmm="${m.id}">حذف</button></div>`).join("") : `<p class="mut">${t("none")}</p>`}</div></main>` + tabs(SUP_TABS);
+}
+function bindSupTasks() {
+  $("#m_go").onclick = async () => {
+    const title = $("#m_title").value.trim(); if (!title) return toast("اكتب المهمة");
+    const r = await CP.api("addMission", auth({ date: $("#m_date").value, scope: $("#m_scope").value, title_ar: title, title_en: $("#m_en").value.trim(), goal_ar: $("#m_goal").value.trim(), pts: $("#m_pts").value })).catch(() => ({ ok: false }));
+    if (r.ok) { toast("تمت الإضافة ✅"); await load(); } else toast(errMsg(r));
+  };
+  $$("[data-rmm]").forEach(b => b.onclick = async () => { if (!confirm("حذف؟")) return; const r = await CP.api("removeMission", auth({ missionId: b.dataset.rmm })).catch(() => ({ ok: false })); if (r.ok) await load(); });
+}
+
+/* ================= MARKETING ================= */
+const MKT_TABS = [["today", "🌅", "nToday"], ["poster", "🖼️", "nPoster"], ["board", "🏆", "nBoard"]];
+function waText(C) {
+  const td = TD(), medals = ["🥇", "🥈", "🥉"];
+  return `🏆 ترتيب «${D.config.campaignName}»\n${CP.dayName(td, "ar")} ${CP.short(td)}\n\n` + C.teams.map((x, i) => `${medals[i] || ""} ${x.team.name}: ${Math.round(x.avg)} نقطة (متوسط الفرع)`).join("\n") +
+    `\n\nأفضل الفروع:\n` + C.ranked.slice(0, 3).map((r, i) => `${i + 1}. ${r.name.name_ar} – ${Math.round(r.pts)}`).join("\n") + `\n\n✨ ${QUOTES[Number(td.slice(8)) % QUOTES.length][0]}`;
+}
+function viewMkt(C) {
+  const cm = {}; (D.checks || []).forEach(c => cm[c.id] = N(c.done));
+  const Lt = D.tasks.filter(x => x.role === "mkt" && (x.date === TD() || x.kind === "side"));
+  return hero(CP.ROLES.mkt[LANG] || "التسويق", "✨ " + quote("mkt"), [], "none") + `<main class="wrap stagger">${missionCard(mainMission(), false)}
+  <div class="card"><h2>✅ ${t("nTasks")}</h2>${Lt.map(x => { const d = cm[x.id + "|all"]; return `<div class="check ${d ? "done" : ""}" data-task="${x.id}" data-done="${d ? 1 : 0}"><div class="bx">${d ? "✓" : ""}</div><div class="tx">${E(x.text)}</div></div>`; }).join("")}</div></main>` + tabs(MKT_TABS);
+}
+function viewPoster(C) {
+  return hero(t("nPoster"), "", [], C.teams[0].id) + `<main class="wrap stagger"><div class="card c" style="background:linear-gradient(160deg,var(--hero1),var(--hero2));color:#fff;border:0">
+  <h2 style="font-size:22px">🏆 ${E(D.config.campaignName)}</h2><p style="opacity:.9;margin:2px 0 10px">${CP.dayName(TD(), "ar")} ${CP.short(TD())}</p>
+  ${C.teams.map((x, i) => `<div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,${i === 0 ? ".28" : ".16"});border-radius:16px;padding:10px 14px;margin:8px 0"><span style="font-size:26px">${["🥇", "🥈", "🥉"][i]}</span><b style="flex:1;text-align:start;font-size:18px">${(CP.THEMES[x.id] || {}).ic} ${E(x.team.name)}</b><b style="font-size:24px">${Math.round(x.avg)}</b></div>`).join("")}</div>
+  <div class="card"><h2>واتساب</h2><textarea id="wa" rows="10" readonly>${E(waText(C))}</textarea><button class="btn block" data-copy="#wa" style="margin-top:8px">📋 ${t("copy")}</button></div></main>` + tabs(MKT_TABS);
+}
+
+/* ================= render ================= */
+function render(soft) {
+  if (!D) { $("#app").innerHTML = hero(t("title"), t("sub"), null, "none") + `<main class="wrap">${LOADERR ? `<div class="card" style="padding:18px;text-align:center;line-height:2"><b>⚠️ تعذّر تحميل البيانات</b><br><small dir="ltr">${CP.esc(LOADERR)}</small><br><button class="btn" onclick="try{localStorage.clear()}catch(e){};location.reload()">🔄 إعادة المحاولة</button></div>` : `<div class="skel"></div><div class="skel"></div>`}</main>`; bindShell(); return; }
+  if (soft && ($("#sheet") || (["sales", "cust"].includes(TAB) && S && S.role === "sales") || !S || document.querySelector("input:focus,textarea:focus"))) return;
+  dirFix();
+  if (!S) return viewLanding();
+  setTimeout(checkRej, 400);
+  if (HUB === "league" && LGC) { const tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG]; $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + viewCust(CP.calc(D), true); bindShell(); bindCust(); const bk = $("#lgback"); if (bk) bk.onclick = () => { LGC = false; TAB = ""; render(); window.scrollTo({ top: 0 }); }; return; }
+  if (HUB === "league") { const my = S.role === "sales" ? S.id : "", tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG];
+    $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${coopBox()}${vacBox()}${cardsBox()}${contactHero()}${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;
+    bindShell(); bindContactHero(); bindCoopBox(); CPL.bind($("#app"), render, c => { if (String(c).startsWith("do:")) { const a = D.actions.find(x => x.id === c.slice(3)); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop" || /^h\d/.test(a.id), how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); return; } HUB = false; TAB = "pts"; CAT = c === "coop" ? "coop" : "all"; render(); window.scrollTo({ top: 0 }); }); return; }
+  if (HUB) { const hubT = { ar: ["اختر قالبك", "ختامها مسك · الأسابيع"], en: ["Choose your week", "Khitamuha Misk · Weeks"], bn: ["আপনার সপ্তাহ বেছে নিন", "খিতামুহা মিস্ক · সপ্তাহ"] }[LANG] || ["", ""];
+    const nameOf = b => b["name_" + LANG] || b.name_ar, my = S.role === "sales" ? S.id : "";
+    $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${coopBox()}${vacBox()}${cardsBox()}${contactHero()}${CPH.tiles(LANG, D, PV ? { adminOpenW3: true, adminOpenW2: true } : {})}${HUB === "w4" ? CPH.crown(D, LANG, my, nameOf) : ""}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
+    bindShell(); bindContactHero(); bindCoopBox(); CPH.bind($("#app"), LANG, D, { w3preview: !!PV, w2: () => { HUB = false; render(); window.scrollTo({ top: 0 }); }, w3: () => { HUB = "league"; render(); window.scrollTo({ top: 0 }); }, w4: () => { HUB = HUB === "w4" ? true : "w4"; render(); window.scrollTo({ top: 0 }); }, all: () => { HUB = HUB === "all" ? true : "all"; render(); } });
+    return; }
+  const C = CP.calc(D); let h = "", post = () => {};
+  if (S.role === "sales") {
+    if (!branchOf(S.id)) return logout();
+    if (TAB === "pts") { h = viewPts(C); post = () => { bindMissionBtns(); bindLog(); $$("[data-goto]").forEach(b => b.onclick = () => { if (b.dataset.goto === "cust") return goCust(); TAB = b.dataset.goto; render(); window.scrollTo({ top: 0 }); }); $$("[data-cat]").forEach(b => b.onclick = () => { CAT = b.dataset.cat; render(); }); }; }
+    else if (TAB === "sales") { h = viewSales(C); post = bindSales; }
+    else if (TAB === "cust") { h = viewCust(C); post = bindCust; }
+    else if (TAB === "target") { h = viewTarget(C); post = () => $$(".rg").forEach(c => setTimeout(() => c.style.strokeDashoffset = c.dataset.off, 80)); }
+    else if (TAB === "board") h = salesHero(C, t("nBoard")) + `<main class="wrap stagger">${viewBoard(C, S.id)}</main>` + tabs(SALES_TABS);
+    else { TAB = "today"; h = viewToday(C); post = bindToday; }
+  } else if (S.role === "sup") {
+    if (TAB === "review") { h = viewReview(); post = bindReview; }
+    else if (TAB === "tasks") { h = viewSupTasks(); post = bindSupTasks; }
+    else if (TAB === "board") h = hero(supTitle(), t("nBoard"), [], S.id === "all" ? "none" : S.id) + `<main class="wrap stagger">${viewBoard(C, "")}</main>` + tabs(SUP_TABS);
+    else { TAB = "team"; h = viewTeam(C); post = bindChecks; }
+  } else if (S.role === "mkt") {
+    if (TAB === "poster") h = viewPoster(C);
+    else if (TAB === "board") h = hero(CP.ROLES.mkt[LANG], t("nBoard"), [], "none") + `<main class="wrap stagger">${viewBoard(C, "")}</main>` + tabs(MKT_TABS);
+    else { TAB = "today"; h = viewMkt(C); post = bindChecks; }
+  }
+  $("#app").innerHTML = h; bindShell(); bindTabs(); post();
+}
+dirFix(); render();
+load().then(() => { if (CP.demo) { const b = document.createElement("div"); b.style.cssText = "background:#f2b544;color:#2a1a00;text-align:center;font-size:12px;font-weight:800;padding:3px 8px"; b.textContent = "وضع تجريبي: البيانات على هذا الجهاز فقط"; document.body.prepend(b); } });
+timer = setInterval(() => { if (!document.hidden) load(true); }, 90000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && D) load(true); });
+</script>
+</body>
+</html>
