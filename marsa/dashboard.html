@@ -22,7 +22,7 @@ const $=s=>document.querySelector(s),N=x=>Math.round(x).toLocaleString("en"),HV=
 function login(bad){$("#app").innerHTML=`<div class="box pin"><h3>رمز الإدارة</h3><input id="p" type="password" inputmode="numeric" maxlength="8" placeholder="••••"><button class="btn" id="go">دخول</button><div class="note">${bad?"الرمز غير صحيح":"القراءة فقط"}</div></div>`;$("#go").onclick=()=>{PIN=$("#p").value;if(PIN.length>=4)load()};}
 async function load(){$("#app").innerHTML='<div class="box" style="text-align:center">⏳ جارٍ التحميل… قد يستغرق نصف دقيقة</div>';const r=await CP.api("admin",{role:"admin",id:"all",pin:PIN,by:"الإدارة"}).catch(()=>({ok:false}));if(!r||!r.ok){PIN="";sessionStorage.removeItem("cp-admin");return login(true)}sessionStorage.setItem("cp-admin",PIN);D=r;draw()}
 function draw(){
- const nm=id=>((D.branches||[]).find(b=>b.id===id)||{}).name||id;
+ const nm=id=>((D.branches||[]).find(b=>b.id===id)||{}).name_ar||id;
  const S=CP.salesStats(D),c=CPL.compute(D,{}),rel=CP.lgCfg(D).rel||{};
  const pend=(D.entries||[]).filter(e=>e.status==="pending"&&e.kind!=="auto"&&!CPL.SYS(e.refId)).length;
  const pct=Math.min(100,Math.round(S.pct*100));
