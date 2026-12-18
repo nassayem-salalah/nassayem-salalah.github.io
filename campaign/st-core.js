@@ -1,0 +1,203 @@
+/* نظام «الاستدامة» – حوافز نسائم صلالة الدائمة (2027) | st-core.js
+   محرك الحساب + الإعدادات الافتراضية + بيانات التجربة.
+   يعمل في المتصفح (window.ST) وفي Node للاختبارات (module.exports).
+   كل المبالغ والنسب والحدود والأشهر تأتي من الإعدادات (cfg) ولا تُكتب ثابتة في الحساب. */
+(function (root) {
+  "use strict";
+
+  /* ---------------- الإعدادات الافتراضية (تُعدَّل من صفحة الإعدادات) ---------------- */
+  const DEFAULTS = {
+    lvlTarget: 25,          // مستوى الهدف (ر.ع)
+    lvlGrowth: 25,          // مستوى النمو
+    lvlMomentum: 25,        // مستوى الزخم
+    addon: 10,              // كل إضافة (تقييمات/مبادرات/انتشار)
+    minReviews: 5,          // حد التقييمات الشهري للفرع
+    minInits: 4,            // حد المبادرات المعتمدة
+    minField: 3,            // حد النشاط الميداني
+    team: 10,               // نجاح الفريق لكل موظف
+    challenge: 30,          // التحدي
+    challengeUp: 10,        // الحد الأدنى للتحدي = أفضل شهر في آخر 12 شهراً + هذه النسبة %
+    challengeDays: 5,       // الإعلان في أول X أيام من الشهر
+    streak: 30,             // الاستمرارية
+    streakN: 3,             // عدد الأشهر المتتالية
+    taskBaisa: 200,         // قيمة المهمة اليومية المعتمدة بالبيسة
+    collect: 90,            // نسبة التحصيل اللازمة لصرف الحافز %
+    prevMonths: "11,12,1,2,3,4,5", // الأشهر التي تُطبّق فيها مقارنة «الشهر السابق»
+    prorate: 1,             // احتساب الحافز بنسبة أيام الدوام
+    nestoId: "b7",          // الفرع المؤجّر شهرياً بالكامل
+    nestoMin: 300,          // الحد الأدنى لقيمة الإحالات (ر.ع) لاحتساب نمو/زخم نستو
+    nestoOk: 0,             // اعتماد المدير لقاعدة نستو (وضاح فقط)
+    open: 0                 // فتح للموظفين (مقفل حتى تضغطه الإدارة)
+  };
+
+  /* ---------------- أدوات الأشهر ---------------- */
+  const num = x => Number(x) || 0;
+  const has = x => x !== undefined && x !== null && x !== "" && !isNaN(Number(x));
+  function addMonth(m, n) { const y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + n, d = new Date(Date.UTC(y, mo, 1)); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0"); }
+  const monthNo = m => +m.slice(5, 7);
+  const daysIn = m => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate();
+  function monthsBetween(a, b) { const o = []; for (let m = a; m <= b; m = addMonth(m, 1)) o.push(m); return o; }
+  const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MONTHS_BN = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+  const monthName = (m, lang) => ((lang === "en" ? MONTHS_EN : lang === "bn" ? MONTHS_BN : MONTHS_AR)[monthNo(m) - 1]) + " " + m.slice(0, 4);
+
+  const cfgOf = S => Object.assign({}, DEFAULTS, (S && S.cfg) || {});
+  const prevSet = c => String(c.prevMonths || "").split(/[,\s،]+/).map(Number).filter(Boolean);
+  const inPrevSeason = (c, m) => prevSet(c).includes(monthNo(m));
+  const revOf = (S, b, m) => { const h = (S.hist || {})[b] || {}; return has(h[m]) ? num(h[m]) : undefined; };
+  const tgtOf = (S, b, m) => { const t = (S.tgt || {})[m] || {}; return has(t[b]) ? num(t[b]) : undefined; };
+  const colOf = (S, b, m) => { const t = (S.col || {})[m] || {}; return has(t[b]) ? num(t[b]) : undefined; };
+  const okEnt = (S, m, b, kind) => (S.ent || []).filter(e => e.month === m && e.branchId === b && e.kind === kind && e.status === "ok");
+  const qtyOf = arr => arr.reduce((s, e) => s + (num(e.qty) || 1), 0);
+  const amtOf = arr => arr.reduce((s, e) => s + num(e.amount), 0);
+  const gt = (a, b) => a !== undefined && b !== undefined && a > b;
+
+  /** الفروع الرئيسية فقط (الفرع التابع مثل «عوقد مربع ب» يُحسب مع فرعه الأم) */
+  const topBranches = S => (S.branches || []).filter(b => !b.parent && String(b.active) !== "0");
+
+  /** إيراد الإحالات المعتمدة لنستو في شهر */
+  const nestoRef = (S, b, m) => amtOf(okEnt(S, m, b, "ref"));
+
+  /** الحد الأدنى للتحدي = أفضل شهر للفرع في آخر 12 شهراً + نسبة */
+  function challengeMin(S, b, m) {
+    const c = cfgOf(S); let best = 0;
+    for (let i = 1; i <= 12; i++) { const v = revOf(S, b, addMonth(m, -i)); if (v !== undefined && v > best) best = v; }
+    return Math.ceil(Math.round(best * (100 + num(c.challengeUp)) * 100) / 10000);
+  }
+
+  /** هل حقق الفرع هدفه في شهر (مع قاعدة نستو) */
+  function targetHit(S, b, m) {
+    const c = cfgOf(S);
+    if (b === c.nestoId) { const n = ((S.nesto || {})[m] || {}); return num(n.full) === 1 && num(n.onTime) === 1; }
+    const r = revOf(S, b, m), t = tgtOf(S, b, m); return r !== undefined && t !== undefined && t > 0 && r >= t;
+  }
+
+  /** عدّاد الاستمرارية: يعدّ الأشهر المتتالية المحققة، ويُصرف عند الوصول للعدد ثم يبدأ من جديد */
+  function streakAt(S, b, m) {
+    const c = cfgOf(S), N = Math.max(1, num(c.streakN) || 3);
+    let start = "9999-99"; Object.keys(S.tgt || {}).forEach(k => { if (k < start) start = k; });
+    Object.keys(S.nesto || {}).forEach(k => { if (k < start) start = k; });
+    if (start > m) return { count: targetHit(S, b, m) ? 1 : 0, award: false, N };
+    let count = 0, award = false;
+    monthsBetween(start, m).forEach(mm => { award = false; if (targetHit(S, b, mm)) { count++; if (count >= N) { award = true; count = 0; } } else count = 0; });
+    return { count: award ? N : count, award, N };
+  }
+
+  /** حساب فرع واحد في شهر واحد */
+  function branchCalc(S, br, m) {
+    const c = cfgOf(S), b = br.id, isNesto = b === c.nestoId;
+    const rev = revOf(S, b, m), tgt = tgtOf(S, b, m), prev = revOf(S, b, addMonth(m, -1)), ly = revOf(S, b, addMonth(m, -12)), pp = revOf(S, b, addMonth(m, -2));
+    const season = inPrevSeason(c, m), missing = [];
+    if (!isNesto) { if (rev === undefined) missing.push("إيراد الشهر"); if (tgt === undefined) missing.push("الهدف"); if (ly === undefined) missing.push("نفس الشهر السنة الماضية"); if (season && prev === undefined) missing.push("الشهر السابق"); }
+    const H = {};
+    H.target = targetHit(S, b, m);
+    let gRev = rev, gPrev = prev, gLy = ly, gPp = pp;
+    if (isNesto) { // نستو: النمو والزخم من قيمة الإحالات المعتمدة
+      gRev = nestoRef(S, b, m); gPrev = nestoRef(S, b, addMonth(m, -1)); gLy = nestoRef(S, b, addMonth(m, -12)); gPp = nestoRef(S, b, addMonth(m, -2));
+      if (!(gRev >= num(c.nestoMin))) gRev = undefined;
+    }
+    H.growth = season ? gt(gRev, gPrev) && gt(gRev, gLy) : gt(gRev, gLy);
+    H.momentum = H.target && gt(gRev, gPrev) && gt(gRev, gLy) && gt(gRev, gPp);
+    const nRev = qtyOf(okEnt(S, m, b, "rev")), nInit = qtyOf(okEnt(S, m, b, "init")), nField = qtyOf(okEnt(S, m, b, "field"));
+    H.reviews = nRev >= num(c.minReviews) && num(c.minReviews) > 0;
+    H.inits = nInit >= num(c.minInits) && num(c.minInits) > 0;
+    H.field = nField >= num(c.minField) && num(c.minField) > 0;
+    const ch = ((S.chal || {})[m] || {})[b], chMin = challengeMin(S, b, m);
+    H.challenge = !!(ch && num(ch.amount) >= chMin && rev !== undefined && rev >= num(ch.amount));
+    const st = streakAt(S, b, m); H.streak = st.award;
+    const items = {
+      target: H.target ? num(c.lvlTarget) : 0, growth: H.growth ? num(c.lvlGrowth) : 0, momentum: H.momentum ? num(c.lvlMomentum) : 0,
+      reviews: H.reviews ? num(c.addon) : 0, inits: H.inits ? num(c.addon) : 0, field: H.field ? num(c.addon) : 0,
+      challenge: H.challenge ? num(c.challenge) : 0, streak: H.streak ? num(c.streak) : 0, team: 0
+    };
+    const col = colOf(S, b, m), payable = col !== undefined && col * 100 >= num(c.collect);
+    return { id: b, b: br, m, rev, tgt, prev, ly, pp, season, pct: tgt ? (rev || 0) / tgt : 0, hits: H, items, counts: { reviews: nRev, inits: nInit, field: nField },
+      challenge: { declared: ch ? num(ch.amount) : 0, min: chMin }, streak: st, col, payable, missing, isNesto, nestoPending: isNesto && num(c.nestoOk) !== 1, nestoRef: isNesto ? nestoRef(S, b, m) : undefined };
+  }
+
+  /** نسبة أيام دوام الموظف في الشهر */
+  function staffFactor(S, s, m) {
+    const c = cfgOf(S); if (num(c.prorate) !== 1) return 1;
+    const d0 = m + "-01", d1 = m + "-" + String(daysIn(m)).padStart(2, "0");
+    const a = s.start && s.start > d0 ? s.start : d0, z = s.end && s.end < d1 ? s.end : d1;
+    if (a > z) return 0;
+    const n = Math.round((Date.parse(z + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5) + 1;
+    return Math.min(1, n / daysIn(m));
+  }
+
+  const r3 = x => Math.round(x * 1000) / 1000;
+  const sumItems = it => Object.values(it).reduce((s, v) => s + num(v), 0);
+
+  /** الحساب الكامل لشهر: الفروع + الموظفون + الإجماليات */
+  function compute(S, m) {
+    const c = cfgOf(S), brs = topBranches(S);
+    const B = brs.map(br => branchCalc(S, br, m));
+    const withT = B.filter(x => !x.isNesto && x.tgt !== undefined);
+    const compRev = withT.reduce((s, x) => s + (x.rev || 0), 0), compTgt = withT.reduce((s, x) => s + x.tgt, 0);
+    const teamHit = compTgt > 0 && compRev >= compTgt;
+    B.forEach(x => { x.items.team = teamHit ? num(c.team) : 0; x.hits.team = teamHit; x.base = sumItems(x.items);
+      // نستو: كل بنود القاعدة الخاصة معلّقة حتى يعتمدها المدير
+      x.held = x.nestoPending ? x.items.target + x.items.growth + x.items.momentum : 0; });
+    const taskVal = num(c.taskBaisa) / 1000;
+    const staff = (S.staff || []).filter(s => String(s.active) !== "0").map(s => {
+      const x = B.find(y => y.id === s.branchId); const f = staffFactor(S, s, m);
+      const tasks = (S.ent || []).filter(e => e.month === m && e.kind === "task" && e.staffId === s.id && e.status === "ok");
+      const tq = qtyOf(tasks), tAmt = r3(tq * taskVal);
+      if (!x || f === 0) return { s, x, factor: f, items: {}, tasks: tq, taskAmt: tAmt, gross: tAmt, held: 0, total: tAmt, payable: x ? x.payable : false };
+      const items = {}; Object.keys(x.items).forEach(k => items[k] = r3(x.items[k] * f));
+      const held = r3(x.held * f), gross = r3(x.base * f + tAmt), total = r3(gross - held);
+      return { s, x, factor: f, items, tasks: tq, taskAmt: tAmt, gross, held, total, payable: x.payable };
+    });
+    const expected = r3(staff.reduce((t, r) => t + r.total, 0));
+    const payNow = r3(staff.filter(r => r.payable).reduce((t, r) => t + r.total, 0));
+    return { m, cfg: c, branches: B, staff, company: { rev: compRev, tgt: compTgt, teamHit, pct: compTgt ? compRev / compTgt : 0 },
+      totals: { expected, payNow, deferred: r3(expected - payNow), hit: B.filter(x => x.hits.target).length, n: B.length,
+        col: (() => { const v = B.filter(x => x.col !== undefined && x.rev); const r = v.reduce((t, x) => t + x.rev, 0); return r ? v.reduce((t, x) => t + x.rev * x.col, 0) / r : undefined; })() } };
+  }
+
+  /** كشف الشهر: المستحق الآن + المؤجَّل من أشهر سابقة وصل تحصيله للنسبة ولم يُصرف */
+  function statement(S, m) {
+    const R = compute(S, m), paid = S.paid || {}, released = [];
+    for (let i = 1; i <= 12; i++) {
+      const mm = addMonth(m, -i); if (!(S.tgt || {})[mm] && !(S.nesto || {})[mm]) continue;
+      const P = compute(S, mm);
+      P.staff.forEach(r => { if (r.total > 0 && r.payable && !((paid[mm] || {})[r.s.id])) released.push({ month: mm, r }); });
+    }
+    return { R, released };
+  }
+
+  /* ---------------- بيانات التجربة (وهمية بالكامل) ---------------- */
+  const DEMO_BRANCHES = [
+    { id: "b1", name_ar: "الحصيلة", base: 9800 }, { id: "b2", name_ar: "الحي التجاري", base: 7600 }, { id: "b3", name_ar: "السعادة", base: 4700 },
+    { id: "b4", name_ar: "عوقد", base: 3900 }, { id: "b5", name_ar: "صلالة الوسطى", base: 2800 }, { id: "b6", name_ar: "الوادي", base: 1900 }, { id: "b7", name_ar: "السعادة نستو", base: 2000 }
+  ];
+  const SEASON = [1, .95, .9, .85, .8, 1.9, 3.2, 3.6, 2.4, .75, .9, 1.05];
+  function demoState(branches) {
+    const brs = (branches && branches.length ? branches.filter(b => !b.parent && String(b.active) !== "0").map(b => ({ id: b.id, name_ar: b.name_ar, name_en: b.name_en, name_bn: b.name_bn, base: (num(b.monthly) || 3000) * .92 })) : DEMO_BRANCHES);
+    let seed = 7; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    const hist = {}, tgt = {}, col = {}, nesto = {};
+    const months = monthsBetween("2025-01", "2027-03");
+    brs.forEach((b, bi) => { hist[b.id] = {};
+      months.forEach((m, i) => { const yr = m < "2026-01" ? 1 : m < "2027-01" ? 1.08 : 1.14; hist[b.id][m] = Math.round(b.base * SEASON[monthNo(m) - 1] * yr * (.86 + rnd() * .28)); });
+    });
+    monthsBetween("2026-10", "2027-03").forEach(m => { tgt[m] = {}; col[m] = {}; brs.forEach(b => { tgt[m][b.id] = Math.round(b.base * SEASON[monthNo(m) - 1] * 1.1 / 50) * 50; col[m][b.id] = Math.round((.82 + rnd() * .18) * 100) / 100; }); nesto[m] = { full: 1, onTime: rnd() > .2 ? 1 : 0 }; });
+    // اجعل يناير 2027 قصة واضحة: الحصيلة تحقق كل شيء، الوادي يحقق الهدف فقط، صلالة الوسطى تحصيلها أقل من 90%
+    const j = "2027-01";
+    if (hist.b1) { hist.b1[j] = Math.round(tgt[j].b1 * 1.22); col[j].b1 = .97; hist.b1["2026-12"] = Math.round(tgt["2026-12"].b1 * 1.05); hist.b1["2026-11"] = Math.round(tgt["2026-11"].b1 * 1.02); }
+    if (hist.b6) { hist.b6[j] = tgt[j].b6; hist.b6["2026-12"] = tgt[j].b6 + 300; col[j].b6 = .93; }
+    if (hist.b5) { hist.b5[j] = Math.round(tgt[j].b5 * 1.08); col[j].b5 = .78; }
+    const names = ["باسل", "رحيم", "كريم", "سومون", "أنور", "جمال", "فاروق", "ناصر", "حسين", "مامون", "ريان", "شفيق", "عارف", "منير"];
+    const staff = []; brs.forEach((b, i) => { for (let k = 0; k < (i < 2 ? 2 : 1); k++) staff.push({ id: "s" + b.id + k, name: names[staff.length % names.length] + " (تجريبي)", branchId: b.id, start: k === 1 && i === 1 ? "2027-01-16" : "2026-01-01", end: "", active: 1 }); });
+    const ent = []; let n = 0; const E = (m, b, kind, extra) => ent.push(Object.assign({ id: "d" + (n++), month: m, branchId: b, kind, qty: 1, note: "بيانات تجريبية", status: "ok", by: "تجربة", at: m + "-10T08:00:00Z" }, extra || {}));
+    if (hist.b1) { E(j, "b1", "rev", { qty: 6 }); E(j, "b1", "init", { qty: 5 }); E(j, "b1", "field", { qty: 3 }); }
+    if (hist.b2) { E(j, "b2", "rev", { qty: 2 }); E(j, "b2", "init", { qty: 4 }); E(j, "b2", "init", { qty: 1, status: "pending" }); E(j, "b2", "field", { qty: 1, status: "sup" }); }
+    if (hist.b7) { E(j, "b7", "ref", { amount: 420, note: "إحالة عميلين إلى الحصيلة (تجريبي)" }); E("2026-12", "b7", "ref", { amount: 260 }); E("2026-01", "b7", "ref", { amount: 150 }); }
+    staff.slice(0, 4).forEach((s, i) => E(j, s.branchId, "task", { staffId: s.id, qty: 10 + i * 4 }));
+    const chal = { [j]: {} }; if (hist.b1) chal[j].b1 = { amount: challengeMin({ hist, cfg: {} }, "b1", j), at: j + "-03" };
+    return { cfg: Object.assign({}, DEFAULTS), branches: brs, hist, tgt, col, nesto, staff, ent, chal, paid: {}, ali: {}, audit: [] };
+  }
+
+  const ST = { DEFAULTS, num, has, addMonth, monthNo, daysIn, monthsBetween, monthName, cfgOf, inPrevSeason, challengeMin, targetHit, streakAt, branchCalc, staffFactor, compute, statement, demoState, topBranches };
+  if (typeof module !== "undefined" && module.exports) module.exports = ST; else root.ST = ST;
+})(typeof window !== "undefined" ? window : globalThis);
