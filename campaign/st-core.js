@@ -246,6 +246,59 @@
     return { m, at: today || "", b: out };
   }
 
-  const ST = { DEFAULTS, num, has, addMonth, monthNo, daysIn, monthsBetween, monthName, cfgOf, inPrevSeason, challengeMin, targetHit, streakAt, branchCalc, staffFactor, compute, statement, demoState, topBranches, debtStats, staffDebt, staffView };
+  /* ---------------- 2027: تجهيز السنة ومتابعتها ---------------- */
+  const round50 = v => Math.round(v / 50) * 50;
+
+  /** مولّد الأهداف: هدف كل شهر = إيراد نفس الشهر في السنة السابقة × (1 + النمو %)، مقرّباً لأقرب 50.
+   *  pct نسبة عامة، per = { رمز الفرع: نسبة خاصة }. الفرع بلا إيراد سابق لا يُقترح له هدف، ونستو له قاعدته الخاصة. */
+  function planTargets(S, year, pct, per) {
+    const c = cfgOf(S), out = {};
+    monthsBetween(year + "-01", year + "-12").forEach(m => { out[m] = {};
+      topBranches(S).forEach(b => { if (b.id === c.nestoId) return; const base = revOf(S, b.id, addMonth(m, -12)); if (base === undefined || base <= 0) return;
+        const p = per && has(per[b.id]) ? num(per[b.id]) : num(pct); out[m][b.id] = Math.max(50, round50(base * (100 + p) / 100)); }); });
+    return out;
+  }
+
+  /** وسام السنة (تقدير فقط بلا مبلغ): عدد الأشهر التي حقق فيها الفرع هدفه أثناء دوام الموظف */
+  const BADGES = [[12, "💎", "ماسي"], [9, "🥇", "ذهبي"], [6, "🥈", "فضي"], [3, "🥉", "برونزي"]];
+  function badgeOf(n) { const t = BADGES.find(x => n >= x[0]); return t ? { min: t[0], icon: t[1], name: t[2] } : null; }
+
+  /** خريطة السنة: لكل فرع 12 خانة (محقق / لم يحقق / بانتظار الإيراد)، وأطول سلسلة، وإجماليات السنة والعائد، وأبطال السنة */
+  function yearView(S, year, upTo) {
+    const ms = monthsBetween(year + "-01", year + "-12"), Rs = {};
+    ms.filter(m => (!upTo || m <= upTo) && ((S.tgt || {})[m] || (S.nesto || {})[m])).forEach(m => Rs[m] = compute(S, m));
+    const branches = topBranches(S).map(b => {
+      const cells = ms.map(m => { const R = Rs[m], x = R && R.branches.find(y => y.id === b.id); if (!x) return { m, st: "none" };
+        const done = x.isNesto ? has(((S.nesto || {})[m] || {}).full) : x.rev !== undefined && x.tgt !== undefined;
+        return { m, st: !done ? "wait" : x.hits.target ? "hit" : "miss", pct: !x.isNesto && x.tgt ? x.pct : undefined }; });
+      let run = 0, best = 0; cells.forEach(z => { run = z.st === "hit" ? run + 1 : 0; if (run > best) best = run; });
+      return { b, cells, hits: cells.filter(z => z.st === "hit").length, played: cells.filter(z => z.st === "hit" || z.st === "miss").length, best };
+    });
+    const T = { inc: 0, rev: 0, tgt: 0, above: 0, months: 0 }, staff = {};
+    Object.keys(Rs).sort().forEach(m => { const R = Rs[m]; if (!R.branches.some(x => x.rev !== undefined)) return; T.months++;
+      T.inc += R.totals.expected; T.rev += R.company.rev; T.tgt += R.company.tgt;
+      R.branches.forEach(x => { if (!x.isNesto && x.rev !== undefined && x.tgt !== undefined && x.rev > x.tgt) T.above += x.rev - x.tgt; });
+      R.staff.forEach(r => { const k = r.s.id, o = staff[k] = staff[k] || { s: r.s, total: 0, hits: 0 }; o.total += r.total; if (r.factor > 0 && r.x && r.x.hits.target) o.hits++; }); });
+    T.inc = r3(T.inc); T.roi = T.inc > 0 ? T.above / T.inc : undefined;
+    const stars = Object.values(staff).map(o => Object.assign(o, { total: r3(o.total), badge: badgeOf(o.hits) })).sort((a, b) => b.hits - a.hits || b.total - a.total);
+    return { year, months: ms, branches, totals: T, stars };
+  }
+
+  /** جاهزية السنة: ما ينقص قبل أن يبدأ الحساب الحقيقي بشكل صحيح */
+  function readiness(S, year) {
+    const c = cfgOf(S), all = topBranches(S), brs = all.filter(b => b.id !== c.nestoId), prev = monthsBetween((+year - 1) + "-01", (+year - 1) + "-12"), ms = monthsBetween(year + "-01", year + "-12");
+    const of = brs.length * 12, histN = brs.reduce((t, b) => t + prev.filter(m => revOf(S, b.id, m) !== undefined).length, 0), tgtN = brs.reduce((t, b) => t + ms.filter(m => tgtOf(S, b.id, m) !== undefined).length, 0);
+    const staff = (S.staff || []).filter(s => String(s.active) !== "0"), noStaff = all.filter(b => !staff.some(s => s.branchId === b.id)).map(b => b.id);
+    const debt = (((S.debt || {})[year + "-01"] || {}).open || []).length, nesto = all.some(b => b.id === c.nestoId);
+    return [
+      { k: "hist", ok: of > 0 && histN === of, have: histN, of },
+      { k: "tgt", ok: of > 0 && tgtN === of, have: tgtN, of },
+      { k: "staff", ok: staff.length > 0 && !noStaff.length, have: staff.length, miss: noStaff },
+      { k: "nesto", ok: !nesto || num(c.nestoOk) === 1 },
+      { k: "debt", ok: debt > 0, have: debt }
+    ];
+  }
+
+  const ST = { DEFAULTS, num, has, addMonth, monthNo, daysIn, monthsBetween, monthName, cfgOf, inPrevSeason, challengeMin, targetHit, streakAt, branchCalc, staffFactor, compute, statement, demoState, topBranches, debtStats, staffDebt, staffView, planTargets, badgeOf, yearView, readiness };
   if (typeof module !== "undefined" && module.exports) module.exports = ST; else root.ST = ST;
 })(typeof window !== "undefined" ? window : globalThis);

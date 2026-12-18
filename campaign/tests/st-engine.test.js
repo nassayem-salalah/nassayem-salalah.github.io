@@ -138,4 +138,37 @@ t("شاشة الموظف: لكل فرع موظفوه فقط، وكم باقي ل
   assert.ok(!JSON.stringify(v).includes("عميل سري"));
 });
 
+/* ---------------- 2027: مولّد الأهداف، خريطة السنة، الجاهزية ---------------- */
+t("مولّد الأهداف: نفس الشهر السنة الماضية + النسبة، لأقرب 50، ونستو بلا هدف إيراد", () => {
+  const S = base(); S.hist.a = { "2026-01": 1000, "2026-07": 4020 }; S.hist.b = { "2026-01": 2000 }; S.hist.n = { "2026-01": 900 };
+  const P = ST.planTargets(S, "2027", 10, { b: 0 });
+  assert.strictEqual(P["2027-01"].a, 1100); assert.strictEqual(P["2027-07"].a, 4400); // 4422 → 4400
+  assert.strictEqual(P["2027-01"].b, 2000); // نسبة خاصة 0%
+  assert.strictEqual(P["2027-02"].a, undefined); // لا إيراد سابق = لا اقتراح
+  assert.strictEqual(P["2027-01"].n, undefined);
+});
+t("الوسام: 3 برونزي، 6 فضي، 9 ذهبي، 12 ماسي", () => {
+  assert.strictEqual(ST.badgeOf(2), null); assert.strictEqual(ST.badgeOf(3).name, "برونزي"); assert.strictEqual(ST.badgeOf(8).name, "فضي"); assert.strictEqual(ST.badgeOf(11).name, "ذهبي"); assert.strictEqual(ST.badgeOf(12).name, "ماسي");
+});
+t("خريطة السنة: محقق/لم يحقق/بانتظار، أطول سلسلة، والعائد", () => {
+  const S = base(); ["01", "02", "03", "04"].forEach(mm => { const m = "2027-" + mm; S.tgt[m] = { a: 1000, b: 1000 }; S.col[m] = { a: 1, b: 1 }; });
+  S.hist.a = { "2027-01": 1200, "2027-02": 1100, "2027-03": 900 }; S.hist.b = { "2027-01": 500, "2027-02": 500, "2027-03": 500 };
+  const Y = ST.yearView(S, "2027"), a = Y.branches.find(x => x.b.id === "a");
+  assert.deepStrictEqual(a.cells.slice(0, 5).map(z => z.st), ["hit", "hit", "miss", "wait", "none"]);
+  assert.strictEqual(a.hits, 2); assert.strictEqual(a.best, 2); assert.strictEqual(a.played, 3);
+  assert.strictEqual(Y.totals.months, 3); assert.strictEqual(Y.totals.above, 300); // 200 + 100 فوق الهدف
+  assert.strictEqual(Y.totals.inc, 50); // موظف أ: 25 يناير + 25 فبراير
+  assert.strictEqual(Y.totals.roi, 6);
+  assert.strictEqual(Y.stars[0].s.id, "sa"); assert.strictEqual(Y.stars[0].hits, 2);
+});
+t("الجاهزية: تكشف الناقص (إيراد السنة السابقة، الأهداف، الموظفين، نستو، المديونية)", () => {
+  const S = base(); const R0 = ST.readiness(S, "2027"), g = k => R0.find(x => x.k === k);
+  assert.strictEqual(g("hist").ok, false); assert.strictEqual(g("hist").of, 24); assert.strictEqual(g("tgt").ok, false);
+  assert.deepStrictEqual(g("staff").miss, ["n"]); assert.strictEqual(g("nesto").ok, false); assert.strictEqual(g("debt").ok, false);
+  ["a", "b"].forEach(b => ST.monthsBetween("2026-01", "2026-12").forEach(m => S.hist[b][m] = 1000));
+  Object.assign(S.tgt, ST.planTargets(S, "2027", 10)); S.staff.push({ id: "sn", name: "ن", branchId: "n", start: "2026-01-01" }); S.cfg.nestoOk = 1;
+  S.debt = { "2027-01": { open: [{ b: "a", c: "ع", a: 10, o: 0 }] } };
+  assert.ok(ST.readiness(S, "2027").every(x => x.ok));
+});
+
 console.log(`\n${pass} اختبارات ناجحة`);
