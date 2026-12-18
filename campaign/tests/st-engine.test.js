@@ -91,4 +91,51 @@ t("بيانات التجربة تعمل بدون أخطاء", () => {
   assert.ok(r.staff.length > 0); assert.ok(r.totals.expected > 0);
 });
 
+// ── المديونية: +20 عند تصفية 70% من رصيد أول الشهر، +10 عند تصفية 50% من المتأخرين ──
+const dS = (open, cur) => { const S = base(); S.debt = { "2027-01": { open, cur } }; return S; };
+const stf = (S, id) => ST.compute(S, "2027-01").staff.find(y => y.s.id === id);
+t("المديونية: 70% بالضبط = +20", () => {
+  const x = stf(dS([{ b: "a", c: "ع1", a: 100, o: 0 }], [{ b: "a", c: "ع1", a: 30 }]), "sa");
+  assert.strictEqual(x.items.debt, 20); assert.strictEqual(x.items.late, 0); assert.strictEqual(x.debtHits.debt, true);
+});
+t("المديونية: 69% = لا شيء", () => {
+  const x = stf(dS([{ b: "a", c: "ع1", a: 100, o: 0 }], [{ b: "a", c: "ع1", a: 31 }]), "sa");
+  assert.strictEqual(x.items.debt, 0); assert.strictEqual(x.total, 0);
+});
+t("المتأخرون: 50% منهم = +10 حتى لو الإجمالي أقل من 70%", () => {
+  const x = stf(dS([{ b: "a", c: "ع1", a: 100, o: 0 }, { b: "a", c: "م1", a: 100, o: 1 }], [{ b: "a", c: "ع1", a: 100 }, { b: "a", c: "م1", a: 50 }]), "sa");
+  assert.strictEqual(x.items.late, 10); assert.strictEqual(x.items.debt, 0); assert.strictEqual(x.total, 10);
+});
+t("الاثنان معاً = +30، والعميل المحذوف من الرصيد الحالي = صفّى كامل", () => {
+  const x = stf(dS([{ b: "a", c: "ع1", a: 100, o: 0 }, { b: "a", c: "م1", a: 100, o: 1 }], [{ b: "a", c: "ع1", a: 40 }]), "sa");
+  assert.strictEqual(x.total, 30);
+});
+t("بدون متأخرين لا يوجد حافز متأخرين", () => {
+  const x = stf(dS([{ b: "a", c: "ع1", a: 100, o: 0 }], []), "sa");
+  assert.strictEqual(x.items.debt, 20); assert.strictEqual(x.items.late, 0);
+});
+t("لم يُرفع رصيد حالي بعد = 0%", () => {
+  const x = stf(dS([{ b: "a", c: "ع1", a: 100, o: 0 }], null), "sa");
+  assert.strictEqual(x.items.debt, 0); assert.strictEqual(x.debt.pct, 0);
+});
+t("اسم الموظف في العمود: تُحسب أسطره فقط", () => {
+  const S = dS([{ b: "a", e: "موظف أ", c: "ع1", a: 100, o: 0 }, { b: "a", e: "موظف آخر", c: "ع2", a: 100, o: 0 }], [{ b: "a", c: "ع2", a: 100 }]);
+  S.staff.push({ id: "sx", name: "موظف آخر", branchId: "a", start: "2026-01-01" });
+  assert.strictEqual(stf(S, "sa").items.debt, 20); assert.strictEqual(stf(S, "sx").items.debt, 0);
+  assert.strictEqual(stf(S, "sb").debt, null); // فرع ب ليس له مديونية
+});
+t("المديونية تُحسب بنسبة أيام العمل", () => {
+  const S = dS([{ b: "a", c: "ع1", a: 100, o: 0 }], []); S.staff[0].start = "2027-01-17"; // 15 يوماً من 31
+  assert.strictEqual(stf(S, "sa").items.debt, Math.round(20 * 15 / 31 * 1000) / 1000);
+});
+
+t("شاشة الموظف: لكل فرع موظفوه فقط، وكم باقي لكل مستوى، بدون أسماء عملاء", () => {
+  const S = dS([{ b: "a", c: "عميل سري", a: 100, o: 1 }], [{ b: "a", c: "عميل سري", a: 80 }]); S.hist.a = { "2027-01": 600 }; S.tgt["2027-01"] = { a: 1000 };
+  const v = ST.staffView(S, "2027-01", "2027-01-22");
+  assert.deepStrictEqual(Object.keys(v.b).sort(), ["a", "b"]); assert.strictEqual(v.b.a.length, 1); assert.strictEqual(v.b.a[0].id, "sa");
+  const tg = v.b.a[0].levels[0]; assert.strictEqual(tg.gap, 400); assert.strictEqual(tg.daily, 40); // 10 أيام متبقية مع اليوم
+  assert.strictEqual(v.b.a[0].debt.gap, 50); assert.strictEqual(v.b.a[0].debt.late.gap, 30); // 70% من 100 = 70 وحصّل 20؛ 50% = 50
+  assert.ok(!JSON.stringify(v).includes("عميل سري"));
+});
+
 console.log(`\n${pass} اختبارات ناجحة`);

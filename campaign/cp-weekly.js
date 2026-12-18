@@ -90,9 +90,10 @@
   }
   function rep97(D, d) { let tb = {}; try { tb = JSON.parse((D.config || {}).rep97_tbl || "{}"); } catch (e) {} const ids = Object.keys(tb); if (!ids.length) return null; const T = [0, 0, 0, 0, 0]; ids.forEach(id => tb[id].forEach((v, i) => T[i] += N(v))); const last = (D.config || {}).monthEnd || "2026-12-31", td = CP.today(), nd = Math.max(1, CP.range(td > d.w.to ? td : CP.addDays(d.w.to, 1), last).length); return { tb, T, nd, from: td > d.w.to ? td : CP.addDays(d.w.to, 1) }; }
   function slides(D, wk, lang) {
-    if (wk === "w3" && typeof CPL !== "undefined") return leagueSlides(D, lang);
+    // «w3p» = عرض أداء الدوري الكبير: نفس عرض الأداء لأسبوع 14–20، يُحسب من جديد عند كل فتح (يتحدّث يومياً)
+    const LIVE = wk === "w3p"; if (LIVE) wk = "w3"; else if (wk === "w3" && typeof CPL !== "undefined") return leagueSlides(D, lang);
     const x = T[lang], d = data(D, wk), S = [], nm = (b) => b["name_" + lang] || b.name_ar, wn = d.w[lang], br = (b) => E(nm(b));
-    const tag = d.partial ? `<p class="lead" style="opacity:.7">${x.partial}</p>` : "";
+    const tag = (d.partial ? `<p class="lead" style="opacity:.7">${x.partial}</p>` : "") + (LIVE ? `<p class="lead" style="color:#ff8a8a;font-weight:800">🔴 ${lang === "ar" ? "يتحدّث يومياً · الأرقام حتى" : "প্রতিদিন হালনাগাদ · পর্যন্ত"} ${d.days.length ? CP.short(d.days[d.days.length - 1]) : "—"}</p>` : "");
     S.push(`<div style="text-align:center"><img src="img/logo-h.png" alt="" style="height:11vh;margin-bottom:3vh"><div style="font-size:10vw;line-height:1">📈</div><h1>${x.cover}</h1><h2 style="color:#fff">${E(wn)}</h2><p class="lead">${CP.short(d.w.from)} – ${CP.short(d.w.to)} · ${x.sub}</p>${tag}</div>`);
     const gp = d.prevOK ? pc(d.tot.r, d.tot.p) : null, gn = pc(d.tot.r, d.tot.n);
     const RP = rep97(D, d);
@@ -125,7 +126,9 @@
     const last = withG.length ? withG[withG.length - 1] : null; if (last && last.gp < 0) care.push(L.lo(last));
     const zero = d.pts.filter(q => q.p <= 0).map(q => nm(q.b)); if (zero.length) care.push(L.zr(zero.join("، ")));
     S.push(`<h2>⭐ ${x.us}</h2><ul>${good.map(g => `<li>${E(g)}</li>`).join("") || `<li>${x.nodata}</li>`}</ul>${care.length ? `<h2 style="margin-top:26px">⚠️ ${x.care}</h2><ul>${care.map(g => `<li>${E(g)}</li>`).join("")}</ul>` : ""}`);
-    if (d.i >= 2 && typeof CPL !== "undefined") { const Lg = CPL.compute(D); S.push(`<h2>🏆 ${x.lgTitle}</h2><table><tr><th>#</th><th>${x.club}</th><th>${x.p}</th><th>W-D-L</th></tr>${Lg.table.map((s, i) => `<tr><td>${i + 1}</td><td>${E(CPL.clubName(D, Lg.by[s.id], lang))}</td><td><b>${s.pts}</b></td><td>${s.w}-${s.d}-${s.l}</td></tr>`).join("")}</table>`); }
+    if (d.i >= 2 && typeof CPL !== "undefined") { const Lg = CPL.compute(D);
+      if (LIVE) { const yd = CP.addDays(Lg.td, -1), ym = Lg.matches.filter(m => m.date === yd && m.played), nmC = id => E(CPL.clubName(D, Lg.by[id], lang)); if (ym.length) S.push(`<h2>⚽ ${lang === "ar" ? "نتائج أمس" : "গতকালের ফল"} · ${CP.dayName(yd, lang)} ${CP.short(yd)}</h2><div class="mcs">${ym.map(m => `<div class="mcx"><div class="cl"><b>${nmC(m.a)}</b></div><div class="vsx">${m.pa} – ${m.pb}</div><div class="cl"><b>${nmC(m.b)}</b></div></div>`).join("")}</div>`); }
+      S.push(`<h2>🏆 ${x.lgTitle}</h2><table><tr><th>#</th><th>${x.club}</th><th>${x.p}</th><th>W-D-L</th></tr>${Lg.table.map((s, i) => `<tr><td>${i + 1}</td><td>${E(CPL.clubName(D, Lg.by[s.id], lang))}</td><td><b>${s.pts}</b></td><td>${s.w}-${s.d}-${s.l}</td></tr>`).join("")}</table>`); }
     else S.push(`<div style="text-align:center"><div style="font-size:11vw">🏆</div><h2>${x.next}</h2><p class="lead">${x.lgTeaser}</p></div>`);
     S.push(`<div style="text-align:center"><div style="font-size:11vw">🤝</div><h1>${x.thanks}</h1><p class="lead">${x.thanksSub}</p></div>`);
     return S;
