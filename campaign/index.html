@@ -562,42 +562,6 @@ const CTX = {
   en: { h: "Guest outreach", must: "Required every day", d: "Call or WhatsApp your past guests, then save the result. This is the most important job of the day.", go: "Start contacting now 📲", ok: "Today's target done 👏 keep going", need: "{n} more to reach the minimum", of: "contacts today" },
   bn: { h: "অতিথিদের সঙ্গে যোগাযোগ", must: "প্রতিদিন বাধ্যতামূলক", d: "পুরনো অতিথিদের ফোন বা হোয়াটসঅ্যাপ করুন, তারপর ফল সেভ করুন। এটি দিনের সবচেয়ে গুরুত্বপূর্ণ কাজ।", go: "এখনই যোগাযোগ শুরু করুন 📲", ok: "আজকের লক্ষ্য পূরণ 👏 চালিয়ে যান", need: "ন্যূনতমে আরও {n}টি বাকি", of: "আজকের যোগাযোগ" }
 };
-/* ---------- «حافزي» من الاستدامة: يظهر فقط إذا فتحتها الإدارة، ولفرع الموظف فقط ---------- */
-const MYI = {
-  ar: { t: "🎯 حافزي", exp: "المتوقع هذا الشهر", omr: "ر.ع", held: "محجوز حتى يصل تحصيل الفرع {p}%", now: "أين أنت الآن: إيراد الفرع {v} ر.ع", lv: ["🎯 الهدف", "📈 النمو", "🚀 الزخم"],
-    left: "باقي {v} ر.ع", daily: "≈ {v} ر.ع يومياً", ad: ["⭐ التقييمات", "💡 المبادرات", "🚶 الانتشار"], of: "{a} من {b}", more: "باقي {v}", debt: "💳 المديونية", late: "⚠️ المتأخرون",
-    dleft: "حصّل {v} ر.ع أخرى", team: "🤝 نجاح الفريق", teamN: "يُصرف إذا حققت الشركة كلها هدفها", streak: "🔥 الاستمرارية {a} من {b} أشهر", next: "أقرب حافز لك", done: "✓", upd: "آخر تحديث {d}", nesto: "قاعدة نستو: الهدف = مؤجّر 100% والإيجار في موعده" },
-  en: { t: "🎯 My incentive", exp: "Expected this month", omr: "OMR", held: "On hold until branch collection reaches {p}%", now: "Where you are: branch revenue {v} OMR", lv: ["🎯 Target", "📈 Growth", "🚀 Momentum"],
-    left: "{v} OMR to go", daily: "≈ {v} OMR a day", ad: ["⭐ Reviews", "💡 Initiatives", "🚶 Field"], of: "{a} of {b}", more: "{v} to go", debt: "💳 Debt", late: "⚠️ Overdue",
-    dleft: "collect {v} OMR more", team: "🤝 Team success", teamN: "Paid when the whole company hits its target", streak: "🔥 Streak {a} of {b} months", next: "Your nearest reward", done: "✓", upd: "Updated {d}", nesto: "Nesto rule: target = 100% let and rent on time" },
-  bn: { t: "🎯 আমার প্রণোদনা", exp: "এই মাসে প্রত্যাশিত", omr: "OMR", held: "শাখার আদায় {p}% না হওয়া পর্যন্ত স্থগিত", now: "আপনি এখন: শাখার আয় {v} OMR", lv: ["🎯 লক্ষ্য", "📈 বৃদ্ধি", "🚀 গতি"],
-    left: "আর {v} OMR বাকি", daily: "≈ দিনে {v} OMR", ad: ["⭐ রিভিউ", "💡 উদ্যোগ", "🚶 মাঠ"], of: "{b} এর মধ্যে {a}", more: "আর {v}", debt: "💳 বকেয়া", late: "⚠️ পুরোনো বকেয়া",
-    dleft: "আরও {v} OMR আদায় করুন", team: "🤝 দলের সাফল্য", teamN: "পুরো কোম্পানি লক্ষ্য পূরণ করলে", streak: "🔥 ধারাবাহিকতা {b} মাসের {a}", next: "আপনার নিকটতম পুরস্কার", done: "✓", upd: "আপডেট {d}", nesto: "নেস্টো নিয়ম: ১০০% ভাড়া ও সময়মতো ভাড়া" }
-};
-function myIncentive() {
-  const V = D && D.stView; if (!S || S.role !== "sales" || !V || !(V.staff || []).length) return "";
-  const x = MYI[LANG] || MYI.ar, f = (t, o) => String(t).replace(/\{(\w)\}/g, (m, k) => o[k]), n0 = v => Math.round(N(v)).toLocaleString("en-US"), n3 = v => (Math.round(N(v) * 1000) / 1000).toLocaleString("en-US");
-  const row = (name, p, ok, amt, txt) => `<div class="myi-r ${ok ? "ok" : ""}"><span>${name}</span><div class="myi-tr"><i style="width:${Math.round(Math.min(1, ok ? 1 : p) * 100)}%"></i></div><b>${ok ? x.done + " +" + n3(amt) : txt}</b></div>`;
-  const one = r => {
-    const cand = [];
-    const lv = r.levels.map((l, i) => { if (!l.ok && l.goal) cand.push({ g: l.gap / Math.max(1, l.goal), t: `${x.lv[i]}: ${f(x.left, { v: n0(l.gap) })}${l.daily ? " · " + f(x.daily, { v: n0(l.daily) }) : ""} · +${n3(l.amt)} ${x.omr}` });
-      return row(x.lv[i], l.goal ? r.rev / l.goal : 0, l.ok, l.amt, l.goal ? f(x.left, { v: n0(l.gap) }) + (l.daily ? `<small>${f(x.daily, { v: n0(l.daily) })}</small>` : "") : "—"); }).join("");
-    const ad = r.adds.map((a, i) => { if (!a.ok && a.need) cand.push({ g: (a.need - a.have) / a.need, t: `${x.ad[i]}: ${f(x.more, { v: a.need - a.have })} · +${n3(a.amt)} ${x.omr}` });
-      return a.need ? row(x.ad[i], a.have / a.need, a.ok, a.amt, f(x.of, { a: a.have, b: a.need })) : ""; }).join("");
-    const d = r.debt; let db = "";
-    if (d) { if (!d.ok) cand.push({ g: (d.goal - d.pct) / Math.max(1, d.goal), t: `${x.debt}: ${f(x.dleft, { v: n0(d.gap) })} · +${n3(d.amt)} ${x.omr}` });
-      db = row(x.debt, d.pct / Math.max(1, d.goal), d.ok, d.amt, `${d.pct}% / ${d.goal}%<small>${f(x.dleft, { v: n0(d.gap) })}</small>`);
-      if (d.late) { const L = d.late; if (!L.ok) cand.push({ g: (L.goal - L.pct) / Math.max(1, L.goal), t: `${x.late}: ${f(x.dleft, { v: n0(L.gap) })} · +${n3(L.amt)} ${x.omr}` });
-        db += row(x.late, L.pct / Math.max(1, L.goal), L.ok, L.amt, `${L.pct}% / ${L.goal}%<small>${f(x.dleft, { v: n0(L.gap) })}</small>`); } }
-    cand.sort((a, b) => a.g - b.g);
-    return `<div class="myi-c"><div class="myi-h"><b>${E(r.name)}</b><div class="myi-tot"><small>${x.exp}</small><strong>${n3(r.total)} <i>${x.omr}</i></strong>${r.payable ? "" : `<small class="bad">🔒 ${f(x.held, { p: r.colMin })}</small>`}</div></div>
-      ${cand.length ? `<div class="myi-next"><small>👉 ${x.next}</small><b>${E(cand[0].t)}</b></div>` : ""}
-      <p class="mut myi-now">${r.isNesto ? x.nesto : f(x.now, { v: n0(r.rev) })}</p>${lv}${ad}${db}
-      <p class="mut myi-ft">${r.team ? "✅" : "○"} ${x.team} · ${f(x.streak, { a: r.streak.n, b: r.streak.of })}</p></div>`;
-  };
-  return `<section class="card myi"><h2>${x.t}</h2><p class="sub">${E((() => { try { return new Date(V.m + "-15T12:00:00Z").toLocaleDateString({ ar: "ar-OM-u-nu-latn", en: "en-GB", bn: "bn-BD" }[LANG] || "ar", { month: "long", year: "numeric" }); } catch (e) { return V.m || ""; } })())}${V.at ? " · " + f(x.upd, { d: V.at }) : ""}</p><div class="myi-g">${V.staff.map(one).join("")}</div></section>`;
-}
-
 function contactHero() {
   if (!S || S.role !== "sales" || !D) return "";
   const c = CTX[LANG] || CTX.ar, mn = N(D.config.custMin) || 10, td = TD(), x = (D.cl || {})[S.id + "|" + td] || [0];
@@ -993,7 +957,7 @@ function render(soft) {
     bindShell(); bindContactHero(); bindCoopBox(); CPL.bind($("#app"), render, c => { if (String(c).startsWith("do:")) { const a = D.actions.find(x => x.id === c.slice(3)); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop" || /^h\d/.test(a.id), how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); return; } HUB = false; TAB = "pts"; CAT = c === "coop" ? "coop" : "all"; render(); window.scrollTo({ top: 0 }); }); return; }
   if (HUB) { const hubT = { ar: ["اختر قالبك", "ختامها مسك · الأسابيع"], en: ["Choose your week", "Khitamuha Misk · Weeks"], bn: ["আপনার সপ্তাহ বেছে নিন", "খিতামুহা মিস্ক · সপ্তাহ"] }[LANG] || ["", ""];
     const nameOf = b => b["name_" + LANG] || b.name_ar, my = S.role === "sales" ? S.id : "";
-    $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${coopBox()}${vacBox()}${cardsBox()}${contactHero()}${myIncentive()}${window.CPB ? CPB.strip(D, LANG, { my }) : ""}${CPH.tiles(LANG, D, PV ? { adminOpenW3: true, adminOpenW2: true } : {})}${HUB === "w4" ? CPH.crown(D, LANG, my, nameOf) : ""}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
+    $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${coopBox()}${vacBox()}${cardsBox()}${contactHero()}${window.CPB ? CPB.strip(D, LANG, { my }) : ""}${CPH.tiles(LANG, D, PV ? { adminOpenW3: true, adminOpenW2: true } : {})}${HUB === "w4" ? CPH.crown(D, LANG, my, nameOf) : ""}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
     bindShell(); bindContactHero(); bindCoopBox(); CPH.bind($("#app"), LANG, D, { w3preview: !!PV, w2: () => { HUB = false; render(); window.scrollTo({ top: 0 }); }, w3: () => { HUB = "league"; render(); window.scrollTo({ top: 0 }); }, w4: () => { HUB = HUB === "w4" ? true : "w4"; render(); window.scrollTo({ top: 0 }); }, all: () => { HUB = HUB === "all" ? true : "all"; render(); } });
     return; }
   const C = CP.calc(D); let h = "", post = () => {};
