@@ -1,0 +1,48 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>لوحة مبسطة (تجريبي)</title><link rel="stylesheet" href="style.css">
+<style>
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.box{background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(11,42,91,.08);border:1px solid #e6ebf5}
+.box h3{font-size:14px;color:var(--mut);font-weight:700}.big{font-size:34px;font-weight:900;color:var(--navy)}
+.bar{height:12px;background:#e8edf7;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ffd666);border-radius:99px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 6px;text-align:center;border-bottom:1px solid #eef1f8}th{color:var(--mut);font-size:12px}td:nth-child(2){text-align:right;font-weight:800}
+.r1 td{background:#fff8e1}.med{font-size:20px}
+.btn{display:inline-block;background:var(--navy);color:#fff;border-radius:14px;padding:12px 18px;font-weight:800;text-decoration:none;border:0;font:inherit;cursor:pointer}
+.warn{background:#fff3e0;border-color:#ffd9a0}.ok{background:#e8f7ee;border-color:#bfe8cf}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.m{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eef1f8;font-size:15px}.m b{font-size:17px}
+.pin{max-width:320px;margin:60px auto;text-align:center}.pin input{width:100%;font-size:22px;text-align:center;padding:12px;border-radius:14px;border:1.5px solid #dfe5f2;margin:10px 0}
+</style></head><body>
+<div class="trial">🧪 نسخة تجريبية — لوحة مبسطة، لا تغيّر أي شيء في الحملة (قراءة فقط)</div>
+<div class="hero"><div class="in"><div class="row"><img src="img/logo-h.png" alt=""><div><h1>مرسى - منصة نسائم</h1><p>الرئيسية المبسطة للإدارة</p></div></div><div class="sw"><a href="admin.html">الرئيسية</a><a href="dashboard.html" class="on">اللوحة المبسطة</a></div></div></div>
+<main id="app"></main>
+<script src="../campaign/cp-core.js?v=30"></script><script src="../campaign/cp-league.js?v=36"></script>
+<script>
+let PIN=sessionStorage.getItem("cp-admin")||"",D=null;
+const $=s=>document.querySelector(s),N=x=>Math.round(x).toLocaleString("en"),HV="2026-12-21";
+function login(bad){$("#app").innerHTML=`<div class="box pin"><h3>رمز الإدارة</h3><input id="p" type="password" inputmode="numeric" maxlength="8" placeholder="••••"><button class="btn" id="go">دخول</button><div class="note">${bad?"الرمز غير صحيح":"القراءة فقط"}</div></div>`;$("#go").onclick=()=>{PIN=$("#p").value;if(PIN.length>=4)load()};}
+async function load(){$("#app").innerHTML='<div class="box" style="text-align:center">⏳ جارٍ التحميل… قد يستغرق نصف دقيقة</div>';const r=await CP.api("admin",{role:"admin",id:"all",pin:PIN,by:"الإدارة"}).catch(()=>({ok:false}));if(!r||!r.ok){PIN="";sessionStorage.removeItem("cp-admin");return login(true)}sessionStorage.setItem("cp-admin",PIN);D=r;draw()}
+function draw(){
+ const nm=id=>((D.branches||[]).find(b=>b.id===id)||{}).name||id;
+ const S=CP.salesStats(D),c=CPL.compute(D,{}),rel=CP.lgCfg(D).rel||{};
+ const pend=(D.entries||[]).filter(e=>e.status==="pending"&&e.kind!=="auto"&&!CPL.SYS(e.refId)).length;
+ const pct=Math.min(100,Math.round(S.pct*100));
+ const last=Object.keys(rel).sort().pop(), lm=(c.matches||[]).filter(m=>m.date===last);
+ const unrel=[...new Set((c.matches||[]).filter(m=>m.played&&!rel[m.date]&&m.date<CP.today()).map(m=>m.date))];
+ const pc={};(S.rows||[]).forEach(r=>pc[r.id]=r.pct);
+ const T=(c.table||[]).slice().sort((a,b)=>b.pts-a.pts||(pc[b.id]||0)-(pc[a.id]||0));
+ const med=["🥇","🥈","🥉"];
+ $("#app").innerHTML=`
+ <div class="k">
+  <div class="box"><h3>إيراد الشهر</h3><div class="big">${N(S.cum)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="note">${pct}% من ${N(S.target)} ر.ع</div></div>
+  <div class="box"><h3>المتبقي للهدف</h3><div class="big">${N(S.rem)}</div><div class="note">يلزم يومياً تقريباً ${N(S.daily)} ر.ع</div></div>
+  <div class="box ${pend?"warn":"ok"}"><h3>مبادرات تنتظر اعتمادك</h3><div class="big">${pend}</div><a class="btn" href="../campaign/admin.html" target="_blank">افتح الاعتماد</a></div>
+  <div class="box ${unrel.length?"warn":"ok"}"><h3>نتائج لم تُطلق</h3><div class="big">${unrel.length}</div><div class="note">${unrel.length?unrel.join("، "):"كل النتائج مُطلقة"}</div></div>
+ </div>
+ <div class="sec">آخر نتائج معلنة ${last?CP.short(last):""}</div>
+ <div class="box">${lm.map(m=>`<div class="m"><span>${nm(m.a)}</span><b>${m.pa} – ${m.pb}</b><span>${nm(m.b)}</span></div>`).join("")||"لا توجد"}</div>
+ <div class="sec">🏆 تتويج الحصاد (اقتراح للتجربة)</div>
+ <div class="box"><table><tr><th>#</th><th>النادي</th><th>نقاط الدوري</th><th>تحقيق هدف الشهر</th></tr>
+ ${T.map((s,i)=>`<tr class="${i<3?"r1":""}"><td class="med">${med[i]||i+1}</td><td>${nm(s.id)}</td><td>${s.pts}</td><td>${Math.round((pc[s.id]||0)*100)}%</td></tr>`).join("")}</table>
+ <div class="note"><b>كيف يعمل؟</b> الترتيب بنقاط الدوري، وعند التعادل يقدَّم الأعلى تحقيقاً لهدف الشهر. أفضل 3 يُكرَّمون يوم 31 ديسمبر. لا حجوزات ولا تقييم مشرفين، ولا يتغير شيء على الشباب. هنا تُحسب كل النقاط من 14 ديسمبر للتجربة، وفي الإطلاق يبدأ العد من ${HV}.</div></div>`}
+PIN?load():login();
+</script></body></html>
