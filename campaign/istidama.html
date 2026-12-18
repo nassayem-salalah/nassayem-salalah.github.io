@@ -91,6 +91,15 @@ details.full{margin-top:14px;background:#fff;border:1px solid var(--line);border
 details.lt{margin-top:6px;font-size:13px}details.lt summary{cursor:pointer;color:#9a6400;font-weight:800}
 .calc1 input[type=range]{width:100%;accent-color:var(--p2);margin:8px 0}.cl{font-size:15px}.marks{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
 .top3{list-style:none;padding:0;display:grid;gap:6px}.top3 li{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 12px}.top3 li span{font-size:22px}.top3 li small{color:var(--mut)}.top3 li em{margin-inline-start:auto;font-style:normal;font-weight:800;color:var(--p)}
+/* ابدأ هنا */
+.gd{border-inline-start:4px solid var(--acc)}
+.flow{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:f}.flow li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;counter-increment:f}
+.flow li::before{content:counter(f);flex:none;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.flow li b{flex:none;min-width:92px}.flow li span{line-height:1.8}
+.wks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.wk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px;position:relative}.wk small{display:block;color:var(--mut);font-size:11.5px}
+.wk b{display:block;font-size:18px;margin:2px 0}.wk span{font-size:12px;color:#34454f}.wk.now{border-color:var(--p2);box-shadow:0 0 0 2px rgba(47,111,115,.15)}.wk.next{opacity:.55}.wk em{position:absolute;top:6px;inset-inline-end:8px;font-size:10.5px;font-style:normal;color:var(--p2);font-weight:800}
+@media(max-width:640px){.wks{grid-template-columns:repeat(2,1fr)}.flow li{flex-wrap:wrap}}
+.msgbox{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14.5px;line-height:1.9;background:#fbfcfd;resize:vertical}
 /* خطة 2027 */
 .rdy{display:grid;gap:6px}.rdy .ri{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .rdy .ri>span{font-size:20px;flex:none}.rdy .ri div{flex:1;min-width:0}.rdy .ri small{display:block;color:var(--mut);font-size:12px}.rdy .ri.ok{border-color:#b9e0c8;background:#f3fbf6}
@@ -112,7 +121,7 @@ details.lt{margin-top:6px;font-size:13px}details.lt summary{cursor:pointer;color
 <body class="th-none">
 <div id="app"></div>
 <script src="cp-core.js?v=30"></script>
-<script src="st-core.js?v=2"></script>
+<script src="st-core.js?v=3"></script>
 <script src="cp-brand.js?v=1"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
@@ -122,9 +131,9 @@ details.lt{margin-top:6px;font-size:13px}details.lt summary{cursor:pointer;color
    - البيانات الحقيقية: مفاتيح st_* في إعدادات نفس قاعدة البيانات (لا تظهر للموظفين). */
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, N = ST.num, F = (n, d) => CP.fmt(n, d == null ? 0 : d), F3 = n => CP.fmt(n, Number.isInteger(+n) ? 0 : 3);
-const KEYS = ["cfg", "hist", "tgt", "col", "nesto", "staff", "ent", "chal", "paid", "ali", "audit", "debt"];
+const KEYS = ["cfg", "hist", "tgt", "col", "nesto", "staff", "ent", "chal", "paid", "ali", "audit", "debt", "snap"];
 const TRIAL_KEY = "st-trial-v1";
-let PIN = sessionStorage.getItem("cp-admin") || "", WHO = "", D = null, S = null, MODE = sessionStorage.getItem("st-mode") || "trial", TAB = "dash", M = "", LANG = "ar", TVT = null, SIMT = null, HOWT = null;
+let PIN = sessionStorage.getItem("cp-admin") || "", WHO = "", D = null, S = null, MODE = sessionStorage.getItem("st-mode") || "trial", TAB = "guide", M = "", LANG = "ar", TVT = null, SIMT = null, HOWT = null;
 const isWadah = () => /وضاح/.test(WHO);
 const toast = m => { const x = document.createElement("div"); x.className = "toast"; x.textContent = m; document.body.appendChild(x); setTimeout(() => x.remove(), 2400); };
 const A = async (action, data) => { const r = await CP.api(action, Object.assign({ role: "admin", id: "all", pin: PIN, by: WHO || "الإدارة" }, data || {})).catch(() => ({ ok: false, error: "net" })); if (r && r.error === "net") toast("⚠️ تعذّر الاتصال، حاول مرة أخرى"); return r; };
@@ -173,8 +182,8 @@ async function save(keys, what) {
 }
 
 /* ---------------- الإطار ---------------- */
-/* التبويبات: 7 رئيسية واضحة، والباقي تحت «المزيد» */
-const TABS = [["dash", "🏠 الرئيسية"], ["y27", "🚀 خطة 2027"], ["calc", "🧮 لو حققت كذا؟"], ["debt", "💳 المديونية"], ["week", "📋 ملخص الأسبوع"], ["appr", "✅ الاعتمادات"], ["data", "🗂️ البيانات"]];
+/* التبويبات: 8 رئيسية واضحة، والباقي تحت «المزيد» */
+const TABS = [["guide", "🧭 ابدأ هنا"], ["dash", "🏠 الرئيسية"], ["y27", "🚀 خطة 2027"], ["calc", "🧮 لو حققت كذا؟"], ["debt", "💳 المديونية"], ["week", "📋 ملخص الأسبوع"], ["appr", "✅ الاعتمادات"], ["data", "🗂️ البيانات"]];
 const MORE = [["how", "🎬 كيف يُحسب؟"], ["stmt", "📄 كشف الحوافز"], ["ali", "🏛️ الحافز الإداري"], ["pv", "👁️ حافزي (للإدارة فقط)"], ["mgr", "📘 شرح النظام للمدير"], ["set", "⚙️ الإعدادات"], ["log", "🧾 السجل"]];
 let SHOWMORE = false;
 function render() {
@@ -182,7 +191,7 @@ function render() {
   clearInterval(SIMT); clearTimeout(HOWT);
   const months = ST.monthsBetween("2025-01", "2027-12").reverse();
   const pend = (S.ent || []).filter(e => e.status === "pending" || e.status === "sup").length;
-  const body = { dash: vDash, y27: vY27, calc: vCalc, debt: vDebt, week: vWeek, how: vHow, appr: vAppr, data: vData, stmt: vStmt, ali: vAli, pv: vPv, mgr: vMgr, set: vSet, log: vLog }[TAB]();
+  const body = { guide: vGuide, dash: vDash, y27: vY27, calc: vCalc, debt: vDebt, week: vWeek, how: vHow, appr: vAppr, data: vData, stmt: vStmt, ali: vAli, pv: vPv, mgr: vMgr, set: vSet, log: vLog }[TAB]();
   const inMore = MORE.some(t => t[0] === TAB), tb = t => `<button data-t="${t[0]}" class="${TAB === t[0] ? "on" : ""}">${t[1]}${t[0] === "appr" && pend ? ` (${pend})` : ""}</button>`;
   $("#app").innerHTML = hero(`للإدارة فقط · ${WHO}`) + `<div class="nav"><div class="in">${TABS.map(tb).join("")}<button id="moreB" class="${inMore ? "on" : ""}">⋯ المزيد</button>${SHOWMORE || inMore ? `<span class="morebox">${MORE.map(tb).join("")}<button id="tvB">📺 شاشة المدير</button></span>` : ""}</div></div>
   <main class="wrap wide"><div class="bar2 noprint"><b>الشهر:</b><select id="mSel">${months.map(m => `<option value="${m}"${m === M ? " selected" : ""}>${ST.monthName(m)}</option>`).join("")}</select>
@@ -200,12 +209,101 @@ function bind() {
   $("#moreB").onclick = () => { SHOWMORE = !SHOWMORE; render(); };
   $$("[data-go]").forEach(b => b.onclick = () => { TAB = b.dataset.go; render(); scrollTo({ top: 0 }); });
   $$("[data-sc]").forEach(b => b.onclick = () => { const d = document.getElementById("sd_" + b.dataset.sc); if (d) d.classList.toggle("open"); });
-  ({ y27: bY27, calc: bCalc, debt: bDebt, week: bWeek, how: bHow, appr: bAppr, data: bData, stmt: bStmt, ali: bAli, pv: bPv, mgr: bMgr, set: bSet }[TAB] || (() => { }))();
+  ({ guide: bGuide, y27: bY27, calc: bCalc, debt: bDebt, week: bWeek, how: bHow, appr: bAppr, data: bData, stmt: bStmt, ali: bAli, pv: bPv, mgr: bMgr, set: bSet }[TAB] || (() => { }))();
   $$("[data-cu]").forEach(el => { el.dataset.v = 0; CP.countUp(el, el.dataset.cu, 800); });
 }
 const SH = { target: "هدف", growth: "نمو", momentum: "زخم", reviews: "تقي", inits: "مبا", field: "انت", team: "فري", challenge: "تحد", streak: "است" };
 const ck = (on, t) => `<span class="ck ${on ? "y" : ""}" title="${E(LBL[t] || t)}">${E(SH[t] || t)}</span>`;
 const colTxt = x => x.col === undefined ? `<span class="mut">—</span>` : `${Math.round(x.col * 100)}% ${x.payable ? `<span class="st-ok">يُصرف</span>` : `<span class="st-def">محجوز</span>`}`;
+
+/* ---------------- ابدأ هنا: كيف تعمل الاستدامة + غرفة التحكم اليومية ---------------- */
+// اليوم داخل الشهر المختار: الشهر الحالي = اليوم، شهر مضى = آخر يوم، شهر قادم = لم يبدأ (في التجربة: كأن اليوم هو نفس رقم اليوم)
+function dayOf(m) {
+  const td = CP.today(), cur = td.slice(0, 7), dim = ST.daysIn(m);
+  if (m === cur) return { d: +td.slice(8, 10), demo: false };
+  if (m < cur) return { d: dim, demo: false };
+  return MODE === "trial" ? { d: Math.min(dim, +td.slice(8, 10)), demo: true } : { d: 0, demo: false };
+}
+// التجربة لشهر قادم: إيراد الشهر الوهمي كامل، فنأخذ منه ما يعادل الأيام الماضية (بسرعات مختلفة لكل فرع) مع لقطات للأسابيع الماضية.
+// نسخة للعرض فقط: لا تُحفظ ولا تُرسل لأي مكان.
+function fcState(m) {
+  const dd = dayOf(m); if (!dd.demo) return Object.assign({ X: S }, dd);
+  const dim = ST.daysIn(m), X = Object.assign({}, S, { hist: {}, snap: { [m]: {} } }), sp = [0.86, 1.04, 0.95, 0.9, 1.08, 0.97, 1, 0.92];
+  S.branches.forEach((b, i) => { X.hist[b.id] = Object.assign({}, S.hist[b.id]); const r = N((S.hist[b.id] || {})[m]); if (r) X.hist[b.id][m] = Math.round(r * dd.d / dim * sp[i % sp.length]); });
+  [7, 14, 21].filter(x => x < dd.d - 1).forEach((x, i) => { const v = {}; S.branches.forEach(b => { const r = N(X.hist[b.id][m]); if (r) v[b.id] = Math.round(r * x / dd.d * [0.93, 0.97, 0.99][i]); }); X.snap[m][m + "-" + String(x).padStart(2, "0")] = v; });
+  return Object.assign({ X }, dd);
+}
+function snapNow(m) { S.snap = S.snap || {}; S.snap[m] = S.snap[m] || {}; const v = {}; S.branches.forEach(b => { const r = (S.hist[b.id] || {})[m]; if (r !== undefined && r !== "") v[b.id] = N(r); }); S.snap[m][CP.today()] = v; }
+const pc0 = v => Math.round(v * 100) + "%";
+function fcCard() {
+  const { X, d, demo } = fcState(M), FC = ST.forecast(X, M, d), T = FC.totals, WV = ST.weekView(X, M, d);
+  if (!d) return `<div class="card"><h2>📈 توقع آخر الشهر</h2><p class="mut">${E(ST.monthName(M))} لم يبدأ بعد. التوقع يظهر من أول يوم.</p></div>`;
+  const fin = d >= FC.dim, col = p => p >= 1 ? "st-ok" : p >= .85 ? "st-def" : "st-no";
+  return `<div class="card"><h2>📈 ${fin ? "نتيجة" : "توقع آخر يوم في"} ${E(ST.monthName(M))}</h2>
+  <p class="sub">${fin ? "الشهر انتهى، هذه الأرقام النهائية." : `اليوم ${d} من ${FC.dim}${demo ? " (تجربة: أرقام وهمية كأن اليوم " + d + ")" : ""}. التوقع = سرعتنا في اليوم × أيام الشهر.`}</p>
+  <div class="kp3"><div class="k"><small>${fin ? "الإيراد النهائي" : "المتوقع في آخر يوم"}</small><b class="${col(T.projPct)}">${F(fin ? T.rev : T.proj)}</b><span>${T.tgt ? pc0(fin ? T.rev / T.tgt : T.projPct) + " من الهدف " + F(T.tgt) : "لا توجد أهداف"}</span></div>
+  <div class="k"><small>${fin ? "متوسط اليوم" : "سرعتنا الآن"}</small><b>${F(T.pace)}</b><span>ر.ع في اليوم${T.projRecent !== null && !fin ? ` · بسرعة آخر أسبوع: ${F(T.projRecent)}` : ""}</span></div>
+  <div class="k"><small>المطلوب يومياً للهدف</small><b class="${T.need > T.pace ? "st-def" : "st-ok"}">${fin ? "—" : F(T.need)}</b><span>${fin ? "" : T.need > T.pace ? "أعلى من سرعتنا: نحتاج دفعة" : "سرعتنا تكفي، نحافظ عليها"}</span></div></div>
+  <div class="tw"><table class="f"><tr><th>الفرع</th><th class="n">${fin ? "الإيراد" : "حتى الآن"}</th><th class="n">الهدف</th><th class="n">${fin ? "النهائي" : "المتوقع آخر يوم"}</th><th class="n">المطلوب يومياً</th></tr>
+  ${FC.rows.map(x => `<tr><td>${E(x.b.name_ar)}</td><td class="n">${F(x.rev)}</td><td class="n">${x.tgt ? F(x.tgt) : "—"}</td><td class="n ${x.tgt ? col(x.projPct) : ""}">${F(fin ? x.rev : x.proj)}${x.tgt ? ` <small>${pc0(fin ? x.rev / x.tgt : x.projPct)}</small>` : ""}</td><td class="n">${fin || !x.tgt ? "—" : F(x.need)}</td></tr>`).join("")}</table></div>
+  <h3 style="margin-top:14px">📅 كل الأسابيع</h3>
+  <div class="wks">${WV.weeks.map(w => `<div class="wk ${w.st}"><small>الأسبوع ${w.n} · ${w.from}–${w.to}</small><b>${w.add === null ? (w.st === "next" ? "قادم" : "لا لقطة") : "+" + F(w.add)}</b><span>${w.cum === null ? "&nbsp;" : "التراكمي " + F(w.cum) + (w.pct !== null ? " · " + pc0(w.pct) : "")}</span>${w.st === "now" ? `<em>الأسبوع الحالي</em>` : ""}</div>`).join("")}</div>
+  <p class="mut" style="font-size:12.5px;margin:8px 0 0">الأسابيع الماضية تُحفظ تلقائياً كل مرة تحدّث إيراد الشهر الحالي، أو بزر «📌 سجّل لقطة اليوم» في ملخص الأسبوع.</p></div>`;
+}
+let MSGB = "";
+function morningText(bid) {
+  const { X, d } = fcState(M), FC = ST.forecast(X, M, d), mn = ST.monthName(M);
+  const x = bid === "__all" ? Object.assign({ name: "نسائم صلالة" }, FC.totals) : (r => r ? Object.assign({ name: r.b.name_ar }, r) : null)(FC.rows.find(r => r.b.id === bid));
+  if (!x || !x.tgt) return "اختر فرعاً له هدف لهذا الشهر.";
+  if (!d) return `صباح الخير يا فريق ${x.name} ☀️\nهدفنا في ${mn}: ${F(x.tgt)} ر.ع.\nيعني تقريباً ${F(Math.round(x.tgt / FC.dim))} ر.ع في اليوم. نبدأ من أول يوم بقوة 💪`;
+  const gap = Math.max(0, x.tgt - x.rev);
+  if (!gap) return `صباح الخير يا فريق ${x.name} ☀️\nحققنا هدف ${mn} 🎉 (${F(x.rev)} من ${F(x.tgt)} ر.ع).\nكل ريال بعد اليوم زيادة لنا ورقم قياسي جديد. يلا نكمل 🔥`;
+  return `صباح الخير يا فريق ${x.name} ☀️\nوصلنا ${pc0(x.rev / x.tgt)} من هدف ${mn} (${F(x.rev)} من ${F(x.tgt)} ر.ع).\nباقي ${F(gap)} ر.ع، يعني ${F(x.need)} ر.ع في اليوم لآخر الشهر.\n${x.projPct >= 1 ? "بنفس سرعتنا نتجاوز الهدف بإذن الله، خلونا نزيد 🔥" : `بنفس سرعتنا نوصل ${pc0(x.projPct)}، وكل حجز اليوم يقرّبنا 💪`}\nهدف اليوم: ${F(x.need)} ر.ع. يلا نبدأ أقوى من أمس 🚀`;
+}
+function chkList() {
+  const nesto = S.cfg.nestoId, brs = S.branches.filter(b => b.id !== nesto), t = (S.tgt || {})[M] || {}, c = (S.col || {})[M] || {}, h = b => (S.hist[b] || {})[M];
+  const pend = (S.ent || []).filter(e => e.month === M && (e.status === "pending" || e.status === "sup")).length, ch = Object.keys((S.chal || {})[M] || {}).length, paid = Object.keys((S.paid || {})[M] || {}).length;
+  const n = f => brs.filter(b => f(b.id)).length, dOpen = (((S.debt || {})[M] || {}).open || []).length;
+  return [["🎯", "أهداف الشهر لكل الفروع", "يوم 1", n(b => N(t[b]) > 0), brs.length, "data"], ["💳", "رفع مديونية أول الشهر", "يوم 1", dOpen ? 1 : 0, 1, "debt", dOpen ? dOpen + " عميل" : "لم تُرفع"],
+    ["🏁", "تحديات الموظفين (اختياري)", "أول " + S.cfg.challengeDays + " أيام", ch, 0, "data", ch ? ch + " تحدٍّ" : "لا يوجد"], ["⏳", "لا اعتمادات معلّقة", "كل يوم", pend ? 0 : 1, 1, "appr", pend ? pend + " معلّق" : "لا شيء معلّق"],
+    ["📊", "إيراد الشهر لكل الفروع", "كل أسبوع + آخر الشهر", n(b => h(b) !== undefined && h(b) !== ""), brs.length, "data"], ["💰", "نسبة التحصيل لكل الفروع", "آخر الشهر", n(b => c[b] !== undefined), brs.length, "data"],
+    ["📄", "كشف الحوافز والصرف", "بعد التحصيل", paid ? 1 : 0, 1, "stmt", paid ? paid + " موظف صُرف له" : "لم يُصرف"]]
+    .map(([ic, nm, when, have, of, go, txt]) => ({ ic, nm, when, ok: of ? have >= of : true, txt: txt || `${have} من ${of}`, go }));
+}
+function vGuide() {
+  const L = chkList(), ok = L.filter(x => x.ok).length, c = S.cfg, mx = N(c.lvlTarget) + N(c.lvlGrowth) + N(c.lvlMomentum), bOpts = S.branches.filter(b => b.id !== c.nestoId && N(((S.tgt || {})[M] || {})[b.id]) > 0);
+  MSGB = MSGB && (MSGB === "__all" || bOpts.some(b => b.id === MSGB)) ? MSGB : "__all";
+  return `<div class="intro gd"><b>الاستدامة في سطرين:</b> نظام حوافز شهري لكل موظف ريسبشن طول السنة، يكافئ من يحقق هدف فرعه وينمو ويحصّل المديونية. لا يُصرف شيء إلا بعد اعتماد ونسبة تحصيل ${c.collect}% فأكثر.</div>
+  <div class="card"><h2>✅ مهامك في ${E(ST.monthName(M))}: ${ok} من ${L.length}</h2><p class="sub">اضغط أي بند ناقص يفتح لك مكانه مباشرة.</p>
+  <div class="rdy">${L.map(x => `<div class="ri ${x.ok ? "ok" : ""}"><span>${x.ok ? "✅" : x.ic}</span><div><b>${E(x.nm)}</b><small>${E(x.when)} · ${E(x.txt)}</small></div>${x.ok ? "" : `<button class="btn sm sec" data-go="${x.go}">افتح</button>`}</div>`).join("")}</div></div>
+  ${fcCard()}
+  <div class="card"><h2>📣 رسالة الصباح للفريق</h2><p class="sub">جملة قصيرة ترفع الهمة كل يوم، مبنية على أرقام اليوم. انسخها وأرسلها في قروب الفرع. فيها الإيراد والهدف فقط، بدون أي مبالغ حوافز.</p>
+  <div class="bar2"><select id="gB"><option value="__all"${MSGB === "__all" ? " selected" : ""}>كل الشركة</option>${bOpts.map(b => `<option value="${E(b.id)}"${MSGB === b.id ? " selected" : ""}>${E(b.name_ar)}</option>`).join("")}</select><button class="btn sm" id="gCopy">📋 نسخ</button></div>
+  <textarea id="gMsg" class="msgbox" readonly rows="6">${E(morningText(MSGB))}</textarea></div>
+  <div class="card"><h2>🔄 الشهر خطوة بخطوة</h2><ol class="flow">
+  <li><b>يوم 1</b><span>ترفع مديونية أول الشهر، وتدخل هدف كل فرع.</span></li>
+  <li><b>أول ${c.challengeDays} أيام</b><span>الموظف يقدر يعلن تحدّي (رقم أعلى من أفضل شهر له). إذا حققه: +${N(c.challenge) || 30} ر.ع.</span></li>
+  <li><b>طول الشهر</b><span>الفرع يسجّل التقييمات والمبادرات والانتشار والمهام ← المشرف يعتمد أولاً ← الإدارة تعتمد نهائياً. غير المعتمد لا يُحسب.</span></li>
+  <li><b>كل أسبوع</b><span>تحدّث الإيراد، وتشوف «ملخص الأسبوع» والتوقع لآخر يوم.</span></li>
+  <li><b>آخر الشهر</b><span>إيراد + تحصيل ← «كشف الحوافز». يُصرف إذا التحصيل ${c.collect}% فأكثر، وإلا يُحجز لين يكتمل.</span></li></ol>
+  <p class="mut" style="margin:6px 0 0">كل موظف يأخذ حتى ${mx} ر.ع من 3 مستويات (الهدف، النمو، الزخم) + ${c.addon} ر.ع لكل إضافة. التفاصيل في <button class="lnk" data-go="how">🎬 كيف يُحسب؟</button></p></div>
+  <div class="card"><h2>👀 من يشوف إيش؟</h2><div class="tw"><table class="f"><tr><th></th><th>الموظف</th><th>المشرف</th><th>الإدارة</th></tr>
+  <tr><td>صفحة الاستدامة كلها والمبالغ</td><td class="st-no">✗ مخفية</td><td class="st-no">✗</td><td class="st-ok">✓</td></tr>
+  <tr><td>«حافزي» (حافز الموظف المتوقع)</td><td class="st-no">✗ فكرة فقط حالياً</td><td class="st-no">✗</td><td class="st-ok">✓ معاينة</td></tr>
+  <tr><td>اعتماد التقييمات والمبادرات</td><td class="mut">يسجّل</td><td>يعتمد أولاً <small class="mut">(الإدارة بالنيابة الآن)</small></td><td class="st-ok">✓ نهائي</td></tr>
+  <tr><td>الأهداف والإيراد والمديونية</td><td class="st-no">✗</td><td class="st-no">✗</td><td class="st-ok">✓ تدخلها</td></tr>
+  <tr><td>رسالة الصباح</td><td>✓ إذا أرسلتها له</td><td>✓ يرسلها</td><td class="st-ok">✓</td></tr></table></div></div>
+  <div class="card"><h2>💡 أفكار لرفع همة الشباب</h2><ul class="props">
+  <li><b>📣 رسالة صباح كل يوم</b> يرسلها المشرف من الأداة أعلاه. الرقم الواضح كل صباح يخلي الفريق يعرف هدف يومه.<small>جاهزة الآن</small></li>
+  <li><b>📈 تنبيه يوم 20</b>: إذا التوقع أقل من الهدف، اجتماع 10 دقائق مع الفرع وخطة لآخر 10 أيام.<small>جاهزة الآن من بطاقة التوقع</small></li>
+  <li><b>🏅 نجم الأسبوع</b>: كل أحد تكرّم أفضل موظف من «ملخص الأسبوع» بشهادة ورسالة في القروب، بدون مبلغ.<small>يحتاج موافقتك</small></li>
+  <li><b>🏁 لوحة الفروع الأسبوعية</b>: ترتيب الفروع بنسبة الهدف يُرسل كل أحد، المنافسة الصحية بين الفروع ترفع الكل.<small>يحتاج موافقتك</small></li>
+  <li><b>👁️ فتح «حافزي» للموظفين</b>: لما يشوف الموظف حافزه يكبر كل يوم يشتغل أكثر. مقترح بعد 3 أشهر.<small>يحتاج قرار وضاح · <button class="lnk" data-go="y27">🚀 خطة 2027</button></small></li></ul></div>`;
+}
+function bGuide() {
+  $("#gB").onchange = e => { MSGB = e.target.value; $("#gMsg").value = morningText(MSGB); };
+  $("#gCopy").onclick = async () => { const t = $("#gMsg"); try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand("copy"); } toast("✓ نُسخت الرسالة"); };
+}
 
 /* ---------------- الرئيسية المبسطة: بطاقة «حافزك هذا الشهر» لكل موظف ---------------- */
 const LVK = ["target", "growth", "momentum"], LVN = ["🎯 الهدف", "📈 النمو", "🚀 الزخم"];
@@ -276,9 +374,10 @@ function vWeek() {
   <div class="kp3"><div class="k"><small>الشركة من الهدف</small><b>${C.tgt ? Math.round(C.pct * 100) + "%" : "—"}</b><span>${F(C.rev)} من ${F(C.tgt)} ر.ع</span></div><div class="k"><small>الصرف المتوقع هذا الشهر</small><b>${F3(T.expected)}</b><span>يُصرف ${F3(T.payNow)} · محجوز ${F3(T.deferred)}</span></div><div class="k"><small>تحصيل المديونية</small><b>${DB ? Math.round(DB.all.pct * 100) + "%" : "—"}</b><span>${DB ? "المتأخرون " + Math.round(DB.all.opct * 100) + "%" : "لم تُرفع مديونية الشهر"}</span></div></div>
   <h3>🏅 أفضل 3 موظفين</h3><ol class="top3">${top.map((r, i) => `<li><span>${["🥇", "🥈", "🥉"][i]}</span><b>${E(r.s.name)}</b><small>${E(bname(r.s.branchId))}</small><em>${F3(r.total)} ر.ع</em></li>`).join("") || "<li class='mut'>لا يوجد موظفون</li>"}</ol>
   <h3>🏢 الفروع</h3><table class="f"><tr><th>الفرع</th><th class="n">من الهدف</th><th>المستويات</th><th>التحصيل</th></tr>${R.branches.map(x => `<tr><td>${E(bname(x.id))}</td><td class="n">${!x.isNesto && x.tgt ? Math.round(x.pct * 100) + "%" : "—"}</td><td>${LVK.map(k => x.hits[k] ? "✓" : "·").join(" ")}</td><td>${colTxt(x)}</td></tr>`).join("")}</table>
+  <div class="noprint" style="margin-top:12px"><button class="btn sec sm" id="snapB">📌 سجّل لقطة اليوم</button> <small class="mut">تحفظ إيراد اليوم ليظهر في «كل الأسابيع».</small></div>${fcCard()}
   <p style="margin-top:10px"><b>يحتاج قرارك:</b> ${pend ? pend + " اعتماد معلّق" : "لا يوجد اعتماد معلّق"}${R.branches.some(x => x.nestoPending) ? " · قاعدة نستو بانتظار اعتمادك" : ""}.</p></div>`;
 }
-function bWeek() { $("#wp").onclick = () => print(); }
+function bWeek() { $("#wp").onclick = () => print(); $("#snapB").onclick = async () => { snapNow(M); if (await save(["snap"], "لقطة إيراد " + CP.today())) render(); }; }
 
 /* ---------------- المديونية: رصيد أول الشهر ثم الرصيد الحالي ---------------- */
 // لكل شهر: open = قائمة أول الشهر، cur = آخر قائمة مرفوعة. السطر: { b: الفرع، e: الموظف (اختياري)، c: العميل، a: المبلغ، o: متأخر 1/0 }
@@ -463,7 +562,7 @@ function vData() {
 }
 function bData() {
   $("#dY").onchange = e => { DY = e.target.value; render(); };
-  $("#hSave").onclick = async () => { $$("[data-h]").forEach(i => { const [b, m] = i.dataset.h.split("|"); S.hist[b] = S.hist[b] || {}; const v = i.value.trim().replace(/,/g, ""); if (v === "") delete S.hist[b][m]; else S.hist[b][m] = N(v); }); await save(["hist"], "تحديث الإيراد الشهري " + DY); };
+  $("#hSave").onclick = async () => { $$("[data-h]").forEach(i => { const [b, m] = i.dataset.h.split("|"); S.hist[b] = S.hist[b] || {}; const v = i.value.trim().replace(/,/g, ""); if (v === "") delete S.hist[b][m]; else S.hist[b][m] = N(v); }); const cm = muscatMonth(), sn = cm.slice(0, 4) === DY; if (sn) snapNow(cm); await save(sn ? ["hist", "snap"] : ["hist"], "تحديث الإيراد الشهري " + DY); };
   $("#tSave").onclick = async () => {
     S.tgt[M] = S.tgt[M] || {}; S.col[M] = S.col[M] || {}; S.chal[M] = S.chal[M] || {}; let bad = [];
     $$("[data-t]").forEach(i => { const v = i.value.trim(); if (v === "") delete S.tgt[M][i.dataset.t]; else S.tgt[M][i.dataset.t] = N(v); });
