@@ -51,7 +51,7 @@ body.sk-w3 .nav button.on{background:#0b2a5b;color:#f5b301}
 <body class="th-none">
 <div id="app"></div>
 <script src="cp-core.js?v=30"></script>
-<script src="cp-hub.js?v=16"></script>
+<script src="cp-hub.js?v=18"></script>
 <script src="cp-league.js?v=36"></script>
 <script src="cp-brand.js?v=1"></script>
 <script src="cp-weekly.js?v=22d"></script>
@@ -674,7 +674,7 @@ function render() {
   if (HUBA) {
     { const st = document.getElementById("wkskin"); if (st) st.textContent = ""; document.body.className = document.body.className.replace(/\bsk-\w+/g, "").trim(); }
     $("#app").innerHTML = hero("اختر القالب") + hubHome();
-    const openHarvest = () => { const draw = () => { const on = CPH.hvOpen(D); $("#app").innerHTML = hero("الحصاد الكبير") + `<main class="wrap"><p><button class="btn sec sm" id="w4b">↩ القوالب</button></p><div class="card" style="border:2px solid ${on ? "#2e9d57" : "#f2b544"}"><h2>${on ? "🟢 الحصاد مفتوح للموظفين" : "🔒 الحصاد مقفل على الموظفين"}</h2><p class="sub">${on ? "الموظفون يرون الترتيب والقواعد والمبادرات." : "الموظفون يرون رسالة تشويقية فقط. أنت ترى كل شيء."}</p><button class="btn ${on ? "red" : ""}" id="w4t">${on ? "🔒 قفل الحصاد" : "🚀 فتح الحصاد للموظفين"}</button></div>${CPH.crown(D, "ar", "", b => b.name_ar, { adm: true })}</main>`; $("#w4b").onclick = () => { HUBA = true; render(); }; CPH.crownBind($("#app"), draw); $("#w4t").onclick = async () => { const to = !on; if (!confirm(to ? "فتح الحصاد للموظفين الآن؟" : "قفل الحصاد عن الموظفين؟")) return; const row = (D.actions || []).find(a => a.id === "lgcfg"), g = CP.lgCfg(D); g.hv = to ? 1 : 0; g.log = (g.log || []).concat([{ t: new Date().toISOString(), a: (to ? "open " : "close ") + "harvest", by: "الإدارة" }]).slice(-20); const r = await A("upsert", { table: "Actions", row: Object.assign({}, row, { ar: JSON.stringify(g) }) }); for (const a of (D.actions || []).filter(z => /^hv_/.test(z.id))) await A("upsert", { table: "Actions", row: Object.assign({}, a, { active: to ? 1 : 0 }) }); toast(r && r.ok ? (to ? "فُتح الحصاد 🚀" : "قُفل الحصاد") : "تعذّر الحفظ"); await refresh(); if (D) draw(); }; bindHero(); window.scrollTo({ top: 0 }); }; draw(); };
+    const openHarvest = () => CPH.hvAdmin({ getD: () => D, A, toast, hero, bindHero, refresh: () => refresh(), back: () => { HUBA = true; render(); } });
     $$("[data-pw]").forEach(b => b.onclick = () => CPW.open(D, b.dataset.pw));
     $$("[data-go]").forEach(b => b.onclick = () => setPer(b.dataset.go));
     $$("[data-hv]").forEach(b => b.onclick = openHarvest);

@@ -14,7 +14,7 @@
 <div id="app"></div>
 <div class="demo-tag">بيانات تجريبية للعرض فقط</div>
 <script src="cp-core.js?v=29"></script>
-<script src="cp-hub.js?v=13"></script>
+<script src="cp-hub.js?v=18"></script>
 <script src="cp-league.js?v=19"></script>
 <script src="cp-weekly.js?v=22d"></script>
 <script>
@@ -28,7 +28,7 @@ const D = { config: { monthStart: "2026-12-01", monthDays: 31, monthTarget: 3470
   actions: CP.seedActions, sales: [], contracts: [], entries: [], missions: [], users: [], tasks: [] };
 Object.keys(NM).forEach((id, i) => D.branches.push({ id, name_ar: NM[id][0], name_en: NM[id][1], name_bn: NM[id][2], teamId: NM[id][4], monthly: NM[id][3], active: 1, order: i + 1, parent: id === "b8" ? "b4" : "" }));
 const acts = D.actions.filter(a => a.cat !== "book" && a.cat !== "auto" && a.cat !== "coop").map(a => a.id), coops = ["h1", "h2", "h4", "h7"];
-for (let d = 1; d <= 20; d++) {
+for (let d = 1; d <= (/^harvest/.test(V) ? 31 : 20); d++) {
   const dd = "2026-12-" + String(d).padStart(2, "0");
   D.branches.forEach(b => {
     const base = b.monthly / 31, f = d >= 14 ? 0.95 + rnd() * 0.35 : 0.85 + rnd() * 0.3;
@@ -51,6 +51,13 @@ else if (V === "hub" || V === "hubopen") {
   if (V === "hubopen") D.actions.push({ id: "lgcfg", ar: JSON.stringify({ open: 1 }) });
   document.getElementById("app").innerHTML = head({ ar: "اختر قالبك", en: "Choose your week", bn: "আপনার সপ্তাহ বেছে নিন" }[LANG], "ختامها مسك · الأسابيع") + `<main class="wrap">${CPH.tiles(LANG, D, {})}</main>`;
   CPH.bind(document.getElementById("app"), LANG, D, { w2() {}, w3() {}, all() {} });
+} else if (V === "harvest" || V === "harvestadm") {
+  /* الحصاد الكبير ببيانات وهمية: ?v=harvest&date=2026-12-27&my=b3 (الموظف) أو ?v=harvestadm (لوحة الإدارة) */
+  const rel = {}; CP.range("2026-12-21", "2026-12-30").forEach(d => rel[d] = 1);
+  D.actions.push({ id: "lgcfg", ar: JSON.stringify({ open: 1, hv: 1, rel }) }); CPH.HVSEED.forEach(a => D.actions.push(Object.assign({}, a, { active: 1 })));
+  const app = document.getElementById("app"), ht = { ar: "الحصاد الكبير", en: "The Big Harvest", bn: "মহা ফসল" }[LANG];
+  if (V === "harvestadm") CPH.hvAdmin({ getD: () => D, A: async () => ({ ok: true }), toast: m => console.log(m), hero: s => head(ht, s), refresh: async () => {}, back: () => {} });
+  else { const draw = () => { app.innerHTML = head(ht, "ختامها مسك") + `<main class="wrap">${CPH.crown(D, LANG, MY, null)}</main>`; CPH.crownBind(app, draw); }; draw(); }
 } else {
   const draw = () => { document.getElementById("app").innerHTML = head(tt[0], tt[1]) + `<main class="wrap">${CPL.screen(D, LANG, MY)}</main>`; CPL.bind(document.getElementById("app"), draw); };
   CPL.screen(D, LANG, MY); /* يهيّئ الحالة */
