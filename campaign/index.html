@@ -48,6 +48,7 @@
 <script src="cp-hub.js?v=19"></script>
 <script src="cp-league.js?v=36"></script>
 <script src="cp-brand.js?v=1"></script>
+<script src="cp-fouad.js?v=1"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -300,7 +301,7 @@ let SHEET = null;
 function openSheet(o) { // o: {kind, refId, title, pts, ic, hint, needPhoto, own}
   SHEET = Object.assign({ files: [] }, o);
   const box = document.createElement("div"); box.className = "modal"; box.id = "sheet";
-  box.innerHTML = `<div class="box sheet"><div class="sh-h"><span class="sh-ic">${o.ic || "⭐"}</span><div><b>${E(o.title)}</b><small>+${E(o.pts)} ${t("pts")}${o.own ? " · " + t("ownD") : ""}</small></div></div>
+  box.innerHTML = `<div class="box sheet"><div class="sh-h"><span class="sh-ic">${o.ic || "⭐"}</span><div><b>${E(o.title)}</b><small>${o.ptsLabel ? E(o.ptsLabel) : `+${E(o.pts)} ${t("pts")}`}${o.own ? " · " + t("ownD") : ""}</small></div></div>
   ${o.own ? `<label>${t("ownTitle")}</label><input id="s_title" maxlength="140" placeholder="${E(t("ownPh"))}">` : ""}
   ${o.coop ? `<label>${({ ar: "الفرع المستفيد / الذي ساعدكم", en: "The receiving / helping branch", bn: "গ্রহণকারী / সাহায্যকারী শাখা" })[LANG]}</label><select id="s_to">${(D.branches || []).filter(b => b.id !== S.id && String(b.active) !== "0").map(b => `<option value="${b.id}">${E(b["name_" + LANG] || b.name_ar)}</option>`).join("")}</select>` : ""}
   ${o.how ? `<details class="how" style="margin:8px 0;background:#f6f1e4;border-radius:10px;padding:8px 10px"><summary style="cursor:pointer;font-weight:700">${({ ar: "📖 شرح المهمة", en: "📖 Task explained", bn: "📖 কাজের ব্যাখ্যা" })[LANG]}</summary><div style="white-space:pre-line;margin-top:6px;line-height:1.8">${E(o.how)}</div></details>` : ""}
@@ -370,10 +371,11 @@ function cxList() {
   return out;
 }
 function coopBox() {
-  const L = cxList(); if (!L.length) return "";
+  const fq = window.CPF && S ? CPF.box(D, LANG, S, { entries: (MINE && MINE.entries) || D.entries, pv: !!(PV || S.pv) }) : ""; /* ⭐ تحدي موظف الحصيلة (نظام جانبي) */
+  const L = cxList(); if (!L.length) return fq;
   const nm = id => { const b = (D.branches || []).find(x => x.id === id); return b ? (b["name_" + LANG] || b.name_ar) : id; };
   const z = { ar: ["🤝 فروع ساعدتكم، اعتمدوا الاستلام", "ساعدكم", "✅ اعتماد", "❌ رفض"], en: ["🤝 Branches helped you — confirm", "helped you", "✅ Confirm", "❌ Reject"], bn: ["🤝 শাখা সাহায্য করেছে — নিশ্চিত করুন", "সাহায্য করেছে", "✅ নিশ্চিত", "❌ প্রত্যাখ্যান"] }[LANG];
-  return `<div class="card" style="border:3px solid #f2b544;background:#fffaf0"><h2 style="margin:0 0 6px;color:#0d6b34">${z[0]} (${L.length})</h2>${L.map(x => `<div style="background:#effaf3;border:1px solid #9bd9b3;border-radius:12px;padding:10px;margin:8px 0"><b>${E(nm(x.f))}</b> ${z[1]}<br><small>${E(x.n)}</small><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1" data-cxok="${x.k}">${z[2]}</button><button class="btn sec" style="flex:1;color:#c0392b" data-cxno="${x.k}">${z[3]}</button></div></div>`).join("")}</div>`;
+  return fq + `<div class="card" style="border:3px solid #f2b544;background:#fffaf0"><h2 style="margin:0 0 6px;color:#0d6b34">${z[0]} (${L.length})</h2>${L.map(x => `<div style="background:#effaf3;border:1px solid #9bd9b3;border-radius:12px;padding:10px;margin:8px 0"><b>${E(nm(x.f))}</b> ${z[1]}<br><small>${E(x.n)}</small><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1" data-cxok="${x.k}">${z[2]}</button><button class="btn sec" style="flex:1;color:#c0392b" data-cxno="${x.k}">${z[3]}</button></div></div>`).join("")}</div>`;
 }
 function cxProof(txt) {
   const cv = document.createElement("canvas"); cv.width = 640; cv.height = 260; const g = cv.getContext("2d"); g.fillStyle = "#155e5c"; g.fillRect(0, 0, 640, 260); g.textAlign = "center"; g.direction = "rtl"; g.fillStyle = "#ffd98a"; g.font = "bold 28px Tajawal,sans-serif"; g.fillText(txt[0], 320, 90); g.fillStyle = "#fff"; g.font = "24px Tajawal,sans-serif"; g.fillText(txt[1], 320, 145); g.fillText(TD(), 320, 195); return cv.toDataURL("image/jpeg", .8);
@@ -424,6 +426,7 @@ function bindCards() {
   });
 }
 function bindCoopBox() {
+  if (window.CPF) CPF.bind(document, { D, lang: LANG, open: openSheet, toast, pv: !!(PV || (S && S.pv)), redraw: () => render() });
   bindCards();
   bindVac();
   if (S && S.pv) { /* معاينة الإدارة: لا إرسال */ }
