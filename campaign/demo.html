@@ -17,6 +17,7 @@
 <script src="cp-hub.js?v=19"></script>
 <script src="cp-league.js?v=19"></script>
 <script src="cp-weekly.js?v=22d"></script>
+<script src="cp-fouad.js?v=1"></script>
 <script>
 /* صفحة عرض عامة: بيانات وهمية بالكامل، بلا رموز دخول ولا أي بيانات حقيقية.
    الروابط: ?v=hub | hubopen | today | table | matches | rules | weekly | weeklybn  &lang=ar|bn  &my=b2  &date=2026-12-17 */
@@ -51,6 +52,14 @@ else if (V === "hub" || V === "hubopen") {
   if (V === "hubopen") D.actions.push({ id: "lgcfg", ar: JSON.stringify({ open: 1 }) });
   document.getElementById("app").innerHTML = head({ ar: "اختر قالبك", en: "Choose your week", bn: "আপনার সপ্তাহ বেছে নিন" }[LANG], "ختامها مسك · الأسابيع") + `<main class="wrap">${CPH.tiles(LANG, D, {})}</main>`;
   CPH.bind(document.getElementById("app"), LANG, D, { w2() {}, w3() {}, all() {} });
+} else if (V === "fouad" || V === "fouadadm") {
+  /* تحدي فؤاد ببيانات وهمية: ?v=fouad&date=2026-12-24&lang=ar (الموظف) أو ?v=fouadadm (لوحة الإدارة) */
+  CPF.M.forEach(m => D.actions.push({ id: m.id, ar: m.L.ar.t, cat: "book", pts: 0, cap: 1, active: 1, proof: "img" }));
+  CPF.M.slice(0, 3).forEach((m, i) => { if (m.d < CP.today()) D.entries.push({ id: "fq" + i, date: m.d, branchId: "b1", kind: "action", refId: m.id, pts: 0, status: i < 2 ? "ok" : "pending", createdAt: m.d + "T09:00:00Z", note: "إثبات تجريبي", proofs: "" }); });
+  D.actions.push({ id: "lgcfg", ar: JSON.stringify({ vac: { b1: { d: CP.today(), free: ["101", "204", "305", "306"] } } }) });
+  const app = document.getElementById("app"), S0 = { role: "sales", id: "b1", pv: 1 };
+  if (V === "fouadadm") CPF.admin({ getD: () => D, A: async () => ({ ok: true }), toast: m => console.log(m), hero: s => head(s, "لوحة الإدارة"), refresh: async () => {}, back: () => {} });
+  else { const draw = () => { app.innerHTML = head("⭐ تحدي فؤاد", "الحصيلة") + `<main class="wrap">${CPF.box(D, LANG, S0, { pv: true })}</main>`; CPF.bind(app, { D, lang: LANG, open: () => {}, toast: m => alert(m), pv: true, redraw: draw }); }; draw(); }
 } else if (V === "harvest" || V === "harvestadm") {
   /* الحصاد الكبير ببيانات وهمية: ?v=harvest&date=2026-12-27&my=b3 (الموظف) أو ?v=harvestadm (لوحة الإدارة) */
   const rel = {}; CP.range("2026-12-21", "2026-12-30").forEach(d => rel[d] = 1);
