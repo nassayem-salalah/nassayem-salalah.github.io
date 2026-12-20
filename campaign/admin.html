@@ -89,7 +89,7 @@ setInterval(() => { if (document.hidden || !PIN) return; A("admin").then(r => { 
 async function refresh() { const r = await A("admin"); if (r.ok) { D = r; render(); try { CPL.syncCoop(D, A); } catch (e) { } } }
 const branchName = id => ((D.branches.find(b => b.id === id) || {}).name_ar) || id;
 const pace = v => `<span class="pace ${v >= 1 ? "p-hi" : v >= .8 ? "p-mid" : "p-lo"}">${CP.pct(v)}</span>`;
-const pending = () => (D.entries || []).filter(e => e.status === "pending" && e.kind !== "auto" && !/^(xt|fq)_/.test(e.refId || "")); /* fq_: إثباتات تحدي الحصيلة تُعتمد من لوحة التحدي */
+const pending = () => (D.entries || []).filter(e => e.status === "pending" && e.kind !== "auto" && !/^(xt|fq|fh)_/.test(e.refId || "")); /* fq_ و fh_: إثباتات تحدي ومبادرات الحصيلة تُعتمد من لوحة التحدي */
 
 function barChart(days, vals, target, offDays) {
   const mx = Math.max(target * 1.25, ...vals, 1), w = 560, h = 170, bw = w / days.length;
