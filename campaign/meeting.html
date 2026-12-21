@@ -40,10 +40,10 @@ html,body{margin:0;height:100%;background:#05153a;overflow:hidden;font-family:'T
 .shine{background:linear-gradient(100deg,#fff 30%,#F5B301 50%,#fff 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 4s linear infinite}
 @keyframes sh{from{background-position:100% 0}to{background-position:-100% 0}}
 /* podium */
-.podium{direction:ltr;display:flex;justify-content:center;align-items:flex-end;gap:46px;margin-top:20px;height:760px}
+.podium{direction:ltr;display:flex;justify-content:center;align-items:flex-end;gap:46px;margin-top:0;height:610px}
 .pd{width:430px;text-align:center;display:flex;flex-direction:column;align-items:center;direction:rtl}
-.md{width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:900;color:#0B2A5B;box-shadow:0 0 40px rgba(245,179,1,.35)}
-.pn{font-size:56px;font-weight:900;margin-top:14px}
+.md{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:900;color:#0B2A5B;box-shadow:0 0 40px rgba(245,179,1,.35)}
+.pn{font-size:52px;font-weight:900;margin-top:8px}
 .pp{font-size:50px;font-weight:800;color:#F5B301}.pp small{font-size:28px;color:#DCE6F8;font-weight:600}
 .pr{font-size:26px;color:#BFD3F2;margin:6px 0 16px}
 .bl{width:100%;height:var(--h);border-radius:20px 20px 0 0;transform-origin:bottom;transform:scaleY(0)}
@@ -173,7 +173,7 @@ function build(){
  SL.push(`<section class="sl cover">${LOGO}<div class="bar"></div><p class="kick a" style="--i:1">نسائم صلالة · حملة «ختامها مسك»</p><h1 class="shine a" style="--i:2">الدوري الكبير</h1><p class="big2 a" style="--i:3">اجتماع تقييم الأداء</p><p class="dt a" style="--i:4">21 ديسمبر 2026</p></section>`);
  // 2 champion podium
  const pod=(t,rk,h,c,i)=>`<div class="pd a" style="--i:${i}"><div class="md" style="background:${c}">${rk}</div><div class="pn">${nm(t.id)}</div><div class="pp">${cu(t.pts)} <small>نقطة</small></div><div class="pr">فوز ${t.w} · تعادل ${t.d} · خسارة ${t.l}</div><div class="bl" style="--h:${h}px;background:linear-gradient(180deg,${c},rgba(255,255,255,.08))"></div></div>`;
- SL.push(`<section class="sl champ2">${conf}${hd("منصة التتويج · الدوري الكبير","الترتيب النهائي بعد الجولة الأخيرة")}<div class="podium">${pod(T[1],"2",250,"#C9D3E3",3)}${pod(T[0],"1",360,"#F5B301",5)}${pod(T[2],"3",170,"#D08A4B",4)}</div><div class="ft">البطل: ${nm(T[0].id)} بفارق ${N(T[0].pts-T[1].pts)} عن ${nm(T[1].id)}</div></section>`);
+ SL.push(`<section class="sl champ2">${conf}${hd("منصة التتويج · الدوري الكبير","الترتيب النهائي بعد الجولة الأخيرة")}<div class="podium">${pod(T[1],"2",150,"#C9D3E3",3)}${pod(T[0],"1",230,"#F5B301",5)}${pod(T[2],"3",90,"#D08A4B",4)}</div><div class="ft">البطل: ${nm(T[0].id)} بفارق ${N(T[0].pts-T[1].pts)} عن ${nm(T[1].id)}</div></section>`);
  // 3 table
  SL.push(`<section class="sl">${hd("النتيجة النهائية للدوري","النقاط: 3 للفوز و1 للتعادل، وتشمل نقطة الاستراحة")}<div class="tb"><div class="tr h"><span>المركز</span><span>الفرع</span><span>لعب</span><span>فوز</span><span>تعادل</span><span>خسارة</span><span>النقاط</span></div>${T.map((s,i)=>`<div class="tr glass a r ${i===0?"g":""}" style="--i:${i+2}"><span><i class="rk">${i+1}</i></span><span>${nm(s.id)}</span><span>${s.pl}</span><span>${s.w}</span><span>${s.d}</span><span>${s.l}</span><span class="pts">${s.pts}</span></div>`).join("")}</div></section>`);
  // 4 last round
