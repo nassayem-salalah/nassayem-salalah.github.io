@@ -88,8 +88,8 @@
     if (r.top) msg = z.top;
     else if (r.stage === 0) msg = fill(z.first, { need: f2(r.next.need), p: r.next.p, amt: f2(r.next.amt) });
     else msg = fill(z.nx, { need: f2(r.next.need), n: r.next.n, p: r.next.p, amt: f2(r.next.amt) });
-    return `<div class="ic ${r.top ? "top" : ""}" style="--i:${i || 0}"><div class="h"><span class="nm">${esc(nm)}</span><span class="chip ${r.stage ? "g" : ""}">${esc(stName)}${r.mul ? " · ×" + r.mul : ""}</span></div>
-      <div class="rev">${z.done}: <b>${f2(r.a)}</b> ${z.of} <b>${f0(r.t)}</b> · <b>${pc}%</b></div>
+    return `<div class="ic ${r.top ? "top" : ""}" style="--i:${i || 0}"><div class="h"><span class="nm">${esc(nm)}</span><span class="chip ${r.stage ? "g" : ""}">${esc(stName)}${r.mul ? " · <bdi dir=\"ltr\">×" + r.mul + "</bdi>" : ""}</span></div>
+      <div class="rev">${z.done}: <b>${f2(r.a)}</b> ${z.of} <b>${f0(r.t)}</b> · <b><bdi dir="ltr">${pc}%</bdi></b></div>
       <div class="bar"><i class="${r.top ? "g" : ""}" data-w="${toNext.toFixed(1)}"></i></div>
       <div class="money"><div class="m old"><small>${z.before}</small><b>${f2(r.nat)}</b></div><div class="m new"><small>${z.now}</small><b>${f2(r.now)} <span style="font-size:13px">${z.omr}</span></b></div></div>
       ${r.gain > 0 ? `<div class="gain">+${f2(r.gain)} ${z.omr} · ${z.gain}</div>` : ""}
