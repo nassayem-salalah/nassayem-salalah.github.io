@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>اجتماع تقييم الأداء · الدوري الكبير</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05153a;overflow:hidden;font-family:'Tajawal',Arial,sans-serif;color:#fff}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1920px;height:1080px;position:relative;flex:none;overflow:hidden;background:#0B2A5B;transform-origin:center center}
+.bg{position:absolute;inset:0;background:radial-gradient(900px 700px at 15% 20%,rgba(0,174,201,.28),transparent 60%),radial-gradient(1000px 800px at 90% 90%,rgba(245,179,1,.16),transparent 60%),linear-gradient(135deg,#0B2A5B,#123A7A 55%,#0B2A5B);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{from{filter:hue-rotate(0)}to{filter:hue-rotate(-12deg) brightness(1.06)}}
+.grid{position:absolute;inset:0;opacity:.07;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:80px 80px;animation:pan 30s linear infinite}
+@keyframes pan{to{background-position:80px 80px}}
+.orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5;animation:float 9s ease-in-out infinite alternate}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-40px)}}
+.sl{position:absolute;inset:0;padding:70px 120px 0;opacity:0;visibility:hidden;transition:opacity .6s}
+.sl.on{opacity:1;visibility:visible}
+.logo{position:absolute;top:44px;left:120px;width:230px;height:70px;object-fit:contain}
+.ttl{margin:0;font-size:60px;font-weight:900;line-height:1.1}
+.sub{margin:12px 0 0;font-size:30px;font-weight:500;color:#BFD3F2}
+.ul{height:8px;width:0;background:#F5B301;margin-top:18px;border-radius:4px}
+.on .ul{width:160px;transition:width .9s .3s cubic-bezier(.2,.8,.2,1)}
+.a{opacity:0}
+.on .a{animation:up .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*90ms + .2s)}
+.on .r{animation-name:sr}
+.on .z{animation-name:zoom}
+@keyframes up{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+@keyframes sr{from{opacity:0;transform:translateX(160px)}to{opacity:1;transform:none}}
+@keyframes zoom{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:26px;backdrop-filter:blur(6px)}
+.gold{color:#F5B301}.teal{color:#2FD0E8}
+.num{font-weight:900;font-variant-numeric:tabular-nums}
+/* cover */
+.cover{display:flex;flex-direction:column;justify-content:center;padding-top:0}
+.cover .kick{font-size:36px;font-weight:700;color:#F5B301;margin:0 0 20px}
+.cover h1{margin:0;font-size:190px;font-weight:900;line-height:1;letter-spacing:-2px}
+.cover .big2{margin:18px 0 0;font-size:70px;font-weight:500;color:#DCE6F8}
+.cover .dt{margin:56px 0 0;font-size:36px;color:#BFD3F2}
+.cover .bar{height:10px;width:0;background:linear-gradient(90deg,#F5B301,#2FD0E8);border-radius:5px;margin-bottom:36px}
+.on .bar{width:300px;transition:width 1.2s .3s cubic-bezier(.2,.8,.2,1)}
+.shine{background:linear-gradient(100deg,#fff 30%,#F5B301 50%,#fff 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 4s linear infinite}
+@keyframes sh{from{background-position:100% 0}to{background-position:-100% 0}}
+/* champion */
+.champ{display:flex;align-items:center;justify-content:center;gap:100px;padding-top:40px}
+.champ .tx h2{margin:0;font-size:70px;font-weight:800;color:#F5B301}
+.champ .tx .nm{font-size:150px;font-weight:900;line-height:1.1;margin:10px 0}
+.champ .tx p{margin:0;font-size:42px;font-weight:500;color:#DCE6F8}
+.cup path,.cup circle{stroke-dasharray:900;stroke-dashoffset:900;fill:none}
+.on .cup path,.on .cup circle{animation:draw 2.2s .3s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.cup .f{fill:#F5B301;fill-opacity:0}
+.on .cup .f{animation:fillin 1s 1.8s forwards}
+@keyframes fillin{to{fill-opacity:.9}}
+.conf{position:absolute;top:-40px;width:14px;height:22px;opacity:0}
+.on .conf{animation:fall 4s linear infinite;animation-delay:var(--d)}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(1150px) rotate(540deg)}}
+/* table */
+.tb{margin-top:34px}
+.tr{display:grid;grid-template-columns:110px 1fr 120px 120px 120px 120px 170px;align-items:center;height:92px;padding:0 30px;margin-bottom:10px;font-size:36px;font-weight:600}
+.tr.h{height:60px;font-size:26px;color:#BFD3F2;background:none;border:0;backdrop-filter:none;margin-bottom:0}
+.tr>*{text-align:center}.tr>:nth-child(2){text-align:right;font-weight:800}
+.tr.g{background:linear-gradient(90deg,rgba(245,179,1,.35),rgba(245,179,1,.12));border-color:#F5B301}
+.rk{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.14);display:inline-flex;align-items:center;justify-content:center;font-weight:900}
+.g .rk{background:#F5B301;color:#0B2A5B}
+.pts{font-size:44px;font-weight:900;color:#F5B301}
+/* matches */
+.mt{display:grid;grid-template-columns:1fr 360px 1fr;align-items:center;height:170px;padding:0 50px;margin-top:26px}
+.mt .t{font-size:46px;font-weight:800}.mt .t small{display:block;font-size:24px;font-weight:700;margin-top:8px;color:#F5B301}
+.mt .sc{text-align:center;font-size:96px;font-weight:900;font-variant-numeric:tabular-nums}
+.mt .sc i{font-style:normal;color:#F5B301;padding:0 14px}
+.mt .w{color:#F5B301}
+.mt .l{text-align:left}
+.rest{margin-top:26px;height:120px;padding:0 50px;display:flex;align-items:center;justify-content:space-between;font-size:38px;font-weight:700}
+.rest small{font-size:26px;color:#BFD3F2;font-weight:500}
+/* week */
+.two{display:grid;grid-template-columns:520px 1fr;gap:60px;margin-top:40px}
+.kp{padding:44px;text-align:center}
+.kp .v{font-size:130px;font-weight:900;line-height:1;color:#F5B301}
+.kp .l{font-size:30px;color:#DCE6F8;margin-top:12px}
+.chip{display:inline-block;margin-top:26px;padding:10px 26px;border-radius:99px;background:rgba(47,208,232,.2);border:1px solid #2FD0E8;font-size:32px;font-weight:800;color:#7FE6F5}
+.br{display:grid;grid-template-columns:230px 1fr 150px 130px;align-items:center;height:84px;font-size:32px;font-weight:700;gap:18px}
+.trk{height:30px;border-radius:15px;background:rgba(255,255,255,.12);overflow:hidden}
+.bf{height:100%;width:0;border-radius:15px;background:linear-gradient(90deg,#2FD0E8,#1C8FB0)}
+.on .bf{width:var(--w);transition:width 1.4s cubic-bezier(.2,.8,.2,1) calc(var(--i)*110ms + .5s)}
+.bf.lo{background:linear-gradient(90deg,#F5B301,#FFD666)}
+.dl{font-size:28px;text-align:center;font-weight:800}
+.up{color:#7FE6A1}.dn{color:#FFB38A}
+.ft{position:absolute;bottom:34px;right:120px;font-size:22px;color:#9FB6DC}
+/* month */
+.ring{position:relative;width:420px;height:420px;margin:0 auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .c b{font-size:110px;font-weight:900;color:#F5B301;line-height:1}
+.ring .c span{font-size:28px;color:#DCE6F8;margin-top:6px}
+.rg{fill:none;stroke-width:34;stroke-linecap:round}
+.rg.bg2{stroke:rgba(255,255,255,.14)}
+.rg.fg{stroke:#F5B301;stroke-dasharray:1257;stroke-dashoffset:1257}
+.on .rg.fg{stroke-dashoffset:var(--o);transition:stroke-dashoffset 1.8s .4s cubic-bezier(.2,.8,.2,1)}
+.mb{display:grid;grid-template-columns:230px 1fr 110px;gap:18px;align-items:center;height:82px;font-size:32px;font-weight:700}
+.mb .p{text-align:center;font-size:36px;font-weight:900}
+.mb .lw{color:#F5B301}
+/* remain */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:40px}
+.cd{padding:30px 30px 26px;text-align:center}
+.cd h3{margin:0;font-size:36px;font-weight:800}
+.cd .v{font-size:84px;font-weight:900;line-height:1.1;margin-top:10px;color:#fff}
+.cd .u{font-size:26px;color:#BFD3F2}
+.cd .d{margin-top:14px;font-size:34px;font-weight:800;color:#7FE6F5}
+.cd.hl{border:2px solid #F5B301;background:linear-gradient(180deg,rgba(245,179,1,.22),rgba(245,179,1,.06))}
+.cd.hl .v{color:#F5B301}
+.tot{background:linear-gradient(90deg,#F5B301,#FFD666);color:#0B2A5B;text-align:center;padding:26px 30px}
+.tot b{font-size:56px;font-weight:900}.tot span{font-size:30px;font-weight:700}
+/* close */
+.pt{display:flex;align-items:center;gap:34px;margin-bottom:20px;padding:22px 36px}
+.pt .no{width:76px;height:76px;border-radius:50%;background:#F5B301;color:#0B2A5B;font-size:48px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.pt p{margin:0;font-size:42px;font-weight:600}
+.nx{margin-top:24px;padding:28px 40px;border-radius:26px;background:linear-gradient(90deg,#F5B301,#FFD666);color:#0B2A5B;font-size:50px;font-weight:900;text-align:center}
+.on .nx{animation:up .75s .9s both,pulse 2.4s 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,179,1,.5)}50%{box-shadow:0 0 0 22px rgba(245,179,1,0)}}
+/* ui */
+#ui{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(5,21,58,.72);padding:8px 16px;border-radius:99px;z-index:9;opacity:.35;transition:opacity .3s}
+#ui:hover{opacity:1}
+#ui button{background:none;border:0;color:#fff;font:700 18px Tajawal;cursor:pointer;padding:4px 10px}
+#ui .dots{display:flex;gap:8px}#ui .dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer}#ui .dots i.on{background:#F5B301;width:26px;border-radius:6px}
+.msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;font-size:44px;font-weight:700}
+.msg input{font:700 44px Tajawal;text-align:center;padding:14px 20px;border-radius:18px;border:0;width:360px}
+.msg button{font:800 34px Tajawal;background:#F5B301;color:#0B2A5B;border:0;border-radius:18px;padding:14px 44px;cursor:pointer}
+.spin{width:90px;height:90px;border-radius:50%;border:10px solid rgba(255,255,255,.2);border-top-color:#F5B301;animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+</style></head><body>
+<div id="wrap"><div id="stage"><div class="bg"></div><div class="grid"></div>
+<div class="orb" style="width:240px;height:240px;background:#2FD0E8;top:120px;left:-60px;opacity:.12"></div>
+<div class="orb" style="width:320px;height:320px;background:#F5B301;bottom:-90px;right:200px;opacity:.1;animation-delay:-4s"></div>
+<div id="slides"></div></div></div>
+<div id="ui" style="display:none"><button id="nx">‹ التالي</button><div class="dots" id="dots"></div><button id="pv">السابق ›</button><button id="fs">ملء الشاشة</button></div>
+<script src="cp-core.js?v=30"></script><script src="cp-league.js?v=36"></script>
+<script>
+const $=s=>document.querySelector(s),N=x=>Math.round(x).toLocaleString("en");
+let PIN=sessionStorage.getItem("cp-admin")||"",D=null,IDX=0,SL=[];
+const LOGO='<img class="logo" src="img/logo-h.png" alt="">';
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);$("#stage").style.transform="scale("+k+")"}
+addEventListener("resize",fit);fit();
+function msg(h){$("#slides").innerHTML='<div class="msg">'+h+'</div>'}
+function login(bad){msg(`<div>${bad?"الرمز غير صحيح":"رمز الإدارة"}</div><input id="p" type="password" inputmode="numeric" maxlength="8" placeholder="••••"><button id="go">دخول</button>`);$("#go").onclick=()=>{PIN=$("#p").value;if(PIN.length>=4)load()};$("#p").onkeydown=e=>{if(e.key==="Enter")$("#go").click()}}
+async function load(){msg('<div class="spin"></div><div>جارٍ تجهيز العرض…</div>');const r=await CP.api("admin",{role:"admin",id:"all",pin:PIN,by:"الإدارة"}).catch(()=>({ok:false}));if(!r||!r.ok){PIN="";sessionStorage.removeItem("cp-admin");return login(true)}sessionStorage.setItem("cp-admin",PIN);D=r;build()}
+function build(){
+ const row=(D.actions||[]).find(a=>a.id==="mtg");let M=null;try{M=JSON.parse(row.ar)}catch(e){}
+ if(!M){return msg("لا توجد بيانات الاجتماع بعد")}
+ const nm=id=>((D.branches||[]).find(b=>b.id===id)||{}).name_ar||id;
+ const c=CPL.compute(D,{}),T=(c.table||[]).slice().sort((a,b)=>b.pts-a.pts||b.gd-a.gd);
+ const last=c.lastDate,LM=(c.matches||[]).filter(m=>m.date===last),LR=(c.rests||[]).filter(r=>r.date===last);
+ const cards=(D.entries||[]).filter(e=>e.status==="ok"&&String(e.date).slice(0,10)===last&&/^(cj|cs)$/.test(e.refId));
+ const hasC=(id,k)=>cards.some(e=>e.branchId===id&&e.refId===k);
+ const wk=M.week.rows,ids=Object.keys(wk),W=ids.reduce((a,i)=>a+wk[i][0],0),P=ids.reduce((a,i)=>a+wk[i][1],0);
+ const gr=i=>wk[i][0]/wk[i][1]-1,best=ids.slice().sort((a,b)=>gr(b)-gr(a))[0],worst=ids.slice().sort((a,b)=>gr(a)-gr(b))[0];
+ const mo=M.month.slice().sort((a,b)=>b.a/b.t-a.a/a.t),TT=mo.reduce((s,x)=>s+x.t,0),AA=mo.reduce((s,x)=>s+x.a,0),RM=TT-AA,DY=M.days,PC=AA/TT;
+ const rem=M.month.slice().sort((a,b)=>(b.t-b.a)-(a.t-a.a));
+ const top=T[0],sec=T[1];
+ const cu=(n,dec,pre,suf)=>`<span data-n="${n}" data-dec="${dec||0}" data-pre="${pre||""}" data-suf="${suf||""}">0</span>`;
+ const hd=(t,s)=>`${LOGO}<h2 class="ttl a" style="--i:0">${t}</h2>${s?`<p class="sub a" style="--i:1">${s}</p>`:""}<div class="ul"></div>`;
+ const conf=Array.from({length:26},(_,i)=>`<i class="conf" style="right:${(i*73)%1900}px;background:${["#F5B301","#2FD0E8","#fff"][i%3]};--d:${(i%9)*.45}s"></i>`).join("");
+ SL=[];
+ // 1 cover
+ SL.push(`<section class="sl cover">${LOGO}<div class="bar"></div><p class="kick a" style="--i:1">نسائم صلالة · حملة «ختامها مسك»</p><h1 class="shine a" style="--i:2">الدوري الكبير</h1><p class="big2 a" style="--i:3">اجتماع تقييم الأداء</p><p class="dt a" style="--i:4">21 ديسمبر 2026</p></section>`);
+ // 2 champion
+ SL.push(`<section class="sl champ">${conf}<svg class="cup a z" style="--i:0" width="460" height="520" viewBox="0 0 200 230" aria-hidden="true"><path class="f" d="M55 20h90v60c0 28-20 48-45 48S55 108 55 80z"/><path d="M55 20h90v60c0 28-20 48-45 48S55 108 55 80z" stroke="#F5B301" stroke-width="5"/><path d="M55 35H25c0 35 12 50 35 55M145 35h30c0 35-12 50-35 55" stroke="#F5B301" stroke-width="5"/><path d="M100 128v45M70 200h60M80 173h40v27H80z" stroke="#F5B301" stroke-width="5"/><circle cx="100" cy="62" r="18" stroke="#fff" stroke-width="4"/></svg><div class="tx"><h2 class="a" style="--i:2">بطل الدوري الكبير</h2><div class="nm shine a" style="--i:3">${nm(top.id)}</div><p class="a" style="--i:4">${cu(top.pts)} نقطة · بفارق ${N(top.pts-sec.pts)} عن ${nm(sec.id)}</p></div></section>`);
+ // 3 table
+ SL.push(`<section class="sl">${hd("النتيجة النهائية للدوري","النقاط: 3 للفوز و1 للتعادل، وتشمل نقطة الاستراحة")}<div class="tb"><div class="tr h"><span>المركز</span><span>الفرع</span><span>لعب</span><span>فوز</span><span>تعادل</span><span>خسارة</span><span>النقاط</span></div>${T.map((s,i)=>`<div class="tr glass a r ${i===0?"g":""}" style="--i:${i+2}"><span><i class="rk">${i+1}</i></span><span>${nm(s.id)}</span><span>${s.pl}</span><span>${s.w}</span><span>${s.d}</span><span>${s.l}</span><span class="pts">${s.pts}</span></div>`).join("")}</div></section>`);
+ // 4 last round
+ SL.push(`<section class="sl">${hd("جولة الختام · 20 ديسمبر","الجولة الأخيرة بنقطتين لكل محور")}${LM.map((m,i)=>{const wa=m.pa>m.pb,wb=m.pb>m.pa,tg=(id,j)=>(j?"جوكر":"")+(hasC(id,"cs")?(j?" · ":"")+"درع":"");return `<div class="mt glass a" style="--i:${i+2}"><div class="t ${wa?"gold":""}">${nm(m.a)}${tg(m.a,m.jA)?`<small>${tg(m.a,m.jA)}</small>`:""}</div><div class="sc"><span class="${wa?"w":""}">${cu(m.pa)}</span><i>–</i><span class="${wb?"w":""}">${cu(m.pb)}</span></div><div class="t l ${wb?"gold":""}">${nm(m.b)}${tg(m.b,m.jB)?`<small>${tg(m.b,m.jB)}</small>`:""}</div></div>`}).join("")}${LR.map(r=>`<div class="rest glass a" style="--i:6"><span>${nm(r.id)}</span><small>استراحة هذه الجولة</small></div>`).join("")}</section>`);
+ // 5 week
+ const wl=ids.slice().sort((a,b)=>wk[b][0]-wk[a][0]),mx=Math.max(...ids.map(i=>wk[i][0]));
+ SL.push(`<section class="sl">${hd("أرقام الأسبوع · 14 إلى 20 ديسمبر","إيراد الأسبوع مقابل الأسبوع السابق (ر.ع)")}<div class="two"><div class="glass kp a z" style="--i:2"><div class="v num">${cu(W)}</div><div class="l">إجمالي الإيراد</div><div class="chip">${W>=P?"+":"−"}${(Math.abs(W/P-1)*100).toFixed(1)}% عن الأسبوع السابق</div></div><div>${wl.map((i,k)=>`<div class="br a r" style="--i:${k+2}"><span>${nm(i)}</span><div class="trk"><div class="bf ${gr(i)<0?"lo":""}" style="--w:${(wk[i][0]/mx*100).toFixed(1)}%;--i:${k}"></div></div><span class="num" style="text-align:center">${N(wk[i][0])}</span><span class="dl ${gr(i)<0?"dn":"up"}">${gr(i)<0?"−":"+"}${(Math.abs(gr(i))*100).toFixed(1)}%</span></div>`).join("")}</div></div><div class="ft">أعلى نمو: ${nm(best)} · أكبر تراجع: ${nm(worst)} · المصدر: إيراد NetSuite اليومي (عوقد يشمل مربع ب)</div></section>`);
+ // 6 month
+ SL.push(`<section class="sl">${hd("المحقق الشهري · ديسمبر 2026","حسب تقرير محقق وأهداف البنايات · ${M.at}".replace("${M.at}",M.at))}<div class="two" style="grid-template-columns:520px 1fr"><div class="a z" style="--i:2"><div class="ring"><svg width="420" height="420" viewBox="0 0 420 420"><circle class="rg bg2" cx="210" cy="210" r="200"/><circle class="rg fg" cx="210" cy="210" r="200" style="--o:${(1257*(1-Math.min(1,PC))).toFixed(0)}"/></svg><div class="c"><b>${cu(Math.round(PC*100),0,"","%")}</b><span>من هدف الشهر</span></div></div><p style="text-align:center;font-size:38px;font-weight:800;margin:30px 0 0">${N(AA)} من ${N(TT)}</p></div><div>${mo.map((x,k)=>{const p=x.a/x.t;return `<div class="mb a r" style="--i:${k+2}"><span>${nm(x.id)}</span><div class="trk"><div class="bf ${p<.6?"lo":""}" style="--w:${Math.min(100,p*100).toFixed(1)}%;--i:${k}"></div></div><span class="p ${p<.6?"lw":""}">${Math.round(p*100)}%</span></div>`}).join("")}</div></div><div class="ft">الشريط الذهبي: أقل من 60% من الهدف · عوقد يشمل مربع ب</div></section>`);
+ // 7 remain
+ SL.push(`<section class="sl">${hd("المتبقي لكل فرع حتى 31 ديسمبر",`الأيام المتبقية: ${DY} يوماً (21–31 ديسمبر)`)}<div class="cards">${rem.map((x,k)=>`<div class="cd glass a z ${k<2?"hl":""}" style="--i:${k+2}"><h3>${nm(x.id)}</h3><div class="v num">${cu(x.t-x.a)}</div><div class="u">ريال متبقٍ للهدف</div><div class="d">${N((x.t-x.a)/DY)} يومياً</div></div>`).join("")}<div class="tot a z" style="--i:9;grid-column:span 1;border-radius:26px;display:flex;flex-direction:column;justify-content:center"><b class="num">${cu(RM)}</b><span>المتبقي للشركة · ${N(RM/DY)} يومياً</span></div></div><div class="ft">الإطار الذهبي: الأكبر مبلغاً مطلوباً · المصدر: تقرير محقق وأهداف البنايات (NetSuite)</div></section>`);
+ // 8 close
+ const lowest=mo.slice().reverse().slice(0,2).map(x=>`${nm(x.id)} ${Math.round(x.a/x.t*100)}%`).join(" و");
+ SL.push(`<section class="sl">${hd("الخلاصة")}<div style="margin-top:34px">${[`بطل الدوري الكبير ${nm(top.id)} بـ${top.pts} نقطة، و${nm(sec.id)} ثانياً بـ${sec.pts}.`,`إيراد الأسبوع ${N(W)} ريال، ${W>=P?"بزيادة":"بانخفاض"} ${(Math.abs(W/P-1)*100).toFixed(1)}% عن الأسبوع السابق.`,`المحقق الشهري ${Math.round(PC*100)}% من هدف ${N(TT)} ريال.`,`المتبقي ${N(RM)} ريال في ${DY} يوماً، بمعدل ${N(RM/DY)} ريالاً يومياً.`,`الأبعد عن هدفه: ${lowest}.`].map((t,i)=>`<div class="pt glass a r" style="--i:${i+2}"><div class="no">${i+1}</div><p>${t}</p></div>`).join("")}</div><div class="nx">تبدأ اليوم مرحلة «الحصاد الكبير» حتى 31 ديسمبر</div></section>`);
+ $("#slides").innerHTML=SL.join("");SL=[...document.querySelectorAll(".sl")];
+ $("#dots").innerHTML=SL.map((_,i)=>`<i data-i="${i}"></i>`).join("");$("#ui").style.display="flex";
+ go(0);
+}
+function cuRun(root){root.querySelectorAll("[data-n]").forEach(el=>{const to=+el.dataset.n,dec=+el.dataset.dec,pre=el.dataset.pre,suf=el.dataset.suf,t0=performance.now()+400,d=1400;(function f(t){const k=Math.max(0,Math.min(1,(t-t0)/d)),e=1-Math.pow(1-k,3);el.textContent=pre+(to*e).toLocaleString("en",{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf;if(k<1)requestAnimationFrame(f)})(performance.now())})}
+function go(i){if(!SL.length)return;i=Math.max(0,Math.min(SL.length-1,i));SL.forEach(s=>s.classList.remove("on"));void document.body.offsetWidth;IDX=i;SL[i].classList.add("on");cuRun(SL[i]);document.querySelectorAll("#dots i").forEach((d,k)=>d.classList.toggle("on",k===i))}
+$("#nx").onclick=e=>{e.stopPropagation();go(IDX+1)};$("#pv").onclick=e=>{e.stopPropagation();go(IDX-1)};
+$("#fs").onclick=e=>{e.stopPropagation();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
+$("#dots").onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!=null){e.stopPropagation();go(+i)}};
+addEventListener("keydown",e=>{if(["ArrowLeft","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();go(IDX+1)}else if(["ArrowRight","PageUp","Backspace"].includes(e.key)){e.preventDefault();go(IDX-1)}else if(e.key==="f"||e.key==="F")$("#fs").click()});
+$("#wrap").onclick=e=>{if(SL.length&&!e.target.closest("input,button"))go(IDX+1)};
+let tx=null;addEventListener("touchstart",e=>tx=e.touches[0].clientX);addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)go(IDX+(dx<0?1:-1));tx=null});
+PIN?load():login();
+</script></body></html>
