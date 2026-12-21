@@ -56,6 +56,7 @@ body.sk-w3 .nav button.on{background:#0b2a5b;color:#f5b301}
 <script src="cp-brand.js?v=1"></script>
 <script src="cp-weekly.js?v=22d"></script>
 <script src="cp-fouad.js?v=3"></script>
+<script src="cp-inc.js?v=1"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -662,7 +663,7 @@ function hubHome() {
       <div class="pbtns">${perBtns}</div></section>
     <section class="hcard nextw"><div class="hh"><span class="hi">🎁</span><div><h2>الأسبوع القادم · الحصاد الكبير</h2><p>21 – 31 ديسمبر · ${hv ? "🟢 مفتوح للموظفين" : "🔒 الموظفون يرون التشويق فقط «🎁 مفاجأة الختام · ؟ ؟ ؟»"}</p></div></div>
       <div class="nrow"><button class="btn" data-hv="1">${hv ? "إدارة الحصاد" : "معاينة الحصاد والتحكم بالقفل"}</button>
-      <a class="istb" href="istidama.html" title="نظام الحوافز الدائم 2027 · يفتح للإدارة فقط"><span>🔒</span><div><b>الاستدامة · نظام الحوافز 2027</b><small>للإدارة فقط · حافز كل موظف وما بقي له</small></div></a>${window.CPF ? `<a class="istb" href="#" data-fq="1" title="نظام جانبي خاص لموظف الحصيلة"><span>⭐</span><div><b>تحدي ${E(CPF.cfg(D).name)} · الحصيلة</b><small>الرهان والمهمة اليومية 21 – 31 ديسمبر${(D.entries || []).some(e => /^fq_/.test(e.refId || "") && e.status === "pending") ? " · ⏳ إثباتات بانتظارك" : ""}</small></div></a>` : ""}</div></section>
+      <a class="istb" href="istidama.html" title="نظام الحوافز الدائم 2027 · يفتح للإدارة فقط"><span>🔒</span><div><b>الاستدامة · نظام الحوافز 2027</b><small>للإدارة فقط · حافز كل موظف وما بقي له</small></div></a>${window.CPI ? `<a class="istb" href="#" data-inc="1" title="بطاقات الحافز وزر التعميم للموظفين"><span>💰</span><div><b>حوافز الموظفين · ختامها مسك</b><small>البطاقات وزر التعميم${CPI.isOpen(D) ? " · 🟢 معمَّم" : " · 🔒 غير معمَّم"}</small></div></a>` : ""}${window.CPF ? `<a class="istb" href="#" data-fq="1" title="نظام جانبي خاص لموظف الحصيلة"><span>⭐</span><div><b>تحدي ${E(CPF.cfg(D).name)} · الحصيلة</b><small>الرهان والمهمة اليومية 21 – 31 ديسمبر${(D.entries || []).some(e => /^fq_/.test(e.refId || "") && e.status === "pending") ? " · ⏳ إثباتات بانتظارك" : ""}</small></div></a>` : ""}</div></section>
   </div>
   <aside class="hcard shows"><div class="hh"><span class="hi">📺</span><div><h2>العروض التقديمية</h2><p>اضغط البناية لفتح العرض على الشاشة الكبيرة.</p></div></div>
     <div class="towers">${TOWER("mtg", "🎤", "اجتماع تقييم الأداء", "21 ديسمبر · متحرّك", "hot")}${TOWER("w3p", "🏆", "أداء الدوري الكبير", "🔴 يتحدّث يومياً", "hot")}${TOWER("w2", "⚔️", "أداء أسبوع الحسم", "7 – 13 ديسمبر")}${TOWER("w1", "🚀", "أداء أسبوع الانطلاق", "1 – 6 ديسمبر")}${TOWER("w3", "📜", "الدوري: الشرح والقواعد", "للاجتماع والفروع", "low")}</div></aside>
@@ -679,6 +680,7 @@ function render() {
     $$("[data-pw]").forEach(b => b.onclick = () => b.dataset.pw === "mtg" ? window.open("meeting.html", "_blank") : CPW.open(D, b.dataset.pw));
     $$("[data-go]").forEach(b => b.onclick = () => setPer(b.dataset.go));
     $$("[data-hv]").forEach(b => b.onclick = openHarvest);
+    $$("[data-inc]").forEach(b => b.onclick = e => { e.preventDefault(); CPI.admin({ getD: () => D, A, toast, hero, bindHero, refresh: () => refresh(), back: () => { HUBA = true; render(); } }); });
     $$("[data-fq]").forEach(b => b.onclick = e => { e.preventDefault(); CPF.admin({ getD: () => D, A, toast, hero, bindHero, refresh: () => refresh(), back: () => { HUBA = true; render(); } }); });
     bindHero(); return;
   }

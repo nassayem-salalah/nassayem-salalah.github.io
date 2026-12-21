@@ -66,6 +66,7 @@
 <script src="cp-league.js?v=36"></script>
 <script src="cp-brand.js?v=1"></script>
 <script src="cp-fouad.js?v=3"></script>
+<script src="cp-inc.js?v=1"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -1029,6 +1030,11 @@ function render(soft) {
   dirFix();
   if (!S) return viewLanding();
   setTimeout(checkRej, 400);
+  /* 💰 بطاقة حافز الحملة: تظهر مرة لكل تعميم من الإدارة (وتبقى مخفية قبل التعميم)، ثم يكمل الموظف إلى الحصاد */
+  if (!window.INCDONE && window.CPI && CPI.pending(D, S, PVQ.get("inc") === "1")) {
+    $("#app").innerHTML = hero(CPI.T[LANG].cap, "ختامها مسك", null, "none") + CPI.screen(D, LANG, S.id);
+    bindShell(); CPI.bindScreen($("#app"), () => { window.INCDONE = true; if (!S.pv) CPI.markSeen(D, S); render(); window.scrollTo({ top: 0 }); }); return;
+  }
   if (HUB === "league" && LGC) { const tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG]; $("#app").innerHTML = hero(HVRET ? ({ ar: "الحصاد الكبير", en: "The Big Harvest", bn: "মহা ফসল" })[LANG] : tt, "ختامها مسك", null, "none") + viewCust(CP.calc(D), true); bindShell(); bindCust(); const bk = $("#lgback"); if (bk) bk.onclick = () => { LGC = false; TAB = ""; if (HVRET) { HUB = HVRET; HVRET = null; } render(); window.scrollTo({ top: 0 }); }; return; }
   if (HUB === "league") { const my = S.role === "sales" ? S.id : "", tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG];
     $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${coopBox()}${vacBox()}${cardsBox()}${contactHero()}${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;
