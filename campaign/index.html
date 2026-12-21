@@ -12,6 +12,22 @@
 <link rel="stylesheet" href="cp-theme.css?v=27">
 <style>
 .cthero{display:block;width:100%;text-align:start;border:0;border-radius:24px;padding:16px 16px 14px;margin-bottom:14px;color:#fff;cursor:pointer;font-family:inherit;background:linear-gradient(135deg,#b3261e 0%,#e8590c 100%);box-shadow:0 12px 30px rgba(179,38,30,.35);position:relative;overflow:hidden}
+.hvtiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.hvt{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:start;border:0;border-radius:24px;padding:16px 14px 34px;min-height:150px;cursor:pointer;font-family:inherit;color:#fff;background:linear-gradient(155deg,#0b3b3a 0%,#155e5c 55%,#1f8a7a 100%);box-shadow:0 12px 26px rgba(11,59,58,.28),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .15s,box-shadow .15s}
+.hvt::before{content:"";position:absolute;inset:auto -30px -40px auto;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,233,168,.32),rgba(255,233,168,0) 70%)}
+.hvt::after{content:"‹";position:absolute;bottom:10px;inset-inline-end:14px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:16px;font-weight:900;line-height:1}
+[dir=ltr] .hvt::after{content:"›"}
+.hvt:active{transform:scale(.98)}.hvt:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(11,59,58,.34)}
+.hvt .hvi{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25)}
+.hvt b{font-size:16.5px;line-height:1.4}.hvt small{opacity:.9;font-size:12px;line-height:1.6}
+.hvt[data-hv=hv_ini]{background:linear-gradient(155deg,#5c3d07 0%,#8a5d0f 45%,#d9a52c 100%);box-shadow:0 12px 26px rgba(138,93,15,.3),inset 0 1px 0 rgba(255,255,255,.2)}
+.hvt[data-hv=hv_coop]{background:linear-gradient(155deg,#0f3d52 0%,#17708a 55%,#22a3b5 100%);box-shadow:0 12px 26px rgba(15,61,82,.28),inset 0 1px 0 rgba(255,255,255,.18)}
+.hvt[data-hv=hv_goal]{background:linear-gradient(155deg,#2e2003 0%,#155e5c 60%,#1b8a4c 100%);box-shadow:0 12px 26px rgba(21,94,92,.3),inset 0 1px 0 rgba(255,255,255,.18)}
+.hvt.wide{grid-column:1/-1;min-height:96px;background:linear-gradient(135deg,#3a2405 0%,#8a5d0f 50%,#f2c14e 100%)}
+.hvt.hot{background:linear-gradient(155deg,#7a1a14 0%,#b3261e 50%,#e8590c 100%);animation:ctp 2.2s ease-in-out infinite}
+.hvt em{position:absolute;top:10px;inset-inline-end:10px;background:#ffe9a8;color:#5b3c06;border-radius:99px;padding:3px 9px;font-size:11px;font-style:normal;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.hvst3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.hvst3 div{background:linear-gradient(180deg,#fffaf0,#fff);border:1px solid #efdcae;border-radius:18px;padding:10px 6px;text-align:center;box-shadow:0 6px 14px rgba(138,93,15,.08)}.hvst3 small{display:block;color:#86683a;font-size:11.5px}.hvst3 b{font-size:20px;color:#3a2405}.hvst3 b small{display:inline;font-size:11px}
+@media(max-width:380px){.hvtiles{grid-template-columns:1fr}}
 .cthero.ok{background:linear-gradient(135deg,#1b8a4c 0%,#2fbf71 100%);box-shadow:0 12px 30px rgba(27,138,76,.3)}
 .cthero:not(.ok){animation:ctp 2.2s ease-in-out infinite}
 @keyframes ctp{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
@@ -45,7 +61,7 @@
 })();
 </script>
 <script src="cp-core.js?v=30"></script>
-<script src="cp-hub.js?v=21"></script>
+<script src="cp-hub.js?v=22"></script>
 <script src="cp-league.js?v=36"></script>
 <script src="cp-brand.js?v=1"></script>
 <script src="cp-fouad.js?v=3"></script>
@@ -370,8 +386,9 @@ function cxList() {
   Object.keys(cx).filter(k => me.includes(cx[k].t) && ok(cx[k].d)).sort().forEach(k => { const g = cx[k].f + "|" + cx[k].d; if (skip[g] > 0) { skip[g]--; return; } if (!seen.includes(k)) out.push(Object.assign({ k }, cx[k], { t: S.id })); });
   return out;
 }
-function coopBox() {
-  const fq = window.CPF && S ? CPF.box(D, LANG, S, { entries: (MINE && MINE.entries) || D.entries, pv: !!(PV || S.pv) }) : ""; /* ⭐ تحدي موظف الحصيلة (نظام جانبي) */
+function fqBox() { return window.CPF && S ? CPF.box(D, LANG, S, { entries: (MINE && MINE.entries) || D.entries, pv: !!(PV || S.pv) }) : ""; } /* ⭐ تحدي موظف الحصيلة (نظام جانبي) */
+function coopBox(noFq) {
+  const fq = noFq ? "" : fqBox();
   const L = cxList(); if (!L.length) return fq;
   const nm = id => { const b = (D.branches || []).find(x => x.id === id); return b ? (b["name_" + LANG] || b.name_ar) : id; };
   const z = { ar: ["🤝 فروع ساعدتكم، اعتمدوا الاستلام", "ساعدكم", "✅ اعتماد", "❌ رفض"], en: ["🤝 Branches helped you — confirm", "helped you", "✅ Confirm", "❌ Reject"], bn: ["🤝 শাখা সাহায্য করেছে — নিশ্চিত করুন", "সাহায্য করেছে", "✅ নিশ্চিত", "❌ প্রত্যাখ্যান"] }[LANG];
@@ -394,7 +411,7 @@ function vacBox() {
   const rows = help.filter(b => b !== S.id).map(b => { const v = V[b]; if (!v) return `<div style="padding:8px 0;border-top:1px solid #f0d9a8"><b>${E(nm(b))}</b> <small class="mut">⏳ ${({ ar: "بانتظار تحديث الشواغر", en: "waiting for vacancy update", bn: "আপডেটের অপেক্ষায়" })[LANG]}</small></div>`;
     const stale = v.d !== td, list = (v.free || []).join("، "), msg = ({ ar: `السلام عليكم، لدينا شقق مفروشة متاحة في ${nm(b)} (${(v.free || []).length} شقة). للحجز والاستفسار تواصل معنا.`, en: `Hello, we have furnished apartments available at ${nm(b)}. Contact us to book.`, bn: `আসসালামু আলাইকুম, ${nm(b)} শাখায় ফার্নিশড অ্যাপার্টমেন্ট খালি আছে।` })[LANG];
     return `<div style="padding:8px 0;border-top:1px solid #f0d9a8"><b>${E(nm(b))}</b> · <b style="color:#c0392b">${(v.free || []).length}</b> ${({ ar: "شقة متاحة", en: "available", bn: "খালি" })[LANG]} ${stale ? `<small style="color:#a33">(${CP.short(v.d)})</small>` : `<small class="mut">✅ ${({ ar: "محدّثة اليوم", en: "updated today", bn: "আজ আপডেট" })[LANG]}</small>`}<br><small>${E(list) || "—"}</small>${v.n ? `<br><small class="mut">${E(v.n)}</small>` : ""}<div style="display:flex;gap:8px;margin-top:6px"><a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">📲 ${({ ar: "أرسل لضيف واتساب", en: "WhatsApp a guest", bn: "হোয়াটসঅ্যাপ" })[LANG]}</a><button class="btn sm sec" data-vacco="${b}">🤝 ${({ ar: "حوّلت ضيفاً (سجّل تعاون)", en: "I referred a guest", bn: "অতিথি পাঠিয়েছি" })[LANG]}</button></div></div>`; }).join("");
-  if (rows) h += `<div class="card" style="border:3px solid #f2b544;background:#fffaf0"><h2 style="margin:0 0 4px">🆘 ${({ ar: "شواغر تحتاج مساعدتكم", en: "Vacancies that need your help", bn: "খালি ইউনিট — সাহায্য দরকার" })[LANG]}</h2><p class="mut" style="margin:0 0 4px;line-height:1.8">${({ ar: "حوّلوا ضيوفكم لهذه الفروع: نقاط التعاون لها <b>مضاعفة ×2</b> في الدوري.", en: "Refer guests to these branches: cooperation points are <b>doubled ×2</b> in the league.", bn: "এই শাখায় অতিথি পাঠান: সহযোগিতার পয়েন্ট <b>দ্বিগুণ ×২</b>।" })[LANG]}</p>${rows}</div>`;
+  if (rows) h += `<div class="card" style="border:3px solid #f2b544;background:#fffaf0"><h2 style="margin:0 0 4px">🆘 ${({ ar: "شواغر تحتاج مساعدتكم", en: "Vacancies that need your help", bn: "খালি ইউনিট — সাহায্য দরকার" })[LANG]}</h2><p class="mut" style="margin:0 0 4px;line-height:1.8">${({ ar: "حوّلوا ضيوفكم لهذه الفروع: نقاط التعاون لها <b>مضاعفة ×2</b>.", en: "Refer guests to these branches: cooperation points are <b>doubled ×2</b> in the league.", bn: "এই শাখায় অতিথি পাঠান: সহযোগিতার পয়েন্ট <b>দ্বিগুণ ×২</b>।" })[LANG]}</p>${rows}</div>`;
   return h;
 }
 function bindVac() {
@@ -572,7 +589,8 @@ function contactHero() {
   const ok = n >= mn, pct = Math.min(100, Math.round(n / mn * 100));
   return `<button class="cthero ${ok ? "ok" : ""}" data-cgo><div class="ct1"><span class="ctm">${ok ? "✅" : "🔴"} ${c.must}</span><span style="font-size:30px">📲</span></div><h3>${c.h}</h3><p>${c.d}</p><div class="ctn"><b>${n}</b><span>/ ${mn} ${c.of} · ${ok ? c.ok : c.need.replace("{n}", mn - n)}</span></div><div class="ctb"><i style="width:${pct}%"></i></div><span class="ctg">${c.go}</span></button>`;
 }
-function goCust() { HUB = "league"; LGC = true; TAB = "cust"; render(); window.scrollTo({ top: 0 }); }
+let HVRET = null; /* الرجوع من «عملائي» إلى صفحة الحصاد */
+function goCust() { if (hvOn() && (HUB === true || String(HUB).startsWith("hv"))) HVRET = true; HUB = "league"; LGC = true; TAB = "cust"; render(); window.scrollTo({ top: 0 }); }
 function bindContactHero() { document.querySelectorAll("[data-cgo]").forEach(b => b.onclick = goCust); }
 function minCard() {
   const mn = N(D.config.custMin) || 10, x = (D.cl || {})[S.id + "|" + TD()] || [0], n = x[0];
@@ -729,7 +747,7 @@ function viewCust(C, lg) {
   const idx = new Map(CUST.customers.map((c, i) => [c.id, i]));
   L0.sort((a, b) => (!!logs[a.id] - !!logs[b.id]) || (idx.get(a.id) - idx.get(b.id))); // حسب جدول الأيام، والمُتواصَل معهم في الأسفل
   const cnt = f => CUST.customers.filter(f).length;
-  const lgP = (D.actions || []).find(a => a.id === "c_list10"), lgPts = lgP ? N(lgP.pts) * CP.multOf(D, td) : 5, lgBox = lg ? `<button class="btn sec" id="lgback" style="margin-bottom:10px">${({ ar: "→ رجوع للدوري", en: "← Back to the league", bn: "← লিগে ফিরুন" })[LANG]}</button><div class="card" style="border:2px solid #17c3d4;background:linear-gradient(135deg,#0b3b3a,#155e5c);color:#fff"><h2 style="margin:0;color:#ffd98a">🏆 ${({ ar: "جولة التنشيط · التواصل مع العملاء", en: "Activation round · Guest outreach", bn: "সক্রিয়করণ রাউন্ড · গ্রাহক যোগাযোগ" })[LANG]}</h2><p style="margin:6px 0 0;line-height:1.9">${({ ar: `عندما تصل إلى <b>${mn} تواصلاً</b> في اليوم تحصل <b>تلقائياً</b> على <b>+${lgPts} نقاط</b> تدخل في نتيجة مباراة ناديك (جولة التنشيط). تُحسب مرة واحدة باليوم.`, en: `Reach <b>${mn} contacts</b> in a day and you automatically earn <b>+${lgPts} points</b> in your club match (activation round). Counted once a day.`, bn: `দিনে <b>${mn}টি যোগাযোগ</b> করলে স্বয়ংক্রিয়ভাবে <b>+${lgPts} পয়েন্ট</b> পাবেন (সক্রিয়করণ রাউন্ড)। দিনে একবার।` })[LANG]}</p></div>` : "";
+  const lgP = (D.actions || []).find(a => a.id === "c_list10"), lgPts = lgP ? N(lgP.pts) * CP.multOf(D, td) : 5, lgBox = lg ? `<button class="btn sec" id="lgback" style="margin-bottom:10px">${HVRET ? ({ ar: "→ رجوع للحصاد", en: "← Back to the Harvest", bn: "← মহা ফসলে ফিরুন" })[LANG] : ({ ar: "→ رجوع للدوري", en: "← Back to the league", bn: "← লিগে ফিরুন" })[LANG]}</button><div class="card" style="border:2px solid #17c3d4;background:linear-gradient(135deg,#0b3b3a,#155e5c);color:#fff"><h2 style="margin:0;color:#ffd98a">🏆 ${({ ar: "جولة التنشيط · التواصل مع العملاء", en: "Activation round · Guest outreach", bn: "সক্রিয়করণ রাউন্ড · গ্রাহক যোগাযোগ" })[LANG]}</h2><p style="margin:6px 0 0;line-height:1.9">${({ ar: `عندما تصل إلى <b>${mn} تواصلاً</b> في اليوم تحصل <b>تلقائياً</b> على <b>+${lgPts} نقاط</b> تدخل في نتيجة مباراة ناديك (جولة التنشيط). تُحسب مرة واحدة باليوم.`, en: `Reach <b>${mn} contacts</b> in a day and you automatically earn <b>+${lgPts} points</b> in your club match (activation round). Counted once a day.`, bn: `দিনে <b>${mn}টি যোগাযোগ</b> করলে স্বয়ংক্রিয়ভাবে <b>+${lgPts} পয়েন্ট</b> পাবেন (সক্রিয়করণ রাউন্ড)। দিনে একবার।` })[LANG]}</p></div>` : "";
   return shell + `<main class="wrap stagger">${lgBox}
   <div class="card offers"><h2>🎁 ${t("gOffers")}</h2><div class="of"><i>🏠</i>${t("o99")}</div><div class="of"><i>💰</i>${t("oCash")}</div><div class="of"><i>🤝</i>${t("oRef")}</div></div>
   <div class="card"><h2>📲 ${t("cTitle")}</h2><p class="sub">${t("cD")}</p>
@@ -948,16 +966,72 @@ function viewPoster(C) {
 }
 
 /* ================= render ================= */
+/* 🏆 صفحة الحصاد الكبير للفرع: تفتح مباشرة عند فتح الحصاد، وفيها 4 أزرار فقط، وكل زر يفتح قسمه.
+   بطاقات الأسابيع السابقة والدوري تبقى مخفية (لا تُحذف) وتعود إذا أُقفل الحصاد. */
+const hvOn = () => !!(D && S && S.role === "sales" && window.CPH && CPH.hvOpen(D));
+const HVZ = {
+  ar: { back: "→ رجوع للحصاد", rank: "ترتيبك", tot: "مجموعك", day: "هدف اليوم", omr: "ر.ع", streak: "أيام هدف متتالية", of: "من", none: "—",
+    c: ["📲", "التواصل مع العملاء القدامى", "اتصل وراسل ضيوفك السابقين · {n} من {m} اليوم"], i: ["📣", "المبادرات", "عزز المبيعات لفرعك · نقاطك {p}"],
+    o: ["🤝", "التعاون", "عزز التعاون مع فرع آخر · نقاطك {p}"], g: ["🎯", "مراقبة الهدف اليومي", "هدفك اليوم، أداؤك، الترتيب، والسياسات"], fq: ["⭐", "تحدي فؤاد · الحصيلة", "مهمة اليوم، الرهان، ومبادرات الحصيلة الخاصة"],
+    pend: "{n} بانتظار اعتمادكم", iniT: "📣 المبادرات: عزز المبيعات", iniP: "مبادرات لفرعك. تتكرر في اليوم، وكل مرة بإثباتها، ولا تُحسب إلا بعد اعتماد الإدارة. الحجوزات لا تدخل هنا لأنها محسوبة في الإيراد.",
+    coT: "🤝 التعاون: عزز التعاون", coP: "ساعد فرعاً آخر: حوّل له ضيفاً أو سانده. الفرع اللي استلم المساعدة يعتمدها. مساعدة الحصيلة أو الوادي تُحسب ×2.", coE: "لا توجد مبادرات تعاون مفعّلة الآن.",
+    tgtB: "📊 هدف الشهر بالتفصيل", logT: "سجلّك" },
+  en: { back: "← Back to the Harvest", rank: "Your rank", tot: "Your total", day: "Today's target", omr: "OMR", streak: "Target days in a row", of: "of", none: "—",
+    c: ["📲", "Contact past guests", "Call and message your past guests · {n} of {m} today"], i: ["📣", "Initiatives", "Boost sales for your branch · your points {p}"],
+    o: ["🤝", "Cooperation", "Boost cooperation with another branch · your points {p}"], g: ["🎯", "Daily target tracker", "Today's target, your performance, ranking and rules"], fq: ["⭐", "Fouad's challenge · Hasila", "Today's mission, the target and Hasila's own initiatives"],
+    pend: "{n} waiting for your confirmation", iniT: "📣 Initiatives: boost sales", iniP: "Initiatives for your branch. Repeat them in a day, each with proof; they count only after management approval. Bookings don't count here because they are in revenue.",
+    coT: "🤝 Cooperation: boost cooperation", coP: "Help another branch: refer a guest or lend a hand. The branch that got the help confirms it. Help to Hasila or Wadi counts ×2.", coE: "No cooperation initiatives are active right now.",
+    tgtB: "📊 Monthly target in detail", logT: "Your log" },
+  bn: { back: "← মহা ফসলে ফিরুন", rank: "আপনার র‍্যাঙ্ক", tot: "আপনার মোট", day: "আজকের লক্ষ্য", omr: "OMR", streak: "টানা লক্ষ্যের দিন", of: "/", none: "—",
+    c: ["📲", "পুরনো অতিথিদের সাথে যোগাযোগ", "পুরনো অতিথিদের কল ও মেসেজ · আজ {n}/{m}"], i: ["📣", "উদ্যোগ", "নিজের শাখার বিক্রি বাড়াও · পয়েন্ট {p}"],
+    o: ["🤝", "সহযোগিতা", "অন্য শাখার সাথে সহযোগিতা · পয়েন্ট {p}"], g: ["🎯", "দৈনিক লক্ষ্য পর্যবেক্ষণ", "আজকের লক্ষ্য, পারফরম্যান্স, র‍্যাঙ্ক ও নিয়ম"], fq: ["⭐", "ফুয়াদের চ্যালেঞ্জ · আল-হাসিলা", "আজকের মিশন, লক্ষ্য ও হাসিলার নিজস্ব উদ্যোগ"],
+    pend: "{n} টি আপনার নিশ্চিতকরণের অপেক্ষায়", iniT: "📣 উদ্যোগ: বিক্রি বাড়াও", iniP: "নিজের শাখার উদ্যোগ। দিনে একাধিকবার, প্রতিবার প্রমাণসহ; শুধু অনুমোদনের পর গণ্য। বুকিং এখানে গণ্য নয় কারণ তা আয়ে আছে।",
+    coT: "🤝 সহযোগিতা বাড়াও", coP: "অন্য শাখাকে সাহায্য করুন: অতিথি পাঠান বা সহায়তা করুন। যে শাখা সাহায্য পেল সে নিশ্চিত করে। আল-হাসিলা বা আল-ওয়াদিকে সাহায্য ×২।", coE: "এখন কোনো সহযোগিতা উদ্যোগ চালু নেই।",
+    tgtB: "📊 মাসিক লক্ষ্য বিস্তারিত", logT: "আপনার লগ" }
+};
+const isCoopAct = a => (CPL.COOP_IDS || []).includes(a.id) || a.cat === "coop";
+function viewHv() {
+  const z = HVZ[LANG] || HVZ.ar, my = S.id, sec = String(HUB).startsWith("hv_") ? HUB : "", m = CPH.hvMini(D, LANG, my), s = m.s, nameOf = b => b["name_" + LANG] || b.name_ar;
+  const f = (t, o) => String(t).replace(/\{(\w+)\}/g, (_, k) => o[k] !== undefined ? o[k] : ""), r1 = v => Math.round((v || 0) * 10) / 10;
+  const back = `<button class="btn sec" id="hvback" style="margin-bottom:10px">${z.back}</button>`;
+  let body = "";
+  if (!sec) {
+    const c = CTX[LANG] || CTX.ar, mn = N(D.config.custMin) || 10, x = (D.cl || {})[S.id + "|" + TD()] || [0]; let cn = N(x[0]); if (CUST && CUST.logs) cn = Math.max(cn, CUST.logs.filter(l => l.date === TD() && l.res).length);
+    const pend = cxList().length;
+    const tile = (k, d, sub, cls, badge) => `<button class="hvt ${cls || ""}" data-hv="${k}"><span class="hvi">${d[0]}</span><b>${d[1]}</b><small>${sub}</small>${badge ? `<em>${badge}</em>` : ""}</button>`;
+    const fq = fqBox();
+    body = m.head + `<div class="hvst3"><div><small>${z.rank}</small><b>${m.n && m.rank ? m.rank + ` <small>${z.of} ${m.of}</small>` : z.none}</b></div><div><small>${z.tot}</small><b>${m.n && s ? r1(s.total) : z.none}</b></div><div><small>${z.day}</small><b>${m.day ? m.day.toLocaleString("en-US") + ` <small>${z.omr}</small>` : z.none}</b></div></div>
+    <div class="hvtiles">${tile("cust", z.c, f(z.c[2], { n: cn, m: mn }), cn >= mn ? "ok" : "hot")}${tile("hv_ini", z.i, f(z.i[2], { p: s ? r1(s.pi) : 0 }))}${tile("hv_coop", z.o, f(z.o[2], { p: s ? r1(s.pc) : 0 }), "", pend ? f(z.pend, { n: pend }) : "")}${tile("hv_goal", z.g, z.g[2] + (m.streak ? ` · 🔥 ${m.streak}` : ""))}${fq ? tile("hv_fq", z.fq, z.fq[2], "wide") : ""}</div>`;
+  } else if (sec === "hv_fq") {
+    body = back + fqBox();
+  } else if (sec === "hv_ini") {
+    const list = acts().filter(a => !isCoopAct(a) && a.cat !== "book");
+    body = back + `<div class="card"><h2 style="margin:0 0 4px">${z.iniT}</h2><p class="mut" style="margin:0;line-height:1.8">${z.iniP}</p></div>${reqCard()}<button class="card ownc" data-own><span>💡</span><div><b>${t("bigOwn")}</b><small>${t("ownD")}</small></div></button><div class="card"><div class="acs">${list.map(actCard).join("")}</div></div>${logList(3)}`;
+  } else if (sec === "hv_coop") {
+    const list = acts().filter(isCoopAct);
+    body = back + `<div class="card"><h2 style="margin:0 0 4px">${z.coT}</h2><p class="mut" style="margin:0;line-height:1.8">${z.coP}</p></div>${coopBox(true)}<div class="card">${list.length ? `<div class="acs">${list.map(actCard).join("")}</div>` : `<p class="mut">${z.coE}</p>`}</div>${vacBox()}`;
+  } else {
+    body = back + m.head + CPH.crown(D, LANG, my, nameOf, { noHead: true }) + `<button class="btn sec" id="hvtgt" style="width:100%;margin:4px 0 12px">${z.tgtB}</button>` + (window.CPB ? CPB.strip(D, LANG, { my }) : "");
+  }
+  $("#app").innerHTML = hero(({ ar: "الحصاد الكبير", en: "The Big Harvest", bn: "মহা ফসল" })[LANG], "ختامها مسك", null, "none") + `<main class="wrap stagger">${body}</main>`;
+  bindShell(); bindCoopBox(); bindMissionBtns(); bindLog();
+  $$("[data-act]").forEach(b => { const a = D.actions.find(x => x.id === b.dataset.act); if (a && isCoopAct(a)) b.onclick = () => { if (b.classList.contains("off")) return toast(t("full")); openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: true, how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); }; });
+  $$("[data-hv]").forEach(b => b.onclick = () => { const k = b.dataset.hv; if (k === "cust") return goCust(); HUB = k; render(); window.scrollTo({ top: 0 }); });
+  const bk = $("#hvback"); if (bk) bk.onclick = () => { HUB = true; render(); window.scrollTo({ top: 0 }); };
+  const tg = $("#hvtgt"); if (tg) tg.onclick = () => { HUB = false; TAB = "target"; render(); window.scrollTo({ top: 0 }); };
+  if (window.CPH) CPH.crownBind($("#app"), () => render());
+}
 function render(soft) {
   if (!D) { $("#app").innerHTML = hero(t("title"), t("sub"), null, "none") + `<main class="wrap">${LOADERR ? `<div class="card" style="padding:18px;text-align:center;line-height:2"><b>⚠️ تعذّر تحميل البيانات</b><br><small dir="ltr">${CP.esc(LOADERR)}</small><br><button class="btn" onclick="try{localStorage.clear()}catch(e){};location.reload()">🔄 إعادة المحاولة</button></div>` : `<div class="skel"></div><div class="skel"></div>`}</main>`; bindShell(); return; }
   if (soft && ($("#sheet") || (["sales", "cust"].includes(TAB) && S && S.role === "sales") || !S || document.querySelector("input:focus,textarea:focus"))) return;
   dirFix();
   if (!S) return viewLanding();
   setTimeout(checkRej, 400);
-  if (HUB === "league" && LGC) { const tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG]; $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + viewCust(CP.calc(D), true); bindShell(); bindCust(); const bk = $("#lgback"); if (bk) bk.onclick = () => { LGC = false; TAB = ""; render(); window.scrollTo({ top: 0 }); }; return; }
+  if (HUB === "league" && LGC) { const tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG]; $("#app").innerHTML = hero(HVRET ? ({ ar: "الحصاد الكبير", en: "The Big Harvest", bn: "মহা ফসল" })[LANG] : tt, "ختامها مسك", null, "none") + viewCust(CP.calc(D), true); bindShell(); bindCust(); const bk = $("#lgback"); if (bk) bk.onclick = () => { LGC = false; TAB = ""; if (HVRET) { HUB = HVRET; HVRET = null; } render(); window.scrollTo({ top: 0 }); }; return; }
   if (HUB === "league") { const my = S.role === "sales" ? S.id : "", tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG];
     $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${coopBox()}${vacBox()}${cardsBox()}${contactHero()}${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;
     bindShell(); bindContactHero(); bindCoopBox(); CPL.bind($("#app"), render, c => { if (String(c).startsWith("do:")) { const a = D.actions.find(x => x.id === c.slice(3)); if (a) openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: a.cat === "coop" || /^h\d/.test(a.id), how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); return; } HUB = false; TAB = "pts"; CAT = c === "coop" ? "coop" : "all"; render(); window.scrollTo({ top: 0 }); }); return; }
+  if (HUB && HUB !== "all" && (HUB === true || HUB === "w4" || String(HUB).startsWith("hv")) && hvOn() && !(PV && PVQ.get("wk"))) return viewHv();
   if (HUB) { const hubT = { ar: ["اختر قالبك", "ختامها مسك · الأسابيع"], en: ["Choose your week", "Khitamuha Misk · Weeks"], bn: ["আপনার সপ্তাহ বেছে নিন", "খিতামুহা মিস্ক · সপ্তাহ"] }[LANG] || ["", ""];
     const nameOf = b => b["name_" + LANG] || b.name_ar, my = S.role === "sales" ? S.id : "";
     $("#app").innerHTML = hero(hubT[0], hubT[1], null, "none") + `<main class="wrap stagger">${coopBox()}${vacBox()}${cardsBox()}${contactHero()}${window.CPB ? CPB.strip(D, LANG, { my }) : ""}${CPH.tiles(LANG, D, PV ? { adminOpenW3: true, adminOpenW2: true } : {})}${HUB === "w4" ? CPH.crown(D, LANG, my, nameOf) : ""}${HUB === "all" ? CPH.harvest(D, LANG, my, nameOf) : ""}</main>`;
