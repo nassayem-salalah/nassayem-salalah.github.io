@@ -271,9 +271,9 @@
   }
   function crownBind(root, rerender) { const b = (root || document).querySelector("#hvpv"); if (b) b.onclick = () => { window.__hvPv = !window.__hvPv; rerender(); }; }
   /* ---------- أدوات الإدارة: مبادرات مقترحة، عرض التتويج، الشهادات، رسالة الترتيب ---------- */
+  const HVDROP = ["hv_nye"]; /* مبادرات أُلغيت (عرض رأس السنة): تبقى مطفأة دائماً حتى لو كانت مضافة من قبل */
   const HVSEED = [
     ["hv_back", "🔁", "out", 5, 3, "اتصال بضيف سابق ودعوته للعودة في الختام", "Called a past guest and invited them back for the finale", "পুরনো অতিথিকে কল করে সমাপনীতে ফিরে আসার আমন্ত্রণ", "أرفق لقطة المحادثة أو سجل الاتصال", "Attach the chat or call log screenshot", "চ্যাট বা কল লগের স্ক্রিনশট দিন"],
-    ["hv_nye", "🎆", "mkt", 4, 2, "نشر عرض ليلة رأس السنة للفرع (حالة، قروب، صفحة)", "Posted the branch New Year's Eve offer (status, group, page)", "শাখার নববর্ষের রাতের অফার পোস্ট (স্ট্যাটাস, গ্রুপ, পেজ)", "أرفق لقطة المنشور بتاريخ اليوم", "Attach a screenshot of today's post", "আজকের পোস্টের স্ক্রিনশট দিন"],
     ["hv_ext", "⏳", "guest", 6, 2, "تمديد إقامة ضيف حالي", "Extended a current guest's stay", "বর্তমান অতিথির থাকা বাড়ানো", "أرفق العقد أو الحجز قبل التمديد وبعده", "Attach the booking before and after the extension", "বাড়ানোর আগে ও পরের বুকিং দিন"],
     ["hv_ref", "🤝", "coop", 7, 2, "ترشيح ضيف لفرع آخر وتم حجزه", "Referred a guest to another branch and they booked", "অন্য শাখায় অতিথি পাঠানো ও বুকিং হয়েছে", "اختر الفرع، وأرفق الحجز في الفرع الآخر واسم الضيف", "Pick the branch and attach the booking there and the guest's name", "শাখা বেছে নিন, ওই শাখার বুকিং ও অতিথির নাম দিন"],
     ["hv_rev5", "⭐", "guest", 5, 2, "تقييم 5 نجوم جديد باسم الفرع (جوجل أو بوكينج)", "New 5-star review for the branch (Google or Booking)", "শাখার জন্য নতুন ৫ তারকা রিভিউ (গুগল বা বুকিং)", "أرفق لقطة التقييم بتاريخ اليوم", "Attach a screenshot of today's review", "আজকের রিভিউয়ের স্ক্রিনশট দিন"],
@@ -374,7 +374,7 @@
   function hvAdmin(ctx) {
     const nameOf = b => b.name_ar;
     const draw = () => {
-      const D = ctx.getD(); if (!D) return; injectHv(); const on = hvOpen(D), have = (D.actions || []).filter(a => /^hv_/.test(a.id)), diff = (s, a) => ["cat", "pts", "cap", "ar", "ic"].some(k => String(s[k]) !== String(a[k])), miss = HVSEED.filter(s => { const a = have.find(z => z.id === s.id); return !a || diff(s, a); });
+      const D = ctx.getD(); if (!D) return; injectHv(); const on = hvOpen(D), have = (D.actions || []).filter(a => /^hv_/.test(a.id)), diff = (s, a) => ["cat", "pts", "cap", "ar", "ic"].some(k => String(s[k]) !== String(a[k])), miss = HVSEED.filter(s => { const a = have.find(z => z.id === s.id); return !a || diff(s, a); }).concat(have.filter(a => HVDROP.includes(a.id) && String(a.active) !== "0").map(a => Object.assign({}, a, { drop: 1 })));
       const B = (id, t, s, cls) => `<button id="${id}" class="${cls || ""}"><b>${t}</b><small>${s}</small></button>`;
       const plan = [["قبل 21 ديسمبر", "أضف مبادرات الحصاد، وراجع الترتيب بالمعاينة، وجهّز رسالة الإعلان."], ["21 ديسمبر", "اضغط «فتح الحصاد للموظفين» وأعلنه في مجموعة الفريق. المبادرات تُفعَّل تلقائياً مع الفتح."], ["كل صباح", "حدّث الإيراد من نت سويت، واعتمد المبادرات المعلّقة، ثم أطلق نتائج أمس من تبويب الدوري، وانسخ الترتيب لمجموعة واتساب."], ["30 ديسمبر", "مراجعة أخيرة للأرقام والاعتراضات قبل الختام."], ["31 ديسمبر", "عرض التتويج على الشاشة الكبيرة، وطباعة شهادات أفضل 3 وتوقيعها."]];
       document.getElementById("app").innerHTML = ctx.hero("الحصاد الكبير") + `<main class="wrap"><p><button class="btn sec sm" id="w4b">↩ القوالب</button></p>
@@ -390,13 +390,13 @@
         const to = !on; if (!confirm(to ? "فتح الحصاد للموظفين الآن؟" : "قفل الحصاد عن الموظفين؟")) return;
         const row = (D.actions || []).find(a => a.id === "lgcfg"), g = CP.lgCfg(D); g.hv = to ? 1 : 0; g.log = (g.log || []).concat([{ t: new Date().toISOString(), a: (to ? "open " : "close ") + "harvest", by: "الإدارة" }]).slice(-20);
         const r = await ctx.A("upsert", { table: "Actions", row: Object.assign({}, row, { ar: JSON.stringify(g) }) });
-        for (const a of (D.actions || []).filter(z => /^hv_/.test(z.id))) await ctx.A("upsert", { table: "Actions", row: Object.assign({}, a, { active: to ? 1 : 0 }) });
+        for (const a of (D.actions || []).filter(z => /^hv_/.test(z.id))) await ctx.A("upsert", { table: "Actions", row: Object.assign({}, a, { active: to && !HVDROP.includes(a.id) ? 1 : 0 }) });
         ctx.toast(r && r.ok ? (to ? "فُتح الحصاد 🚀" : "قُفل الحصاد") : "تعذّر الحفظ"); await ctx.refresh(); draw();
       };
       document.getElementById("hvseed").onclick = async () => {
         if (!miss.length) return ctx.toast("المبادرات موجودة، وتُدار من تبويب المبادرات");
         if (!confirm(`إضافة أو تحديث ${miss.length} من مبادرات الحصاد؟\n${miss.map(s => (s.cat === "coop" ? "🤝 " : "📣 ") + s.ic + " " + s.ar + " (+" + s.pts + ")").join("\n")}\n\n${on ? "الحصاد مفتوح، فستظهر للموظفين فوراً." : "تبقى مخفية حتى تفتح الحصاد."}`)) return;
-        let ok = 0; for (const s of miss) { const r = await ctx.A("upsert", { table: "Actions", row: Object.assign({}, s, { active: on ? 1 : 0 }) }); if (r && r.ok) ok++; } /* hv_post القديمة إن وُجدت تبقى كما هي، وتُحسب «عزز المبيعات» */
+        let ok = 0; for (const s of miss) { const r = await ctx.A("upsert", { table: "Actions", row: (({ drop, ...x }) => Object.assign(x, { active: on && !drop ? 1 : 0 }))(s) }); if (r && r.ok) ok++; } /* hv_post القديمة إن وُجدت تبقى كما هي، وتُحسب «عزز المبيعات» */
         ctx.toast(ok === miss.length ? "مبادرات الحصاد جاهزة ✅" : `أُضيف ${ok} من ${miss.length}`); await ctx.refresh(); draw();
       };
       document.getElementById("hvcer").onclick = () => ceremony(ctx.getD(), nameOf);
