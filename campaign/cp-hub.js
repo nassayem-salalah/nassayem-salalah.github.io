@@ -233,15 +233,26 @@
 .hvpl{display:grid;gap:6px}.hvpl div{display:grid;grid-template-columns:28px 1fr 70px 56px 54px 1.2fr;gap:6px;align-items:center;font-size:12.5px;padding:7px 8px;border-radius:12px;background:#fffaf0}.hvpl div.hh{background:none;color:#86683a;font-weight:700;font-size:11.5px}
 @media(max-width:560px){.hvwho{grid-template-columns:1fr}.hvpl div{grid-template-columns:22px 1fr 56px 44px 40px;}.hvpl div span:last-child{grid-column:2/-1}}`;
   function injectHv() { if (document.getElementById("cphvcss")) return; const s = document.createElement("style"); s.id = "cphvcss"; s.textContent = HCSS; document.head.appendChild(s); }
+  /* رأس الحصاد الذهبي: المرحلة والعد التنازلي للحفل وسطر اليوم */
+  function hvHead(lang) {
+    injectHv(); const x = HT[lang] || HT.ar, td = CP.today(), total = CP.range(HV.from, HV.to).length, el = td < HV.from ? 0 : Math.min(total, dDiff(HV.from, td) + 1);
+    const stage = td < HV.from ? fill(x.startsIn, { n: dW(dDiff(td, HV.from), lang) }) : td > HV.to ? x.ended : fill(x.dayN, { a: el, b: total });
+    const cer = td > HV.cer ? "" : `<span>${x.cer} · ${td === HV.cer ? x.cerToday : fill(x.cerIn, { n: dW(dDiff(td, HV.cer), lang) })}</span>`;
+    return `<div class="card hcrown hvh"><h2>🏆 ${x.t}</h2><div class="hvs">${x.sub}</div><p>${x.msg}</p><div class="hvchips"><span>${stage}</span>${cer}</div>${el && td <= HV.to && x.daily ? `<div class="hvday">💬 ${x.daily[el - 1]}</div>` : ""}<div class="hvprog"><i style="width:${Math.round(el / total * 100)}%"></i></div></div>`;
+  }
+  /* ملخص صغير لصفحة الفرع الرئيسية في الحصاد (الأيام المُطلقة فقط) */
+  function hvMini(D, lang, myId) {
+    const r = hvCompute(D, false, !!window.__hvPv), mi = r.rows.findIndex(z => z.id === myId), s = r.rows[mi] || null;
+    let k = 0; if (s) for (let j = r.n - 1; j >= 0 && s.hitd.includes(r.days[j]); j--) k++;
+    return { head: hvHead(lang), s, rank: mi + 1, of: r.rows.length, n: r.n, day: s && !s.nostro && s.tgt > 0 ? Math.ceil(s.tgt / r.tot) : 0, streak: k };
+  }
   function crown(D, lang, myId, nameOf, o) {
     inject(); injectHv(); o = o || {}; const x = HT[lang] || HT.ar, adm = !!o.adm, pv = !!window.__hvPv, td = CP.today();
     if (!adm && !hvOpen(D)) return `<div class="card hcrown"><h2>🔒 ${x.lockedT}</h2><p style="white-space:pre-line;line-height:1.9">${x.lockedP}</p></div>`;
     const r = hvCompute(D, adm, pv), nm = id => { const b = (D.branches || []).find(z => z.id === id) || {}; return esc(nameOf ? nameOf(b) : (b["name_" + lang] || b.name_ar || id)); }, med = ["🥇", "🥈", "🥉"], f = r1, pc = v => Math.round(v * 100) + "%";
     /* الرأس: المدة والعد التنازلي للحفل */
-    const total = CP.range(HV.from, HV.to).length, el = td < HV.from ? 0 : Math.min(total, dDiff(HV.from, td) + 1);
-    const stage = td < HV.from ? fill(x.startsIn, { n: dW(dDiff(td, HV.from), lang) }) : td > HV.to ? x.ended : fill(x.dayN, { a: el, b: total });
-    const cer = td > HV.cer ? "" : `<span>${x.cer} · ${td === HV.cer ? x.cerToday : fill(x.cerIn, { n: dW(dDiff(td, HV.cer), lang) })}</span>`;
-    const head = `<div class="card hcrown hvh"><h2>🏆 ${x.t}</h2><div class="hvs">${x.sub}</div><p>${x.msg}</p><div class="hvchips"><span>${stage}</span>${cer}</div>${el && td <= HV.to && x.daily ? `<div class="hvday">💬 ${x.daily[el - 1]}</div>` : ""}<div class="hvprog"><i style="width:${Math.round(el / total * 100)}%"></i></div></div>`;
+    const head = o.noHead ? "" : hvHead(lang);
+    const pvb0 = "";
     const pvb = adm ? `<div style="margin:10px 0"><button class="btn sec sm" id="hvpv">${pv ? x.pvOff : x.pvOn}</button>${pv ? ` <span class="mut" style="font-size:12px">${x.pv}</span>` : ""}</div>` : "";
     /* بطاقة فرعك + تحدي اليوم */
     let mine = ""; const mi = r.rows.findIndex(s => s.id === myId);
@@ -417,5 +428,5 @@
       return `<div style="overflow-x:auto"><table class="hvt"><tr><th>${x.br}</th>${x.wk.map(w => `<th>${w}</th>`).join("")}<th>${x.tot}</th></tr>${rs.map(r => `<tr class="${r.b.id === myId ? "me" : ""}"><td>${nm(r.b)}</td>${r.vals.map((v, i) => `<td>${cell(v, i)}</td>`).join("")}<td><b>${f(r.tot)}</b></td></tr>`).join("")}<tr class="tt"><td>${x.tot}</td>${colT.map((v, i) => `<td>${cell(v, i)}</td>`).join("")}<td>${f(colT.reduce((a, c) => a + c, 0))}</td></tr></table></div>`; };
     return `<div class="card"><h2>${x.pts}</h2>${table("p")}</div><div class="card"><h2>${x.rev}</h2>${table("r")}<p class="mut" style="margin:8px 0 0;font-size:12px">${x.hint}</p></div>`;
   }
-  window.CPH = { tiles, bind, harvest, crown, crownBind, hvOpen, hvCompute, hvRoute, hvText, hvMorning, hvGoal, hvAdmin, ceremony, certificates, HVSEED, modal, w3open, WEEKS };
+  window.CPH = { tiles, bind, harvest, crown, crownBind, hvOpen, hvCompute, hvRoute, hvText, hvMorning, hvGoal, hvAdmin, hvMini, hvHead, ceremony, certificates, HVSEED, modal, w3open, WEEKS };
 })();
