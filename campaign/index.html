@@ -23,6 +23,7 @@
 .hvt[data-hv=hv_ini]{background:linear-gradient(155deg,#5c3d07 0%,#8a5d0f 45%,#d9a52c 100%);box-shadow:0 12px 26px rgba(138,93,15,.3),inset 0 1px 0 rgba(255,255,255,.2)}
 .hvt[data-hv=hv_coop]{background:linear-gradient(155deg,#0f3d52 0%,#17708a 55%,#22a3b5 100%);box-shadow:0 12px 26px rgba(15,61,82,.28),inset 0 1px 0 rgba(255,255,255,.18)}
 .hvt[data-hv=hv_goal]{background:linear-gradient(155deg,#2e2003 0%,#155e5c 60%,#1b8a4c 100%);box-shadow:0 12px 26px rgba(21,94,92,.3),inset 0 1px 0 rgba(255,255,255,.18)}
+.hvnew{border:2px solid #e3bd5a;background:linear-gradient(180deg,#fffaf0,#fff)}.hvnh{font-size:14.5px;margin:12px 0 6px;color:#5b3c06}
 .hvt.wide{grid-column:1/-1;min-height:96px;background:linear-gradient(135deg,#3a2405 0%,#8a5d0f 50%,#f2c14e 100%)}
 .hvt.hot{background:linear-gradient(155deg,#7a1a14 0%,#b3261e 50%,#e8590c 100%);animation:ctp 2.2s ease-in-out infinite}
 .hvt em{position:absolute;top:10px;inset-inline-end:10px;background:#ffe9a8;color:#5b3c06;border-radius:99px;padding:3px 9px;font-size:11px;font-style:normal;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.15)}
@@ -61,7 +62,7 @@
 })();
 </script>
 <script src="cp-core.js?v=30"></script>
-<script src="cp-hub.js?v=22"></script>
+<script src="cp-hub.js?v=23"></script>
 <script src="cp-league.js?v=36"></script>
 <script src="cp-brand.js?v=1"></script>
 <script src="cp-fouad.js?v=3"></script>
@@ -975,19 +976,19 @@ const HVZ = {
     o: ["🤝", "التعاون", "عزز التعاون مع فرع آخر · نقاطك {p}"], g: ["🎯", "مراقبة الهدف اليومي", "هدفك اليوم، أداؤك، الترتيب، والسياسات"], fq: ["⭐", "تحدي فؤاد · الحصيلة", "مهمة اليوم، الرهان، ومبادرات الحصيلة الخاصة"],
     pend: "{n} بانتظار اعتمادكم", iniT: "📣 المبادرات: عزز المبيعات", iniP: "مبادرات لفرعك. تتكرر في اليوم، وكل مرة بإثباتها، ولا تُحسب إلا بعد اعتماد الإدارة. الحجوزات لا تدخل هنا لأنها محسوبة في الإيراد.",
     coT: "🤝 التعاون: عزز التعاون", coP: "ساعد فرعاً آخر: حوّل له ضيفاً أو سانده. الفرع اللي استلم المساعدة يعتمدها. مساعدة الحصيلة أو الوادي تُحسب ×2.", coE: "لا توجد مبادرات تعاون مفعّلة الآن.",
-    tgtB: "📊 هدف الشهر بالتفصيل", logT: "سجلّك" },
+    tgtB: "📊 هدف الشهر بالتفصيل", logT: "سجلّك", newT: "✨ مبادرات جديدة وتعاون جديد", newP: "أفكار جديدة للحصاد، كلها بإثبات وهدفها حجز حقيقي.", newS: "📣 مبادرات جديدة", newC: "🤝 تعاون جديد", oldT: "📣 المبادرات الأساسية" },
   en: { back: "← Back to the Harvest", rank: "Your rank", tot: "Your total", day: "Today's target", omr: "OMR", streak: "Target days in a row", of: "of", none: "—",
     c: ["📲", "Contact past guests", "Call and message your past guests · {n} of {m} today"], i: ["📣", "Initiatives", "Boost sales for your branch · your points {p}"],
     o: ["🤝", "Cooperation", "Boost cooperation with another branch · your points {p}"], g: ["🎯", "Daily target tracker", "Today's target, your performance, ranking and rules"], fq: ["⭐", "Fouad's challenge · Hasila", "Today's mission, the target and Hasila's own initiatives"],
     pend: "{n} waiting for your confirmation", iniT: "📣 Initiatives: boost sales", iniP: "Initiatives for your branch. Repeat them in a day, each with proof; they count only after management approval. Bookings don't count here because they are in revenue.",
     coT: "🤝 Cooperation: boost cooperation", coP: "Help another branch: refer a guest or lend a hand. The branch that got the help confirms it. Help to Hasila or Wadi counts ×2.", coE: "No cooperation initiatives are active right now.",
-    tgtB: "📊 Monthly target in detail", logT: "Your log" },
+    tgtB: "📊 Monthly target in detail", logT: "Your log", newT: "✨ New initiatives and new cooperation", newP: "New Harvest ideas, all with proof and aimed at real bookings.", newS: "📣 New initiatives", newC: "🤝 New cooperation", oldT: "📣 Core initiatives" },
   bn: { back: "← মহা ফসলে ফিরুন", rank: "আপনার র‍্যাঙ্ক", tot: "আপনার মোট", day: "আজকের লক্ষ্য", omr: "OMR", streak: "টানা লক্ষ্যের দিন", of: "/", none: "—",
     c: ["📲", "পুরনো অতিথিদের সাথে যোগাযোগ", "পুরনো অতিথিদের কল ও মেসেজ · আজ {n}/{m}"], i: ["📣", "উদ্যোগ", "নিজের শাখার বিক্রি বাড়াও · পয়েন্ট {p}"],
     o: ["🤝", "সহযোগিতা", "অন্য শাখার সাথে সহযোগিতা · পয়েন্ট {p}"], g: ["🎯", "দৈনিক লক্ষ্য পর্যবেক্ষণ", "আজকের লক্ষ্য, পারফরম্যান্স, র‍্যাঙ্ক ও নিয়ম"], fq: ["⭐", "ফুয়াদের চ্যালেঞ্জ · আল-হাসিলা", "আজকের মিশন, লক্ষ্য ও হাসিলার নিজস্ব উদ্যোগ"],
     pend: "{n} টি আপনার নিশ্চিতকরণের অপেক্ষায়", iniT: "📣 উদ্যোগ: বিক্রি বাড়াও", iniP: "নিজের শাখার উদ্যোগ। দিনে একাধিকবার, প্রতিবার প্রমাণসহ; শুধু অনুমোদনের পর গণ্য। বুকিং এখানে গণ্য নয় কারণ তা আয়ে আছে।",
     coT: "🤝 সহযোগিতা বাড়াও", coP: "অন্য শাখাকে সাহায্য করুন: অতিথি পাঠান বা সহায়তা করুন। যে শাখা সাহায্য পেল সে নিশ্চিত করে। আল-হাসিলা বা আল-ওয়াদিকে সাহায্য ×২।", coE: "এখন কোনো সহযোগিতা উদ্যোগ চালু নেই।",
-    tgtB: "📊 মাসিক লক্ষ্য বিস্তারিত", logT: "আপনার লগ" }
+    tgtB: "📊 মাসিক লক্ষ্য বিস্তারিত", logT: "আপনার লগ", newT: "✨ নতুন উদ্যোগ ও নতুন সহযোগিতা", newP: "মহা ফসলের নতুন আইডিয়া, সবই প্রমাণসহ, লক্ষ্য আসল বুকিং।", newS: "📣 নতুন উদ্যোগ", newC: "🤝 নতুন সহযোগিতা", oldT: "📣 মূল উদ্যোগ" }
 };
 const isCoopAct = a => (CPL.COOP_IDS || []).includes(a.id) || a.cat === "coop";
 function viewHv() {
@@ -1005,8 +1006,9 @@ function viewHv() {
   } else if (sec === "hv_fq") {
     body = back + fqBox();
   } else if (sec === "hv_ini") {
-    const list = acts().filter(a => !isCoopAct(a) && a.cat !== "book");
-    body = back + `<div class="card"><h2 style="margin:0 0 4px">${z.iniT}</h2><p class="mut" style="margin:0;line-height:1.8">${z.iniP}</p></div>${reqCard()}<button class="card ownc" data-own><span>💡</span><div><b>${t("bigOwn")}</b><small>${t("ownD")}</small></div></button><div class="card"><div class="acs">${list.map(actCard).join("")}</div></div>${logList(3)}`;
+    const isNew = a => /^h[vn]_/.test(a.id), list = acts().filter(a => !isCoopAct(a) && a.cat !== "book" && !isNew(a)), nw = acts().filter(a => isNew(a) && a.cat !== "book"), nS = nw.filter(a => !isCoopAct(a)), nC = nw.filter(isCoopAct);
+    const newBox = nw.length ? `<div class="card hvnew"><h2 style="margin:0 0 4px">${z.newT}</h2><p class="mut" style="margin:0 0 8px;line-height:1.8">${z.newP}</p>${nS.length ? `<h3 class="hvnh">${z.newS}</h3><div class="acs">${nS.map(actCard).join("")}</div>` : ""}${nC.length ? `<h3 class="hvnh">${z.newC}</h3><div class="acs">${nC.map(actCard).join("")}</div>` : ""}</div>` : "";
+    body = back + `<div class="card"><h2 style="margin:0 0 4px">${z.iniT}</h2><p class="mut" style="margin:0;line-height:1.8">${z.iniP}</p></div>${newBox}${reqCard()}<button class="card ownc" data-own><span>💡</span><div><b>${t("bigOwn")}</b><small>${t("ownD")}</small></div></button><div class="card"><h3 class="hvnh" style="margin-top:0">${z.oldT}</h3><div class="acs">${list.map(actCard).join("")}</div></div>${logList(3)}`;
   } else if (sec === "hv_coop") {
     const list = acts().filter(isCoopAct);
     body = back + `<div class="card"><h2 style="margin:0 0 4px">${z.coT}</h2><p class="mut" style="margin:0;line-height:1.8">${z.coP}</p></div>${coopBox(true)}<div class="card">${list.length ? `<div class="acs">${list.map(actCard).join("")}</div>` : `<p class="mut">${z.coE}</p>`}</div>${vacBox()}`;
