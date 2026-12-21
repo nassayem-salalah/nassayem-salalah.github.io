@@ -76,13 +76,13 @@ html,body{margin:0;height:100%;background:#05153a;overflow:hidden;font-family:'T
 .kp{padding:44px;text-align:center}
 .kp .v{font-size:130px;font-weight:900;line-height:1;color:#F5B301}
 .kp .l{font-size:30px;color:#DCE6F8;margin-top:12px}
-.chip{display:inline-block;margin-top:26px;padding:10px 26px;border-radius:99px;background:rgba(47,208,232,.2);border:1px solid #2FD0E8;font-size:32px;font-weight:800;color:#7FE6F5}
+.chip{unicode-bidi:isolate;display:inline-block;margin-top:26px;padding:10px 26px;border-radius:99px;background:rgba(47,208,232,.2);border:1px solid #2FD0E8;font-size:32px;font-weight:800;color:#7FE6F5}
 .br{display:grid;grid-template-columns:230px 1fr 150px 130px;align-items:center;height:84px;font-size:32px;font-weight:700;gap:18px}
 .trk{height:30px;border-radius:15px;background:rgba(255,255,255,.12);overflow:hidden}
 .bf{height:100%;width:0;border-radius:15px;background:linear-gradient(90deg,#2FD0E8,#1C8FB0)}
 .on .bf{width:var(--w);transition:width 1.4s cubic-bezier(.2,.8,.2,1) calc(var(--i)*110ms + .5s)}
 .bf.lo{background:linear-gradient(90deg,#F5B301,#FFD666)}
-.dl{font-size:28px;text-align:center;font-weight:800}
+.dl{font-size:28px;text-align:center;font-weight:800;direction:ltr;unicode-bidi:isolate}
 .up{color:#7FE6A1}.dn{color:#FFB38A}
 .ft{position:absolute;bottom:34px;right:120px;font-size:22px;color:#9FB6DC}
 /* month */
@@ -108,7 +108,7 @@ html,body{margin:0;height:100%;background:#05153a;overflow:hidden;font-family:'T
 .cd.hl{border:2px solid #F5B301;background:linear-gradient(180deg,rgba(245,179,1,.22),rgba(245,179,1,.06))}
 .cd.hl .v{color:#F5B301}
 .tot{background:linear-gradient(90deg,#F5B301,#FFD666);color:#0B2A5B;text-align:center;padding:26px 30px}
-.tot b{font-size:56px;font-weight:900}.tot span{font-size:30px;font-weight:700}
+.tot b{font-size:64px;font-weight:900}.tot b span{font-size:inherit}.tot>span{font-size:30px;font-weight:700}
 /* close */
 .pt{display:flex;align-items:center;gap:34px;margin-bottom:20px;padding:22px 36px}
 .pt .no{width:76px;height:76px;border-radius:50%;background:#F5B301;color:#0B2A5B;font-size:48px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
