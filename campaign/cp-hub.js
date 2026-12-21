@@ -282,6 +282,64 @@
   }
   function crownBind(root, rerender) { const b = (root || document).querySelector("#hvpv"); if (b) b.onclick = () => { window.__hvPv = !window.__hvPv; rerender(); }; }
   /* ---------- أدوات الإدارة: مبادرات مقترحة، عرض التتويج، الشهادات، رسالة الترتيب ---------- */
+
+  /* ✨ مبادرات جديدة وتعاون جديد (بطلب علي 21 ديسمبر): كلها بإثبات، والهدف حجز حقيقي. تُحسب بقواعد الدوري نفسها */
+  const HNSEED = [
+    ["hn_gold", "🕑", "mkt", 8, 1, "الساعة الذهبية: عرض لساعتين في حالة واتساب وجاب حجزاً", "Golden hour: a 2-hour WhatsApp status offer that brought a booking", "গোল্ডেন আওয়ার: ২ ঘণ্টার স্ট্যাটাস অফার থেকে বুকিং", "أرفق لقطة الحالة ووقتها، والحجز الذي جاء منها", "Attach the status with its time and the booking it brought", "স্ট্যাটাসের স্ক্রিনশট ও সময়, আর সেই বুকিং দিন"],
+    ["hn_friend", "👫", "guest", 8, 2, "ضيف يجيب ضيف: ضيف حالي رشّح صديقاً وحجز", "Guest brings a guest: a current guest referred a friend who booked", "অতিথি আনে অতিথি: বর্তমান অতিথির বন্ধু বুক করেছে", "أرفق حجز الصديق واسم الضيف الذي رشّحه", "Attach the friend's booking and the referring guest's name", "বন্ধুর বুকিং ও সুপারিশকারী অতিথির নাম দিন"],
+    ["hn_day", "🎬", "mkt", 5, 1, "شقة اليوم: فيديو قصير لشقة فاضية في قروبات صلالة وجاب استفساراً", "Flat of the day: a short video of a free flat in Salalah groups that brought an inquiry", "আজকের ফ্ল্যাট: খালি ফ্ল্যাটের ছোট ভিডিও, জিজ্ঞাসা এসেছে", "أرفق لقطة المنشور ولقطة الاستفسار الذي جاء منه", "Attach the post and the inquiry it brought", "পোস্ট ও আসা জিজ্ঞাসার স্ক্রিনশট দিন"],
+    ["hn_corpw", "🏢", "b2b", 6, 1, "شركة الأسبوع: تبنّي شركة قريبة وإرسال عرض شهري لها", "Company of the week: adopt a nearby company and send it a monthly offer", "সপ্তাহের কোম্পানি: কাছের কোম্পানিকে মাসিক অফার", "أرفق العرض المرسل واسم الشركة والمسؤول", "Attach the offer sent and the company and contact name", "পাঠানো অফার ও কোম্পানি/দায়িত্বশীলের নাম দিন"],
+    ["hn_month", "🗓️", "out", 8, 2, "تحويل ضيف يومي إلى إقامة أسبوعية أو شهرية", "Turned a daily guest into a weekly or monthly stay", "দৈনিক অতিথিকে সাপ্তাহিক বা মাসিক থাকায় রূপান্তর", "أرفق العقد قبل التحويل وبعده", "Attach the contract before and after", "আগের ও পরের চুক্তি দিন"],
+    ["hn_jan", "📅", "out", 8, 2, "حجز مؤكد لشهر يناير", "Confirmed booking for January", "জানুয়ারির নিশ্চিত বুকিং", "أرفق الحجز المؤكد وتاريخ الوصول في يناير", "Attach the confirmed booking with its January arrival date", "জানুয়ারির আগমন তারিখসহ নিশ্চিত বুকিং দিন"],
+    ["hn_lost", "↩️", "out", 6, 2, "استرجاع استفسار ضاع: مستفسر لم يحجز خلال 7 أيام، تابعته وحجز", "Won back a lost inquiry: someone who didn't book in 7 days, followed up and booked", "হারানো জিজ্ঞাসা ফেরানো: ৭ দিনে বুক করেননি, ফলো-আপে বুক করেছেন", "أرفق المحادثة القديمة والحجز الجديد", "Attach the old chat and the new booking", "পুরনো চ্যাট ও নতুন বুকিং দিন"],
+    ["hn_walk", "🚶", "b2b", 5, 2, "نزول ميداني لمحل أو ورشة قريبة بعرض مكتوب ورجعت برقم مسؤول", "Field visit to a nearby shop or workshop with a written offer, came back with a contact", "কাছের দোকান/ওয়ার্কশপে লিখিত অফার নিয়ে, দায়িত্বশীলের নম্বর এনেছেন", "أرفق صورة من الزيارة واسم المكان ورقم المسؤول", "Attach a photo of the visit, the place name and the contact", "ভিজিটের ছবি, জায়গার নাম ও নম্বর দিন"],
+    ["hn_family", "👨‍👩‍👧", "mkt", 5, 1, "عرض العائلات (شقة غرفتين) منشور في قروبات العائلات وجاب استفساراً", "Family offer (2-bedroom) posted in family groups that brought an inquiry", "পরিবারের অফার (২ বেডরুম) পোস্ট, জিজ্ঞাসা এসেছে", "أرفق لقطة المنشور والاستفسار", "Attach the post and the inquiry", "পোস্ট ও জিজ্ঞাসার স্ক্রিনশট দিন"],
+    ["hn_wa", "📲", "out", 4, 1, "قائمة بث واتساب لـ30 ضيفاً سابقاً بعرض اليوم", "WhatsApp broadcast of today's offer to 30 past guests", "৩০ জন পুরনো অতিথিকে আজকের অফার ব্রডকাস্ট", "أرفق لقطة قائمة البث وعدد المستلمين", "Attach the broadcast list and number of recipients", "ব্রডকাস্ট তালিকা ও প্রাপকের সংখ্যা দিন"],
+    ["hn_price", "🏷️", "out", 5, 2, "مستفسر قارن بفندق، أقنعته بالشقة وحجز", "An inquirer compared us with a hotel; you convinced them and they booked", "হোটেলের সাথে তুলনা করছিলেন, বুঝিয়ে বুকিং করিয়েছেন", "أرفق المحادثة والحجز", "Attach the chat and the booking", "চ্যাট ও বুকিং দিন"],
+    ["hn_early", "🌅", "out", 4, 1, "الرد على كل استفسارات الليل قبل 9 صباحاً", "Answered all overnight inquiries before 9 AM", "সকাল ৯টার আগে রাতের সব জিজ্ঞাসার উত্তর", "أرفق لقطات الردود وأوقاتها", "Attach the replies with their times", "উত্তরগুলোর স্ক্রিনশট ও সময় দিন"],
+    ["hn_twin", "👯", "coop", 6, 1, "الفرع التوأم: حوّلت حجزاً لفرعك التوأم هذا الأسبوع", "Twin branch: referred a booking to your twin branch this week", "যমজ শাখা: এই সপ্তাহে যমজ শাখায় বুকিং পাঠিয়েছেন", "اختر الفرع، وأرفق الحجز في الفرع الآخر", "Pick the branch and attach the booking there", "শাখা বেছে নিন, ওই শাখার বুকিং দিন"],
+    ["hn_sos", "🆘", "coop", 8, 2, "نداء النجدة: أول فرع يحوّل حجزاً لفرع أطلق نداء شواغر", "SOS: first branch to send a booking to a branch that called for help", "জরুরি ডাক: খালি শাখায় প্রথম বুকিং পাঠানো", "اختر الفرع، وأرفق النداء والحجز", "Pick the branch and attach the call and the booking", "শাখা বেছে নিন, ডাক ও বুকিং দিন"],
+    ["hn_keep", "🛟", "coop", 6, 3, "ما نخسر ضيف: ضيف ما لقى شقة عندك، حوّلته لفرع ثاني وحجز", "Don't lose a guest: no flat for them here, sent to another branch and they booked", "অতিথি হারাব না: এখানে ফ্ল্যাট নেই, অন্য শাখায় বুক", "اختر الفرع، وأرفق الحجز في الفرع الآخر", "Pick the branch and attach the booking there", "শাখা বেছে নিন, ওই শাখার বুকিং দিন"],
+    ["hn_visit", "🧠", "coop", 4, 1, "زيارة فكرة: زرت فرعاً آخر ساعة وطبّقت فكرة منه", "Idea visit: spent an hour at another branch and applied an idea from it", "আইডিয়া ভিজিট: অন্য শাখায় এক ঘণ্টা, একটি আইডিয়া প্রয়োগ", "اختر الفرع، وأرفق صورة من الزيارة والفكرة المطبقة", "Pick the branch and attach a photo and the idea applied", "শাখা বেছে নিন, ছবি ও প্রয়োগ করা আইডিয়া দিন"],
+    ["hn_cover", "🔁", "coop", 5, 1, "تغطية استقبال فرع آخر وقت الزحمة", "Covered another branch's reception at a busy time", "ব্যস্ত সময়ে অন্য শাখার রিসেপশন কভার", "اختر الفرع، وأرفق صورة ووقت التغطية", "Pick the branch and attach a photo and the time", "শাখা বেছে নিন, ছবি ও সময় দিন"],
+    ["hn_photo", "📷", "coop", 4, 1, "تصوير شقق فرع آخر وإرسال الصور له", "Photographed another branch's flats and sent them the photos", "অন্য শাখার ফ্ল্যাটের ছবি তুলে পাঠানো", "اختر الفرع، وأرفق الصور", "Pick the branch and attach the photos", "শাখা বেছে নিন, ছবিগুলো দিন"],
+    ["hn_lead", "📞", "coop", 5, 2, "إرسال رقم مستفسر مهتم لفرع آخر يناسبه السعر أو الموقع", "Passed an interested inquirer to another branch that fits their budget or area", "আগ্রহী জিজ্ঞাসাকারীকে উপযুক্ত অন্য শাখায় পাঠানো", "اختر الفرع، وأرفق لقطة المحادثة", "Pick the branch and attach the chat", "শাখা বেছে নিন, চ্যাট দিন"],
+    ["hn_joint", "🤝", "coop", 6, 1, "عرض مشترك مع فرع آخر لشركة واحدة (سكن موظفين في فرعين)", "Joint offer with another branch for one company (staff housing in two branches)", "অন্য শাখার সাথে এক কোম্পানির জন্য যৌথ অফার", "اختر الفرع، وأرفق العرض واسم الشركة", "Pick the branch and attach the offer and company name", "শাখা বেছে নিন, অফার ও কোম্পানির নাম দিন"]
+  ].map((a, i) => ({ id: a[0], ic: a[1], cat: a[2], pts: a[3], cap: a[4], proof: "img", ar: a[5], en: a[6], bn: a[7], hint: a[8], hint_en: a[9], hint_bn: a[10], order: 950 + i, active: 1 }));
+  const HVGOAL = 60, HVKEEP = ["h9"]; /* «استلمنا مساعدة» تبقى دائماً */
+  /* استخدام كل مبادرة منذ بداية الحملة (المرسلة والمعتمدة، بلا الملغاة والمرفوضة) */
+  function hvUsage(D) { const u = {}; (D.entries || []).forEach(e => { if (!e.refId || e.status === "void" || e.status === "rejected" || String(e.date) < "2026-12-01") return; const o = u[e.refId] = u[e.refId] || { n: 0, ok: 0 }; o.n++; if (e.status === "ok") o.ok++; }); return u; }
+  function hvTidyPlan(D) {
+    const on = a => String(a.active) !== "0", sysx = a => CPL.SYS(a.id) || a.id === "lgcfg" || a.cat === "auto" || a.cat === "book" || /^h[vn]_/.test(a.id);
+    const fixedHv = HVSEED.filter(x => !HVDROP.includes(x.id)).length, fixed = fixedHv + HNSEED.length, keepN = Math.max(0, HVGOAL - fixed), u = hvUsage(D);
+    const pool = (D.actions || []).filter(a => on(a) && !sysx(a)).map(a => Object.assign({ use: (u[a.id] || {}).n || 0, ok: (u[a.id] || {}).ok || 0 }, a));
+    pool.sort((a, b) => (HVKEEP.includes(b.id) - HVKEEP.includes(a.id)) || b.use - a.use || b.ok - a.ok || (Number(a.order) || 0) - (Number(b.order) || 0));
+    const keep = pool.slice(0, keepN).map(a => a.id), off = pool.filter(a => !keep.includes(a.id));
+    const missNew = HNSEED.filter(x => { const a = (D.actions || []).find(z => z.id === x.id); return !a || !on(a); });
+    return { pool, keep, off, missNew, fixed, keepN, u };
+  }
+  function hvTidyCard(D) {
+    const P = hvTidyPlan(D), rows = P.pool.slice().sort((a, b) => a.use - b.use || a.ok - b.ok), offIds = P.off.map(a => a.id);
+    return `<div class="card hvadm" id="hvtidy"><h2>🧹 المبادرات: الوصول إلى ${HVGOAL} مبادرة</h2>
+      <p class="sub" style="line-height:1.9">نضيف <b>${HNSEED.length}</b> مبادرة «✨ جديدة وتعاون جديد»، وتبقى مبادرات الحصاد (${P.fixed - HNSEED.length})، ونبقي من القديمة الأكثر استخداماً (${P.keepN}). المحدد بالعلامة <b>ينطفي ويختفي عن الشباب ولا يُحذف</b>، وتقدر ترجعه من تبويب المبادرات. الاستخدام = عدد المرات المرسلة منذ 1 ديسمبر.</p>
+      <div class="hvkpi"><div><small>النشطة الآن (بلا الجديدة)</small><b>${P.pool.length}</b></div><div><small>ستنطفي</small><b id="hvtoff">${offIds.length}</b></div><div><small>بعد التطبيق</small><b id="hvtafter">${P.pool.length - offIds.length + P.fixed}</b><em>الهدف ${HVGOAL}</em></div></div>
+      <details><summary style="cursor:pointer;font-weight:800;padding:6px 0">عرض القائمة وتعديل الاختيار (${rows.length})</summary><div style="max-height:420px;overflow:auto;margin-top:6px"><table class="hvwk"><tr><th>إطفاء</th><th>المبادرة</th><th>استُخدمت</th><th>معتمدة</th></tr>${rows.map(a => `<tr><td><input type="checkbox" data-tidy="${esc(a.id)}" ${offIds.includes(a.id) ? "checked" : ""} ${HVKEEP.includes(a.id) ? "disabled" : ""}></td><td style="text-align:start">${esc(a.ic || "")} ${esc(a.ar || a.id)} <small class="mut">${a.cat === "coop" || (CPL.COOP_IDS || []).includes(a.id) ? "🤝" : "📣"}</small></td><td>${a.use}</td><td>${a.ok}</td></tr>`).join("")}</table></div></details>
+      <div class="ctl"><button id="hvtidygo" class="main"><b>✅ أضف الجديدة وأطفئ المحدد</b><small>${P.missNew.length ? `يضيف ${P.missNew.length} جديدة` : "الجديدة مضافة"} ويُطفئ <span id="hvtoff2">${offIds.length}</span></small></button></div></div>`;
+  }
+  function hvTidyBind(ctx, draw) {
+    const D = ctx.getD(), P = hvTidyPlan(D), box = document.getElementById("hvtidy"); if (!box) return;
+    const sel = () => [...box.querySelectorAll("[data-tidy]")].filter(c => c.checked).map(c => c.dataset.tidy);
+    const upd = () => { const n = sel().length; box.querySelector("#hvtoff").textContent = n; box.querySelector("#hvtoff2").textContent = n; box.querySelector("#hvtafter").textContent = P.pool.length - n + P.fixed; };
+    box.querySelectorAll("[data-tidy]").forEach(c => c.onchange = upd);
+    box.querySelector("#hvtidygo").onclick = async () => {
+      const offs = sel(), on = hvOpen(D);
+      if (!confirm(`إضافة ${P.missNew.length} مبادرة جديدة وإطفاء ${offs.length} مبادرة قليلة الاستخدام؟\nالمطفأة تختفي عن الشباب ولا تُحذف.\nالمجموع بعدها: ${P.pool.length - offs.length + P.fixed}`)) return;
+      let ok = 0, all = 0;
+      for (const s of P.missNew) { all++; const r = await ctx.A("upsert", { table: "Actions", row: Object.assign({}, s, { active: on ? 1 : 0 }) }); if (r && r.ok) ok++; }
+      for (const id of offs) { const a = (D.actions || []).find(z => z.id === id); if (!a) continue; all++; const r = await ctx.A("upsert", { table: "Actions", row: Object.assign({}, a, { active: 0 }) }); if (r && r.ok) ok++; }
+      ctx.toast(ok === all ? "تم ✅ المبادرات صارت مرتبة" : `تم ${ok} من ${all}`); await ctx.refresh(); draw();
+    };
+  }
   const HVDROP = ["hv_nye"]; /* مبادرات أُلغيت (عرض رأس السنة): تبقى مطفأة دائماً حتى لو كانت مضافة من قبل */
   const HVSEED = [
     ["hv_back", "🔁", "out", 5, 3, "اتصال بضيف سابق ودعوته للعودة في الختام", "Called a past guest and invited them back for the finale", "পুরনো অতিথিকে কল করে সমাপনীতে ফিরে আসার আমন্ত্রণ", "أرفق لقطة المحادثة أو سجل الاتصال", "Attach the chat or call log screenshot", "চ্যাট বা কল লগের স্ক্রিনশট দিন"],
@@ -392,7 +450,7 @@
       ${HVHOW}${hvBig(D)}
       <div class="card hvadm" style="border:2px solid ${on ? "#2e9d57" : "#f2b544"}"><h2>🎛️ لوحة تحكم الحصاد <span class="hvst ${on ? "on" : "off"}">${on ? "🟢 مفتوح للموظفين" : "🔒 مقفل · الموظفون يرون التشويق فقط"}</span></h2><p class="sub">${on ? "الموظفون يرون الترتيب والدليل والمبادرات وبطاقة فرعهم." : "الموظفون يرون «🎁 مفاجأة الختام · ؟ ؟ ؟» فقط. أنت ترى كل شيء هنا."}</p>
       <div class="ctl">${B("w4t", on ? "🔒 قفل الحصاد" : "🚀 فتح الحصاد للموظفين", on ? "يرجع الموظفون للتشويق وتتوقف مبادراته" : "يظهر كل شيء وتتفعّل مبادراته", on ? "red" : "main")}${B("hvseed", miss.length ? `🌱 إضافة أو تحديث مبادرات الحصاد (${miss.length})` : `✅ مبادرات الحصاد جاهزة (${have.length})`, miss.length ? "6 «عزز المبيعات» + 2 «عزز التعاون» بإثباتها" : "تظهر للموظفين مع فتح الحصاد")}${B("hvcer", "🎬 عرض التتويج", "كشف الثالث ثم الثاني ثم البطل على الشاشة")}${B("hvcert", "🖨️ شهادات أفضل 3", "صفحة طباعة جاهزة للتوقيع")}${B("hvwa", "📋 نسخ الترتيب لواتساب", "رسالة جاهزة تلصقها في مجموعة الفريق")}${B("hvmo", "☀️ رسالة الصباح", "نجم أمس + هدف الفريق + تحدي اليوم")}</div></div>
-      ${hvPulse(D, nameOf)}${HVWHO}${HVMOOD}
+      ${hvTidyCard(D)}${hvPulse(D, nameOf)}${HVWHO}${HVMOOD}
       <div class="card"><h2>🗓️ خطة إدارة الحصاد</h2><div class="hvplan">${plan.map(p => `<div><b>${p[0]}</b><span>${p[1]}</span></div>`).join("")}</div></div>
       <div class="card" style="background:#fbf3df;border:0"><h2 style="margin:0">👇 صفحة الحصاد كما تظهر (بكل الأيام)</h2><p class="mut" style="font-size:12.5px;margin:4px 0 0">أنت ترى كل الأيام فوراً. الموظف يرى فقط الأيام التي تطلقها من تبويب الدوري، ويرى أيضاً بطاقة فرعه وتحدي اليوم.</p></div>
       ${crown(D, "ar", "", nameOf, { adm: true })}</main>`;
@@ -401,7 +459,7 @@
         const to = !on; if (!confirm(to ? "فتح الحصاد للموظفين الآن؟" : "قفل الحصاد عن الموظفين؟")) return;
         const row = (D.actions || []).find(a => a.id === "lgcfg"), g = CP.lgCfg(D); g.hv = to ? 1 : 0; g.log = (g.log || []).concat([{ t: new Date().toISOString(), a: (to ? "open " : "close ") + "harvest", by: "الإدارة" }]).slice(-20);
         const r = await ctx.A("upsert", { table: "Actions", row: Object.assign({}, row, { ar: JSON.stringify(g) }) });
-        for (const a of (D.actions || []).filter(z => /^hv_/.test(z.id))) await ctx.A("upsert", { table: "Actions", row: Object.assign({}, a, { active: to && !HVDROP.includes(a.id) ? 1 : 0 }) });
+        for (const a of (D.actions || []).filter(z => /^h[vn]_/.test(z.id))) await ctx.A("upsert", { table: "Actions", row: Object.assign({}, a, { active: to && !HVDROP.includes(a.id) ? 1 : 0 }) });
         ctx.toast(r && r.ok ? (to ? "فُتح الحصاد 🚀" : "قُفل الحصاد") : "تعذّر الحفظ"); await ctx.refresh(); draw();
       };
       document.getElementById("hvseed").onclick = async () => {
@@ -410,6 +468,7 @@
         let ok = 0; for (const s of miss) { const r = await ctx.A("upsert", { table: "Actions", row: (({ drop, ...x }) => Object.assign(x, { active: on && !drop ? 1 : 0 }))(s) }); if (r && r.ok) ok++; } /* hv_post القديمة إن وُجدت تبقى كما هي، وتُحسب «عزز المبيعات» */
         ctx.toast(ok === miss.length ? "مبادرات الحصاد جاهزة ✅" : `أُضيف ${ok} من ${miss.length}`); await ctx.refresh(); draw();
       };
+      hvTidyBind(ctx, draw);
       document.getElementById("hvcer").onclick = () => ceremony(ctx.getD(), nameOf);
       document.getElementById("hvcert").onclick = () => { if (!certificates(ctx.getD(), nameOf)) ctx.toast(hvCompute(ctx.getD(), true, !!window.__hvPv).n ? "اسمح بالنوافذ المنبثقة ثم حاول مرة أخرى" : "لا نتائج بعد"); };
       document.getElementById("hvmo").onclick = async () => { const t = hvMorning(ctx.getD(), nameOf); try { await navigator.clipboard.writeText(t); ctx.toast("نُسخت رسالة الصباح ✅"); } catch (e) { prompt("انسخ الرسالة:", t); } };
@@ -428,5 +487,5 @@
       return `<div style="overflow-x:auto"><table class="hvt"><tr><th>${x.br}</th>${x.wk.map(w => `<th>${w}</th>`).join("")}<th>${x.tot}</th></tr>${rs.map(r => `<tr class="${r.b.id === myId ? "me" : ""}"><td>${nm(r.b)}</td>${r.vals.map((v, i) => `<td>${cell(v, i)}</td>`).join("")}<td><b>${f(r.tot)}</b></td></tr>`).join("")}<tr class="tt"><td>${x.tot}</td>${colT.map((v, i) => `<td>${cell(v, i)}</td>`).join("")}<td>${f(colT.reduce((a, c) => a + c, 0))}</td></tr></table></div>`; };
     return `<div class="card"><h2>${x.pts}</h2>${table("p")}</div><div class="card"><h2>${x.rev}</h2>${table("r")}<p class="mut" style="margin:8px 0 0;font-size:12px">${x.hint}</p></div>`;
   }
-  window.CPH = { tiles, bind, harvest, crown, crownBind, hvOpen, hvCompute, hvRoute, hvText, hvMorning, hvGoal, hvAdmin, hvMini, hvHead, ceremony, certificates, HVSEED, modal, w3open, WEEKS };
+  window.CPH = { tiles, bind, harvest, crown, crownBind, hvOpen, hvCompute, hvRoute, hvText, hvMorning, hvGoal, hvAdmin, hvMini, hvHead, HNSEED, hvUsage, ceremony, certificates, HVSEED, modal, w3open, WEEKS };
 })();
