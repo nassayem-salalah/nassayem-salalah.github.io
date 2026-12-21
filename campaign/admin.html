@@ -665,7 +665,7 @@ function hubHome() {
       <a class="istb" href="istidama.html" title="نظام الحوافز الدائم 2027 · يفتح للإدارة فقط"><span>🔒</span><div><b>الاستدامة · نظام الحوافز 2027</b><small>للإدارة فقط · حافز كل موظف وما بقي له</small></div></a>${window.CPF ? `<a class="istb" href="#" data-fq="1" title="نظام جانبي خاص لموظف الحصيلة"><span>⭐</span><div><b>تحدي ${E(CPF.cfg(D).name)} · الحصيلة</b><small>الرهان والمهمة اليومية 21 – 31 ديسمبر${(D.entries || []).some(e => /^fq_/.test(e.refId || "") && e.status === "pending") ? " · ⏳ إثباتات بانتظارك" : ""}</small></div></a>` : ""}</div></section>
   </div>
   <aside class="hcard shows"><div class="hh"><span class="hi">📺</span><div><h2>العروض التقديمية</h2><p>اضغط البناية لفتح العرض على الشاشة الكبيرة.</p></div></div>
-    <div class="towers">${TOWER("w3p", "🏆", "أداء الدوري الكبير", "🔴 يتحدّث يومياً", "hot")}${TOWER("w2", "⚔️", "أداء أسبوع الحسم", "7 – 13 ديسمبر")}${TOWER("w1", "🚀", "أداء أسبوع الانطلاق", "1 – 6 ديسمبر")}${TOWER("w3", "📜", "الدوري: الشرح والقواعد", "للاجتماع والفروع", "low")}</div></aside>
+    <div class="towers">${TOWER("mtg", "🎤", "اجتماع تقييم الأداء", "21 ديسمبر · متحرّك", "hot")}${TOWER("w3p", "🏆", "أداء الدوري الكبير", "🔴 يتحدّث يومياً", "hot")}${TOWER("w2", "⚔️", "أداء أسبوع الحسم", "7 – 13 ديسمبر")}${TOWER("w1", "🚀", "أداء أسبوع الانطلاق", "1 – 6 ديسمبر")}${TOWER("w3", "📜", "الدوري: الشرح والقواعد", "للاجتماع والفروع", "low")}</div></aside>
   </div></main>`;
 }
 /* ---------- render & bind ---------- */
@@ -676,7 +676,7 @@ function render() {
     { const st = document.getElementById("wkskin"); if (st) st.textContent = ""; document.body.className = document.body.className.replace(/\bsk-\w+/g, "").trim(); }
     $("#app").innerHTML = hero("اختر القالب") + hubHome();
     const openHarvest = () => CPH.hvAdmin({ getD: () => D, A, toast, hero, bindHero, refresh: () => refresh(), back: () => { HUBA = true; render(); } });
-    $$("[data-pw]").forEach(b => b.onclick = () => CPW.open(D, b.dataset.pw));
+    $$("[data-pw]").forEach(b => b.onclick = () => b.dataset.pw === "mtg" ? window.open("meeting.html", "_blank") : CPW.open(D, b.dataset.pw));
     $$("[data-go]").forEach(b => b.onclick = () => setPer(b.dataset.go));
     $$("[data-hv]").forEach(b => b.onclick = openHarvest);
     $$("[data-fq]").forEach(b => b.onclick = e => { e.preventDefault(); CPF.admin({ getD: () => D, A, toast, hero, bindHero, refresh: () => refresh(), back: () => { HUBA = true; render(); } }); });
@@ -686,7 +686,7 @@ function render() {
   const body = { over: () => vPerf(C, SS), league: () => CPL.admin(D) + "", review: vReview, pins: vPins, cust: vCust, sales: () => vSales(SS), missions: vMissions, rank: () => scoped(() => vRank(CP.calc(D))), follow: () => (curW() === "w3" ? CPL.followL(D) : "") + scoped(vFollow), wk: vWk, init: () => scoped(vInit), set: vSet, exp: vExp, help: () => curW() === "w3" ? vHelpL() : vHelp() }[TAB]();
   $("#app").innerHTML = hero(CP.dayName(TD(), "ar") + " " + CP.short(TD())) + `${wkBand()}${branchStrip()}<div class="nav"><div class="in">${tabsFor().map(x => `<button data-t="${x[0]}" class="${TAB === x[0] ? "on" : ""}">${x[1]}${x[0] === "review" && pend ? `<span class="dot">${pend}</span>` : ""}</button>`).join("")}<a class="nsl" target="_blank" rel="noopener" href="meeting.html">🎤 عرض الاجتماع</a><a class="nsl" target="_blank" rel="noopener" href="https://11661334.app.netsuite.com/app/site/hosting/scriptlet.nl?script=133&deploy=1&whence=">🧾 سند صرف</a><a class="nsl" target="_blank" rel="noopener" href="https://11661334.app.netsuite.com/app/site/hosting/scriptlet.nl?script=543&deploy=1">📒 يومية</a></div></div><main class="wrap wide">${body}</main>`;
   applySkin(); $$("[data-as]").forEach(b => b.onclick = () => openAs(b.dataset.as, curW(), "ar"));
-  $$("[data-pw]").forEach(b => b.onclick = () => CPW.open(D, b.dataset.pw));
+  $$("[data-pw]").forEach(b => b.onclick = () => b.dataset.pw === "mtg" ? window.open("meeting.html", "_blank") : CPW.open(D, b.dataset.pw));
   $$("[data-eng]").forEach(b => b.onclick = () => { ENGW = b.dataset.eng; render(); });
   $$("[data-per]").forEach(b => b.onclick = () => setPer(b.dataset.per));
   $$("[data-jump]").forEach(b => b.onclick = () => { const el = document.getElementById("ps-" + b.dataset.jump); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
