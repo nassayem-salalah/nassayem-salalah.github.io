@@ -67,6 +67,7 @@
 <script src="cp-brand.js?v=1"></script>
 <script src="cp-fouad.js?v=3"></script>
 <script src="cp-inc.js?v=3"></script>
+<script src="cp-reviews.js?v=1"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const E = CP.esc, F = CP.fmt, N = CP.num;
@@ -264,6 +265,7 @@ function hero(title, subtitle, badges, teamId) {
   ${bd ? `<div class="heroinfo">${bd}</div>` : ""}</div></header>`;
 }
 function bindShell() {
+  if (window.CPR) CPR.mount(S, LANG, HUB === true); /* ⭐ تقييمات جوجل · السعادة 25 */
   $$("[data-lang]").forEach(b => b.onclick = () => { LANG = b.dataset.lang; if (!PV) localStorage.setItem("cp-lang", LANG); dirFix(); render(); });
   const hb = $("#hubB"); if (hb) hb.onclick = () => { HUB = true; render(); window.scrollTo({ top: 0 }); };
   const o = $("#out"); if (o) o.onclick = logout;
