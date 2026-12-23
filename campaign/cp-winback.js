@@ -3,9 +3,9 @@
 (function () {
   const N = {"b1": [3, 0], "b2": [18, 94], "b3": [12, 7], "b4": [6, 7], "b5": [10, 6], "b6": [4, 13], "b7": [7, 0]}, LAST = "2026-12-31";
   const T = {
-    ar: [["رجّع عميلك السابق", "رسائل جاهزة بلغة العميل، أرسلها بضغطة"], ["عائلة نسائم صلالة", "عمولة 10% لمن يجيب أهله وأصحابه"], "عميل"],
-    en: [["Win back your guests", "Ready messages in the guest's language"], ["Nassayem Salalah family", "10% commission for bringing relatives and friends"], "guests"],
-    bn: [["পুরনো অতিথিকে ফিরিয়ে আনুন", "অতিথির ভাষায় তৈরি মেসেজ, এক ট্যাপে পাঠান"], ["নাসায়েম সালালাহ পরিবার", "আত্মীয় ও বন্ধু আনলে ১০% কমিশন"], "অতিথি"]
+    ar: [["رجّع عميلك السابق", "رسائل جاهزة بلغة العميل، أرسلها بضغطة"], ["عائلة نسائم صلالة", "500 بيسة عن كل ليلة، أو 10% عن الشهري"], "عميل"],
+    en: [["Win back your guests", "Ready messages in the guest's language"], ["Nassayem Salalah family", "500 baisa per night, or 10% on monthly"], "guests"],
+    bn: [["পুরনো অতিথিকে ফিরিয়ে আনুন", "অতিথির ভাষায় তৈরি মেসেজ, এক ট্যাপে পাঠান"], ["নাসায়েম সালালাহ পরিবার", "প্রতি রাতে ৫০০ বাইসা, মাসিকে ১০%"], "অতিথি"]
   };
   const L = [["wbcard", "📞", "linear-gradient(135deg,#0b3b3a,#155e5c 55%,#1f8a7a)", "w"], ["fmcard", "💚", "linear-gradient(135deg,#5b3c06,#8a6212 55%,#b9892b)", "f"]];
   function mount(S, lang, home) {
