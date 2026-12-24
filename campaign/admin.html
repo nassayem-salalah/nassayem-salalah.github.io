@@ -57,6 +57,7 @@ body.sk-w3 .nav button.on{background:#0b2a5b;color:#f5b301}
 <script src="cp-weekly.js?v=22d"></script>
 <script src="cp-fouad.js?v=3"></script>
 <script src="cp-inc.js?v=3"></script>
+<script src="cp-ctr.js?v=1"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -313,7 +314,7 @@ function overParts(C, SS) {
   return { kpis: `<div class="kpis stagger">${defs.map(d => `<div class="kpi click" data-kpi="${d.k}"><small>${E(d.t)}</small><b class="${d.cls || ""}">${d.v}</b><span class="mut">${E(d.s)}</span></div>`).join("")}</div>`,
   asof: `<div class="card" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><div><label>📅 عرض التقرير حتى تاريخ</label><input type="date" id="asof" min="${SS.R.m0}" max="${SS.R.m1}" value="${SS.date}"></div><button class="btn sec sm" id="asofT">اليوم</button><button class="btn sm" id="perfB">📊 الأداء ومقارنته</button>${ASOF && ASOF !== TD() ? `<span class="mut">تعرض الأرقام كما كانت حتى ${CP.short(SS.date)}</span>` : ""}</div>`,
   wkb: wkBanner(SS), eng: engCard(), perf: PERF ? perfCard(SS) : "",
-  rev: `<div class="card" id="rvcard" style="min-width:0;overflow:hidden"><h2>📈 الإيراد اليومي مقابل الهدف اليومي</h2>${cmpHead(SS)}<p class="sub">الخط البرتقالي يتحرك: هدف كل يوم = (الهدف الشهري − المحقق قبله) ÷ الأيام المتبقية · الأخضر = حقق هدف يومه</p>${monthChart(SS)}</div>`,
+  rev: `<div class="card" id="rvcard" style="min-width:0;overflow:hidden"><h2>📈 الإيراد اليومي مقابل الهدف اليومي</h2>${cmpHead(SS)}<p class="sub">الخط البرتقالي يتحرك: هدف كل يوم = (الهدف الشهري − المحقق قبله) ÷ الأيام المتبقية · الأخضر = حقق هدف يومه</p>${monthChart(SS)}</div>${window.CPC ? CPC.card(D, SS) : ""}`,
   teams: `<div class="card"><h2>🏆 ترتيب الفرق</h2><p class="sub">متوسط نقاط الفرع</p>${C.teams.map((x, i) => `<div class="lb"><div class="n">${i + 1}</div><div class="nm"><b>${(CP.THEMES[x.id] || {}).ic} ${E(x.team.name)} <small class="tb">· ${E(CP.teamBranches(D, x.id))}</small></b><div class="bar"><i data-w="${x.avg / Math.max(1, C.teams[0].avg) * 100}"></i></div></div><div class="pt">${Math.round(x.avg)}</div></div>`).join("")}</div>`,
   init: initByBranch(C),
   br: `<div class="card"><h2>🏢 الفروع</h2><p class="sub">الهدف حتى اليوم = الهدف الشهري ÷ ${SS.days} × ${SS.dn} · المسار = المحقق ÷ الهدف حتى اليوم · المطلوب يومياً = (الهدف − المحقق − المحجوز للأيام القادمة) ÷ ${SS.left}</p><div class="tw"><table>
@@ -700,7 +701,7 @@ function render() {
   $("#rf").onclick = refresh; const o = $("#out"); if (o) o.onclick = () => { sessionStorage.removeItem("cp-admin"); PIN = ""; D = null; HUBA = true; render(); };
   $$("[data-t]").forEach(b => b.onclick = () => { if (b.closest(".nav")) RF = { st: "pending", branch: "", date: "" }; TAB = b.dataset.t; render(); });
   $$("[data-cu]").forEach(el => { el.dataset.v = 0; CP.countUp(el, el.dataset.cu, 800); }); $$("[data-w]").forEach(el => setTimeout(() => el.style.width = el.dataset.w + "%", 60));
-  let sc = $("#rvsc"); if (sc) { const bw = Math.max(44, sc.clientWidth / 9); sc.outerHTML = monthChart(SS, bw).replace(/<p class="mut"[\s\S]*$/, ""); sc = $("#rvsc"); const n = CP.range(SS.R.m0, SS.R.m1).indexOf(SS.date); sc.scrollLeft = Math.max(0, (n + 1) * bw - sc.clientWidth); }
+  if (window.CPC) CPC.fit(D, SS); let sc = $("#rvsc"); if (sc) { const bw = Math.max(44, sc.clientWidth / 9); sc.outerHTML = monthChart(SS, bw).replace(/<p class="mut"[\s\S]*$/, ""); sc = $("#rvsc"); const n = CP.range(SS.R.m0, SS.R.m1).indexOf(SS.date); sc.scrollLeft = Math.max(0, (n + 1) * bw - sc.clientWidth); }
   const pb = $("#perfB"); if (pb) pb.onclick = () => { PERF = !PERF; render(); };
   const ao = $("#asof"); if (ao) { ao.onchange = () => { ASOF = ao.value === TD() ? "" : ao.value; render(); }; $("#asofT").onclick = () => { ASOF = ""; render(); }; }
   bind();
