@@ -655,11 +655,14 @@ function vPerf(C, SS) {
 const TOWER = (k, ic, t, sub, cls) => `<button class="tower ${cls || ""}" data-pw="${k}"><span class="roof">${ic}</span><span class="wins">${"<i></i>".repeat(12)}</span><span class="tbase"><b>${t}</b><small>${sub}</small></span></button>`;
 function hubHome() {
   const C = CP.calc(D), SS = CP.salesStats(D, TD()), td = TD(), hv = CPH.hvOpen(D), k = (t, v, cls) => `<div class="hk"><small>${t}</small><b class="${cls || ""}">${v}</b></div>`;
+  /* المحقق الرسمي من تقرير «محقق وأهداف البنايات»، والمطلوب من عقود جديدة = (الهدف − محقق التقرير) ÷ الأيام المتبقية بعد اليوم */
+  let rp = 0; try { rp = Object.values(JSON.parse(D.config.rep97_tbl || "{}")).reduce((t, v) => t + N(v[1]), 0); } catch (e) {}
+  const got = rp || SS.cum, need = rp ? Math.max(0, SS.target - rp) / SS.left : SS.daily, rAt = rp && D.config.rep97_at ? `<p class="mut" style="font-size:12px;margin:6px 2px 0">المحقق من تقرير «محقق وأهداف البنايات» · آخر تحديث: ${E(D.config.rep97_at)}</p>` : "";
   const perBtns = PERS.map(([kk, n, dd]) => { const [st, stt] = perState(kk); return `<button class="pbtn ${st}" data-go="${kk}"><b>${n}</b><small>${dd} ديسمبر</small><em>${stt}</em></button>`; }).join("");
   return `<main class="wrap wide hubx">${window.CPB ? CPB.strip(D, "ar", { wide: true }) : ""}<div class="hgrid">
   <div class="hcol">
     <section class="hcard perf"><div class="hh"><span class="hi">📊</span><div><h2>الأداء</h2><p>اختر الفترة، وتظهر نفس المؤشرات لكل أسبوع أو للشهر كله.</p></div></div>
-      <div class="hks">${k("المحقق حتى اليوم", F(SS.cum))}${k("المسار", CP.pct(SS.vsReq), SS.vsReq >= 1 ? "good" : SS.vsReq < .8 ? "bad" : "")}${k("المطلوب يومياً", F(SS.daily))}${k("نقاط اليوم", F(C.branches.reduce((s, b) => s + (b.byDay[td] || 0), 0)))}</div>
+      <div class="hks">${k("المحقق حتى اليوم", F(got))}${k("المسار", CP.pct(SS.vsReq), SS.vsReq >= 1 ? "good" : SS.vsReq < .8 ? "bad" : "")}${k("المطلوب من عقود جديدة يومياً", F(need) + " ر.ع")}${k("نقاط اليوم", F(C.branches.reduce((s, b) => s + (b.byDay[td] || 0), 0)))}</div>${rAt}
       <div class="pbtns">${perBtns}</div></section>
     <section class="hcard nextw"><div class="hh"><span class="hi">🎁</span><div><h2>الأسبوع القادم · الحصاد الكبير</h2><p>21 – 31 ديسمبر · ${hv ? "🟢 مفتوح للموظفين" : "🔒 الموظفون يرون التشويق فقط «🎁 مفاجأة الختام · ؟ ؟ ؟»"}</p></div></div>
       <div class="nrow"><button class="btn" data-hv="1">${hv ? "إدارة الحصاد" : "معاينة الحصاد والتحكم بالقفل"}</button>
