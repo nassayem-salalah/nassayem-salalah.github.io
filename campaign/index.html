@@ -67,7 +67,7 @@
 <script src="cp-brand.js?v=1"></script>
 <script src="cp-fouad.js?v=3"></script>
 <script src="cp-inc.js?v=3"></script>
-<script src="cp-hsr.js?v=1"></script>
+<script src="cp-hsr.js?v=2"></script>
 <script src="cp-reviews.js?v=1"></script>
 <script src="cp-winback.js?v=3"></script>
 <script>
@@ -1008,7 +1008,7 @@ function viewHv() {
     const tile = (k, d, sub, cls, badge) => `<button class="hvt ${cls || ""}" data-hv="${k}"><span class="hvi">${d[0]}</span><b>${d[1]}</b><small>${sub}</small>${badge ? `<em>${badge}</em>` : ""}</button>`;
     const fq = fqBox();
     body = m.head + `<div class="hvst3"><div><small>${z.rank}</small><b>${m.n && m.rank ? m.rank + ` <small>${z.of} ${m.of}</small>` : z.none}</b></div><div><small>${z.tot}</small><b>${m.n && s ? r1(s.total) : z.none}</b></div><div><small>${z.day}</small><b>${m.day ? m.day.toLocaleString("en-US") + ` <small>${z.omr}</small>` : z.none}</b></div></div>
-    ${window.CPR && CPR.show(D, S, PVQ.get("hsr") === "1") ? CPR.card(D, LANG, my, { entries: myEntries() }) : ""}<div class="hvtiles">${tile("cust", z.c, f(z.c[2], { n: cn, m: mn }), cn >= mn ? "ok" : "hot")}${tile("hv_ini", z.i, f(z.i[2], { p: s ? r1(s.pi) : 0 }))}${tile("hv_coop", z.o, f(z.o[2], { p: s ? r1(s.pc) : 0 }), "", pend ? f(z.pend, { n: pend }) : "")}${tile("hv_goal", z.g, z.g[2] + (m.streak ? ` · 🔥 ${m.streak}` : ""))}${fq ? tile("hv_fq", z.fq, z.fq[2], "wide") : ""}</div>`;
+    ${window.CPHSR && CPHSR.show(D, S, PVQ.get("hsr") === "1") ? CPHSR.card(D, LANG, my, { entries: myEntries() }) : ""}<div class="hvtiles">${tile("cust", z.c, f(z.c[2], { n: cn, m: mn }), cn >= mn ? "ok" : "hot")}${tile("hv_ini", z.i, f(z.i[2], { p: s ? r1(s.pi) : 0 }))}${tile("hv_coop", z.o, f(z.o[2], { p: s ? r1(s.pc) : 0 }), "", pend ? f(z.pend, { n: pend }) : "")}${tile("hv_goal", z.g, z.g[2] + (m.streak ? ` · 🔥 ${m.streak}` : ""))}${fq ? tile("hv_fq", z.fq, z.fq[2], "wide") : ""}</div>`;
   } else if (sec === "hv_fq") {
     body = back + fqBox();
   } else if (sec === "hv_ini") {
@@ -1022,7 +1022,7 @@ function viewHv() {
     body = back + m.head + CPH.crown(D, LANG, my, nameOf, { noHead: true }) + `<button class="btn sec" id="hvtgt" style="width:100%;margin:4px 0 12px">${z.tgtB}</button>` + (window.CPB ? CPB.strip(D, LANG, { my }) : "");
   }
   $("#app").innerHTML = hero(({ ar: "الحصاد الكبير", en: "The Big Harvest", bn: "মহা ফসল" })[LANG], "ختامها مسك", null, "none") + `<main class="wrap stagger">${body}</main>`;
-  bindShell(); bindCoopBox(); bindMissionBtns(); bindLog(); if (window.CPR) CPR.bind($("#app"), { lang: LANG, open: openSheet });
+  bindShell(); bindCoopBox(); bindMissionBtns(); bindLog(); if (window.CPHSR) CPHSR.bind($("#app"), { lang: LANG, open: openSheet });
   $$("[data-act]").forEach(b => { const a = D.actions.find(x => x.id === b.dataset.act); if (a && isCoopAct(a)) b.onclick = () => { if (b.classList.contains("off")) return toast(t("full")); openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: true, how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); }; });
   $$("[data-hv]").forEach(b => b.onclick = () => { const k = b.dataset.hv; if (k === "cust") return goCust(); HUB = k; render(); window.scrollTo({ top: 0 }); });
   const bk = $("#hvback"); if (bk) bk.onclick = () => { HUB = true; render(); window.scrollTo({ top: 0 }); };
@@ -1041,9 +1041,9 @@ function render(soft) {
     bindShell(); CPI.bindScreen($("#app"), () => { window.INCDONE = true; if (!S.pv) CPI.markSeen(D, S); render(); window.scrollTo({ top: 0 }); }); return;
   }
   /* 🎯 هدف الحصيلة: إشعار مرة لكل تعميم ثم يكمل الموظف */
-  if (!window.HSRDONE && window.CPR && CPR.pending(D, S, PVQ.get("hsr") === "1")) {
-    $("#app").innerHTML = hero(({ ar: "هدف الحصيلة", en: "Al Haseelah goal", bn: "আল-হাসিলা লক্ষ্য" })[LANG], "ختامها مسك", null, "none") + `<main class="wrap">${CPR.card(D, LANG, S.id, { full: 1, entries: myEntries() })}</main>`;
-    bindShell(); $("#hsrgo").onclick = () => { window.HSRDONE = true; if (!S.pv) CPR.markSeen(D, S); render(); window.scrollTo({ top: 0 }); }; return;
+  if (!window.HSRDONE && window.CPHSR && CPHSR.pending(D, S, PVQ.get("hsr") === "1")) {
+    $("#app").innerHTML = hero(({ ar: "هدف الحصيلة", en: "Al Haseelah goal", bn: "আল-হাসিলা লক্ষ্য" })[LANG], "ختامها مسك", null, "none") + `<main class="wrap">${CPHSR.card(D, LANG, S.id, { full: 1, entries: myEntries() })}</main>`;
+    bindShell(); $("#hsrgo").onclick = () => { window.HSRDONE = true; if (!S.pv) CPHSR.markSeen(D, S); render(); window.scrollTo({ top: 0 }); }; return;
   }
   if (HUB === "league" && LGC) { const tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG]; $("#app").innerHTML = hero(HVRET ? ({ ar: "الحصاد الكبير", en: "The Big Harvest", bn: "মহা ফসল" })[LANG] : tt, "ختامها مسك", null, "none") + viewCust(CP.calc(D), true); bindShell(); bindCust(); const bk = $("#lgback"); if (bk) bk.onclick = () => { LGC = false; TAB = ""; if (HVRET) { HUB = HVRET; HVRET = null; } render(); window.scrollTo({ top: 0 }); }; return; }
   if (HUB === "league") { const my = S.role === "sales" ? S.id : "", tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG];

@@ -1,6 +1,6 @@
 /* هدف «شقة شهرية للحصيلة» | cp-hsr.js
    كل نادٍ هدفه عقد شهري واحد لشقة في الحصيلة. الإعداد في صف مخفي id="hsr" (Actions): {open, ver, to, units:[..]}
-   التسجيل بإدخال refId="hsr_rent" (بصورة العقد، نقاطه صفر فلا يغيّر حساب الحصاد)، ويُحسب بعد اعتماد الإدارة. window.CPR */
+   التسجيل بإدخال refId="hsr_rent" (بصورة العقد، نقاطه صفر فلا يغيّر حساب الحصاد)، ويُحسب بعد اعتماد الإدارة. window.CPHSR */
 (function () {
   "use strict";
   const ROW = "hsr", ACT = "hsr_rent", MERGE = { b8: "b4" }, num = x => Number(x) || 0;
@@ -61,5 +61,5 @@
       $("#hrs").onclick = () => save({ units: $("#hru").value.split(/[,،\s]+/).map(x => x.trim()).filter(Boolean) }); if (ctx.bindHero) ctx.bindHero(); };
     draw();
   }
-  window.CPR = { cfg, isOpen, board, card, pending, markSeen, show, bind, admin, ACT };
+  window.CPHSR = { cfg, isOpen, board, card, pending, markSeen, show, bind, admin, ACT };
 })();
