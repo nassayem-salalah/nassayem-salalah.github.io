@@ -68,7 +68,7 @@
 <script src="cp-fouad.js?v=3"></script>
 <script src="cp-inc.js?v=3"></script>
 <script src="cp-hsr.js?v=2"></script>
-<script src="cp-vault.js?v=1"></script>
+<script src="cp-vault.js?v=2"></script>
 <script src="cp-reviews.js?v=1"></script>
 <script src="cp-winback.js?v=3"></script>
 <script>
@@ -1023,7 +1023,7 @@ function viewHv() {
     body = back + m.head + CPH.crown(D, LANG, my, nameOf, { noHead: true }) + `<button class="btn sec" id="hvtgt" style="width:100%;margin:4px 0 12px">${z.tgtB}</button>` + (window.CPB ? CPB.strip(D, LANG, { my }) : "");
   }
   $("#app").innerHTML = hero(({ ar: "الحصاد الكبير", en: "The Big Harvest", bn: "মহা ফসল" })[LANG], "ختامها مسك", null, "none") + `<main class="wrap stagger">${body}</main>`;
-  bindShell(); bindCoopBox(); bindMissionBtns(); bindLog(); { const hc = $("#app main > .hsr"); if (hc) hc.parentElement.prepend(hc); const vc = $("#app main > .vl"); if (vc) vc.parentElement.prepend(vc); } if (window.CPHSR) CPHSR.bind($("#app"), { lang: LANG, open: openSheet });
+  bindShell(); bindCoopBox(); bindMissionBtns(); bindLog(); { const hc = $("#app main > .hsr"); if (hc) hc.parentElement.prepend(hc); const vc = $("#app main > .vl"); if (vc) { vc.parentElement.prepend(vc); CPVLT.bind($("#app"), { cust: goCust }); } } if (window.CPHSR) CPHSR.bind($("#app"), { lang: LANG, open: openSheet });
   $$("[data-act]").forEach(b => { const a = D.actions.find(x => x.id === b.dataset.act); if (a && isCoopAct(a)) b.onclick = () => { if (b.classList.contains("off")) return toast(t("full")); openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: true, how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); }; });
   $$("[data-hv]").forEach(b => b.onclick = () => { const k = b.dataset.hv; if (k === "cust") return goCust(); HUB = k; render(); window.scrollTo({ top: 0 }); });
   const bk = $("#hvback"); if (bk) bk.onclick = () => { HUB = true; render(); window.scrollTo({ top: 0 }); };
@@ -1043,8 +1043,8 @@ function render(soft) {
   }
   /* 🔐 خزنة ختامها مسك: إشعار عند الإطلاق وعند فتح كل قفل */
   if (!window.VLDONE && window.CPVLT && CPVLT.pending(D, S, PVQ.get("vlt") === "1")) {
-    $("#app").innerHTML = hero(CPVLT.T[LANG].cap, "ختامها مسك", null, "none") + `<main class="wrap">${CPVLT.card(D, LANG, S.id, { full: 1 })}</main>`;
-    bindShell(); if (CPVLT.calc(D).opened) CP.confetti(document.body); $("#vlgo").onclick = () => { window.VLDONE = true; if (!S.pv) CPVLT.markSeen(D, S); render(); window.scrollTo({ top: 0 }); }; return;
+    $("#app").innerHTML = hero(CPVLT.T[LANG].cap, "ختامها مسك", null, "none") + `<main class="wrap">${CPVLT.intro(D, LANG, S.id)}</main>`;
+    bindShell(); if (CPVLT.calc(D).opened) CP.confetti(document.body); CPVLT.bindIntro(D, LANG, () => { window.VLDONE = true; if (!S.pv) CPVLT.markSeen(D, S); render(); window.scrollTo({ top: 0 }); }); return;
   }
   /* 🎯 هدف الحصيلة: إشعار مرة لكل تعميم ثم يكمل الموظف */
   if (!window.HSRDONE && window.CPHSR && CPHSR.pending(D, S, PVQ.get("hsr") === "1")) {
