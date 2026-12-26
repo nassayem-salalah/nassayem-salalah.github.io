@@ -2,7 +2,7 @@
 (function () {
   const START = "2026-12-14", BASE_FROM = "2026-11-30", BASE_TO = "2026-12-13", CAP_SCORE = 1.5;
   const FULL_DEFAULT = ["b7"], MERGE_DEFAULT = { b8: "b4" }, STABLE_TOL = 0.05, STABLE_BONUS = 0.03, MIN_REV = 15, CAP_G = 1, DRAW_G = 0.02, CAP_INIT = Infinity, CAP_COOP = Infinity, REST_MIN = 10;
-  const SYS = id => /^(cj|cs|cw|v1)$/.test(id || "") || /^xt_/.test(id || ""); /* بنود نظامية: لا تُحسب نقاطاً ولا تظهر في قوائم المبادرات */
+  const SYS = id => /^(cj|cs|cw|v1)$/.test(id || "") || /^(xt_|vlt_)/.test(id || ""); /* بنود نظامية: لا تُحسب نقاطاً ولا تظهر في قوائم المبادرات */
   const COOP_IDS = Array.from({ length: 40 }, (_, i) => "h" + (i + 1));
   const N = v => (typeof CP !== "undefined" ? CP.num(v) : Number(v) || 0), E = s => CP.esc(String(s == null ? "" : s));
   const CLUB = {

@@ -52,13 +52,13 @@ body.sk-w3 .nav button.on{background:#0b2a5b;color:#f5b301}
 <div id="app"></div>
 <script src="cp-core.js?v=30"></script>
 <script src="cp-hub.js?v=23"></script>
-<script src="cp-league.js?v=36"></script>
+<script src="cp-league.js?v=37"></script>
 <script src="cp-brand.js?v=1"></script>
 <script src="cp-weekly.js?v=22d"></script>
 <script src="cp-fouad.js?v=3"></script>
 <script src="cp-inc.js?v=3"></script>
 <script src="cp-hsr.js?v=2"></script>
-<script src="cp-vault.js?v=3"></script>
+<script src="cp-vault.js?v=4"></script>
 <script src="cp-ctr.js?v=1"></script>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
@@ -669,7 +669,7 @@ function hubHome() {
       <div class="pbtns">${perBtns}</div></section>
     <section class="hcard nextw"><div class="hh"><span class="hi">🎁</span><div><h2>الأسبوع القادم · الحصاد الكبير</h2><p>21 – 31 ديسمبر · ${hv ? "🟢 مفتوح للموظفين" : "🔒 الموظفون يرون التشويق فقط «🎁 مفاجأة الختام · ؟ ؟ ؟»"}</p></div></div>
       <div class="nrow"><button class="btn" data-hv="1">${hv ? "إدارة الحصاد" : "معاينة الحصاد والتحكم بالقفل"}</button>
-      <a class="istb" href="istidama.html" title="نظام الحوافز الدائم 2027 · يفتح للإدارة فقط"><span>🔒</span><div><b>الاستدامة · نظام الحوافز 2027</b><small>للإدارة فقط · حافز كل موظف وما بقي له</small></div></a>${window.CPVLT ? `<a class="istb" href="#" data-vlt="1" title="خزنة مشتركة بثلاثة أقفال"><span>🔐</span><div><b>خزنة ختامها مسك</b><small>${(x => `${x.opened} من 3 أقفال · ${x.clubs.filter(k => k.key).length} مفاتيح`)(CPVLT.calc(D))}${CPVLT.isOpen(D) ? " · 🟢 ظاهرة" : " · 🔒 مخفية"}</small></div></a>` : ""}${window.CPHSR ? `<a class="istb" href="#" data-hsr="1" title="هدف شقة شهرية للحصيلة من كل فرع"><span>🎯</span><div><b>هدف الحصيلة · شقة شهرية من كل فرع</b><small>${(x => `${x.ok} من ${x.n} شقق`)(CPHSR.board(D))}${CPHSR.isOpen(D) ? " · 🟢 ظاهر للفروع" : " · 🔒 غير ظاهر"}</small></div></a>` : ""}${window.CPI ? `<a class="istb" href="#" data-inc="1" title="بطاقات الحافز وزر التعميم للموظفين"><span>💰</span><div><b>حوافز الموظفين · ختامها مسك</b><small>البطاقات وزر التعميم${CPI.isOpen(D) ? " · 🟢 معمَّم" : " · 🔒 غير معمَّم"}</small></div></a>` : ""}<a class="istb" href="saada-reviews.html" title="رسائل طلب التقييم لعملاء السعادة 25"><span>🌟</span><div><b>تقييمات جوجل · السعادة 25</b><small>رسائل العملاء 23 ديسمبر – 1 يناير</small></div></a>${window.CPF ? `<a class="istb" href="#" data-fq="1" title="نظام جانبي خاص لموظف الحصيلة"><span>⭐</span><div><b>تحدي ${E(CPF.cfg(D).name)} · الحصيلة</b><small>الرهان والمهمة اليومية 21 – 31 ديسمبر${(D.entries || []).some(e => /^fq_/.test(e.refId || "") && e.status === "pending") ? " · ⏳ إثباتات بانتظارك" : ""}</small></div></a>` : ""}</div></section>
+      <a class="istb" href="istidama.html" title="نظام الحوافز الدائم 2027 · يفتح للإدارة فقط"><span>🔒</span><div><b>الاستدامة · نظام الحوافز 2027</b><small>للإدارة فقط · حافز كل موظف وما بقي له</small></div></a>${window.CPVLT ? `<a class="istb" href="#" data-vlt="1" title="خزنة مشتركة بثلاثة أقفال"><span>🔐</span><div><b>خزنة ختامها مسك</b><small>${(x => `${x.opened} من 3 خزنات · ${Math.round(x.total).toLocaleString("en-US")} ر.ع عقود جديدة`)(CPVLT.calc(D))}${CPVLT.isOpen(D) ? " · 🟢 ظاهرة" : " · 🔒 مخفية"}</small></div></a>` : ""}${window.CPHSR ? `<a class="istb" href="#" data-hsr="1" title="هدف شقة شهرية للحصيلة من كل فرع"><span>🎯</span><div><b>هدف الحصيلة · شقة شهرية من كل فرع</b><small>${(x => `${x.ok} من ${x.n} شقق`)(CPHSR.board(D))}${CPHSR.isOpen(D) ? " · 🟢 ظاهر للفروع" : " · 🔒 غير ظاهر"}</small></div></a>` : ""}${window.CPI ? `<a class="istb" href="#" data-inc="1" title="بطاقات الحافز وزر التعميم للموظفين"><span>💰</span><div><b>حوافز الموظفين · ختامها مسك</b><small>البطاقات وزر التعميم${CPI.isOpen(D) ? " · 🟢 معمَّم" : " · 🔒 غير معمَّم"}</small></div></a>` : ""}<a class="istb" href="saada-reviews.html" title="رسائل طلب التقييم لعملاء السعادة 25"><span>🌟</span><div><b>تقييمات جوجل · السعادة 25</b><small>رسائل العملاء 23 ديسمبر – 1 يناير</small></div></a>${window.CPF ? `<a class="istb" href="#" data-fq="1" title="نظام جانبي خاص لموظف الحصيلة"><span>⭐</span><div><b>تحدي ${E(CPF.cfg(D).name)} · الحصيلة</b><small>الرهان والمهمة اليومية 21 – 31 ديسمبر${(D.entries || []).some(e => /^fq_/.test(e.refId || "") && e.status === "pending") ? " · ⏳ إثباتات بانتظارك" : ""}</small></div></a>` : ""}</div></section>
   </div>
   <aside class="hcard shows"><div class="hh"><span class="hi">📺</span><div><h2>العروض التقديمية</h2><p>اضغط البناية لفتح العرض على الشاشة الكبيرة.</p></div></div>
     <div class="towers">${TOWER("mtg", "🎤", "اجتماع تقييم الأداء", "21 ديسمبر · متحرّك", "hot")}${TOWER("w3p", "🏆", "أداء الدوري الكبير", "🔴 يتحدّث يومياً", "hot")}${TOWER("w2", "⚔️", "أداء أسبوع الحسم", "7 – 13 ديسمبر")}${TOWER("w1", "🚀", "أداء أسبوع الانطلاق", "1 – 6 ديسمبر")}${TOWER("w3", "📜", "الدوري: الشرح والقواعد", "للاجتماع والفروع", "low")}</div></aside>
