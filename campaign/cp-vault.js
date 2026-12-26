@@ -26,7 +26,7 @@
   const near = v => Math.round(v / 50) * 50;
   function targets(c) { const sure = c.ren.filter(r => r[3] === "sure").reduce((s, r) => s + num(r[2]), 0), n = Math.max(0, num(c.goal) - num(c.base) - sure), L = [near(n * .3), near(n * .6), Math.ceil(n / 50) * 50]; return { sure, n, L }; }
   /* مفتاح كل فرع = نصيبه من رقم الخزنة حسب قدرته، فإذا جاب كل واحد نصيبه انفتحت الخزنة */
-  const keysOf = (c, at, id) => { const all = Object.values(c.share).reduce((s, v) => s + num(v), 0) || 100; return at.map(a => Math.max(10, Math.round(num(a) * num(c.share[id]) / all / 10) * 10)); };
+  const keysOf = (c, at, id) => { const all = Object.values(c.share).reduce((s, v) => s + num(v), 0) || 100; return at.map(a => Math.max(10, Math.ceil(num(a) * num(c.share[id]) / all / 10 - 1e-6) * 10)); };
   function calc(D, extra) {
     const c = cfg(D) || DEF, tg = targets(c), at = (Array.isArray(c.at) ? c.at : tg.L).map(num), seen = {};
     const refs = (extra || []).concat(D.entries || []).filter(e => e.refId === REF && e.note && !seen[e.id] && (seen[e.id] = 1) && e.status !== "void").map(e => ({ e, n: dig(String(e.note || "").replace(/^.*#/, "")), b: club(e.branchId) })).sort((x, y) => String(x.e.createdAt || "").localeCompare(String(y.e.createdAt || "")));
