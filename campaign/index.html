@@ -267,8 +267,8 @@ function hero(title, subtitle, badges, teamId) {
   ${bd ? `<div class="heroinfo">${bd}</div>` : ""}</div></header>`;
 }
 function bindShell() {
-  if (window.CPW) CPW.mount(S, LANG, HUB === true); /* 📞 رجّع عميلك · كل الفروع */
-  if (window.CPR) CPR.mount(S, LANG, HUB === true); /* ⭐ تقييمات جوجل · السعادة 25 */
+  if (window.CPW) CPW.mount(S, LANG, HUB === true && !document.getElementById("hsrgo")); /* 📞 رجّع عميلك · كل الفروع */
+  if (window.CPR) CPR.mount(S, LANG, HUB === true && !document.getElementById("hsrgo")); /* ⭐ تقييمات جوجل · السعادة 25 */
   $$("[data-lang]").forEach(b => b.onclick = () => { LANG = b.dataset.lang; if (!PV) localStorage.setItem("cp-lang", LANG); dirFix(); render(); });
   const hb = $("#hubB"); if (hb) hb.onclick = () => { HUB = true; render(); window.scrollTo({ top: 0 }); };
   const o = $("#out"); if (o) o.onclick = logout;
@@ -1022,7 +1022,7 @@ function viewHv() {
     body = back + m.head + CPH.crown(D, LANG, my, nameOf, { noHead: true }) + `<button class="btn sec" id="hvtgt" style="width:100%;margin:4px 0 12px">${z.tgtB}</button>` + (window.CPB ? CPB.strip(D, LANG, { my }) : "");
   }
   $("#app").innerHTML = hero(({ ar: "الحصاد الكبير", en: "The Big Harvest", bn: "মহা ফসল" })[LANG], "ختامها مسك", null, "none") + `<main class="wrap stagger">${body}</main>`;
-  bindShell(); bindCoopBox(); bindMissionBtns(); bindLog(); if (window.CPHSR) CPHSR.bind($("#app"), { lang: LANG, open: openSheet });
+  bindShell(); bindCoopBox(); bindMissionBtns(); bindLog(); { const hc = $("#app main > .hsr"); if (hc) hc.parentElement.prepend(hc); } if (window.CPHSR) CPHSR.bind($("#app"), { lang: LANG, open: openSheet });
   $$("[data-act]").forEach(b => { const a = D.actions.find(x => x.id === b.dataset.act); if (a && isCoopAct(a)) b.onclick = () => { if (b.classList.contains("off")) return toast(t("full")); openSheet({ kind: "action", refId: a.id, title: actName(a), pts: N(a.pts) * CP.multOf(D, TD()), ic: a.ic, hint: (LANG === "ar" ? a.hint : a["hint_" + LANG]) || a.hint, needPhoto: true, coop: true, how: ((CP.HOW || {})[a.id] || {})[LANG] || "" }); }; });
   $$("[data-hv]").forEach(b => b.onclick = () => { const k = b.dataset.hv; if (k === "cust") return goCust(); HUB = k; render(); window.scrollTo({ top: 0 }); });
   const bk = $("#hvback"); if (bk) bk.onclick = () => { HUB = true; render(); window.scrollTo({ top: 0 }); };
