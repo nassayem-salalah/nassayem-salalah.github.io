@@ -68,7 +68,7 @@
 <script src="cp-fouad.js?v=3"></script>
 <script src="cp-inc.js?v=3"></script>
 <script src="cp-hsr.js?v=2"></script>
-<script src="cp-vault.js?v=4"></script>
+<script src="cp-vault.js?v=5"></script>
 <script src="cp-reviews.js?v=1"></script>
 <script src="cp-winback.js?v=3"></script>
 <script>
@@ -1052,7 +1052,7 @@ function render(soft) {
   /* 🔐 خزنة ختامها مسك: إشعار عند الإطلاق وعند فتح كل قفل */
   if (!window.VLDONE && window.CPVLT && CPVLT.pending(D, S, PVQ.get("vlt") === "1")) {
     $("#app").innerHTML = hero(CPVLT.T[LANG].cap, "ختامها مسك", null, "none") + `<main class="wrap">${CPVLT.intro(D, LANG, S.id)}</main>`;
-    bindShell(); if (CPVLT.calc(D).opened) CP.confetti(document.body); CPVLT.bindIntro(D, LANG, () => { window.VLDONE = true; if (!S.pv) CPVLT.markSeen(D, S); render(); window.scrollTo({ top: 0 }); }); return;
+    bindShell(); if (CPVLT.calc(D).opened) CP.confetti(document.body); CPVLT.bindIntro(D, LANG, () => { window.VLDONE = true; if (!S.pv) CPVLT.markSeen(D, S); render(); window.scrollTo({ top: 0 }); }, S.id); return;
   }
   /* 🎯 هدف الحصيلة: إشعار مرة لكل تعميم ثم يكمل الموظف */
   if (!window.HSRDONE && window.CPHSR && CPHSR.pending(D, S, PVQ.get("hsr") === "1")) {
