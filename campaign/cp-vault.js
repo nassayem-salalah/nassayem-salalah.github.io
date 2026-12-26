@@ -72,7 +72,7 @@
     if (!me) return "";
     const nk = k.findIndex(x => me.v < x), can = [0, 1, 2].filter(i => R.locks[i].ok && me.keys > i && !sp[club(id) + ":" + (i + 1)]), had = [0, 1, 2].filter(i => sp[club(id) + ":" + (i + 1)]);
     const st = r => { if (r.e.status === "rejected") return z.rs.no; const x = R.fresh.filter(q => q.n === r.n); if (x.length && x[0].own === club(id)) return z.rs.own; if (r.e.status !== "ok" && (R.c.crd || {})[r.n] !== club(id)) return z.rs.w; const m = x.filter(q => q.to === club(id)).reduce((s, q) => s + q.v, 0); return m > 0 ? fill(z.rs.ok, { v: f(m) }) : z.rs.n; };
-    return `<div class="vlpage"><section class="vl"><span class="tg">🔐 ${z.cap} · ⏰ ${when(R, z)}</span><p style="margin-top:12px">${z.tot}</p><div class="tt"><bdi>${f(R.total)}</bdi> <small>${z.omr}</small></div>${track(R)}<div class="nx">${R.next ? fill(z.nx, { r: f(Math.ceil(R.next.at - R.total)), l: z.lk[R.next.i] }) : z.all}</div><div class="ft">${R.c.upd ? `${z.upd}: <bdi>${esc(R.c.upd)}</bdi>` : z.noupd}</div></section>
+    return `<div class="vlpage" dir="${lang === "ar" ? "rtl" : "ltr"}"><section class="vl"><span class="tg">🔐 ${z.cap} · ⏰ ${when(R, z)}</span><p style="margin-top:12px">${z.tot}</p><div class="tt"><bdi>${f(R.total)}</bdi> <small>${z.omr}</small></div>${track(R)}<div class="nx">${R.next ? fill(z.nx, { r: f(Math.ceil(R.next.at - R.total)), l: z.lk[R.next.i] }) : z.all}</div><div class="ft">${R.c.upd ? `${z.upd}: <bdi>${esc(R.c.upd)}</bdi>` : z.noupd}</div></section>
     ${can.map(i => `<section class="vk vsp"><h3>${fill(z.sph, { l: z.lk[i] })}</h3><button data-vsp="${i}">${fill(z.sp, { l: z.lk[i] })}</button></section>`).join("")}${had.map(i => { const p = sp[club(id) + ":" + (i + 1)].p; return `<section class="vk vsp"><p>${fill(z.got, { l: z.lk[i] })}</p><h3 style="font-size:22px">${PZ[i][p][0]} ${pz(i, p, lang)}</h3></section>`; }).join("")}
     <section class="vk"><p>${z.me}</p><div class="mv"><bdi>${f(me.v)}</bdi> <small>${z.omr}</small></div><div class="vkk">${k.map((x, i) => `<div class="${me.v >= x ? "y" : ""}"><span>🔑</span><bdi>${f(x)}</bdi></div>`).join("")}</div><p><b>${nk < 0 ? z.ka : fill(z.kn, { r: f(Math.ceil(k[nk] - me.v)), l: z.lk[nk] })}</b></p></section>
     <section class="vk"><h3>${z.rh}</h3><p>${z.rp}</p><div class="vrf"><label>RNSNS<input id="vrn" inputmode="numeric" maxlength="7" placeholder="12345" aria-label="${esc(z.rp)}"></label><button id="vrg">${z.rb}</button></div>${mine.length ? `<div class="vrl">${mine.slice(-8).reverse().map(r => `<div><bdi dir="ltr"><b>RNSNS${r.n}</b></bdi><span>${st(r)}</span></div>`).join("")}</div>` : ""}</section>
@@ -87,7 +87,7 @@
       return `<path d="M150 150L${x1} ${y1}A141 141 0 0 1 ${x2} ${y2}Z" fill="${C[i % 5]}" stroke="#ffe9a8" stroke-width="2"/><g transform="rotate(${(i + .5) * 360 / n} 150 150)" text-anchor="middle" fill="${ink}" font-weight="800" font-size="14"><text x="150" y="42" font-size="24">${PZ[l][p][0]}</text>${L.map((q, k) => `<text x="150" y="${62 + k * 16}">${esc(q)}</text>`).join("")}</g>`; }).join("")}<circle cx="150" cy="150" r="24" fill="#ffe9a8" stroke="#8a5d0f" stroke-width="4"/></svg>`;
   }
   function wheel(l, ctx) {
-    const lang = ctx.lang, z = T[lang] || T.ar, picks = cfg(ctx.D).pick[l], m = document.createElement("div"); m.className = "vwm"; m.setAttribute("role", "dialog");
+    const lang = ctx.lang, z = T[lang] || T.ar, picks = cfg(ctx.D).pick[l], m = document.createElement("div"); m.className = "vwm"; m.dir = lang === "ar" ? "rtl" : "ltr"; m.setAttribute("role", "dialog");
     m.innerHTML = `<h2>${z.lk[l]}</h2><div class="vwb"><div class="pt"></div>${wheelSvg(l, picks, lang)}</div><div class="pr" aria-live="polite"></div><button>${fill(z.sp, { l: z.lk[l] })}</button>`; document.body.appendChild(m);
     const b = m.querySelector("button"), pr = m.querySelector(".pr"); let done = false;
     b.onclick = async () => {
@@ -109,7 +109,7 @@
   /* الإطلاق: ثلاث خطوات. وعند فتح خزنة: شاشة احتفال */
   function intro(D, lang) {
     css(); const z = T[lang] || T.ar, R = calc(D);
-    return `<section class="vl" style="min-height:70vh;display:flex;flex-direction:column;justify-content:center"><div id="vlst">${R.opened ? `<div class="sp">${door(R.opened)}<h2>${fill(z.pop, { l: z.lk[R.opened - 1] })}</h2><p>${z.popP}</p></div>` : ""}</div><div class="ds">${R.opened ? "" : z.st.map(() => "<i></i>").join("")}</div><button class="go" id="vlgo">${z.go}</button><div class="ft">${z.by}</div></section>`;
+    return `<section class="vl" dir="${lang === "ar" ? "rtl" : "ltr"}" style="min-height:70vh;display:flex;flex-direction:column;justify-content:center"><div id="vlst">${R.opened ? `<div class="sp">${door(R.opened)}<h2>${fill(z.pop, { l: z.lk[R.opened - 1] })}</h2><p>${z.popP}</p></div>` : ""}</div><div class="ds">${R.opened ? "" : z.st.map(() => "<i></i>").join("")}</div><button class="go" id="vlgo">${z.go}</button><div class="ft">${z.by}</div></section>`;
   }
   function bindIntro(D, lang, done, id) {
     const b = document.getElementById("vlgo"), box = document.getElementById("vlst"), z = T[lang] || T.ar; if (!b) return; if (calc(D).opened) { b.onclick = done; return; } let i = 0;
