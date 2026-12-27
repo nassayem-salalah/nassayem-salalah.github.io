@@ -68,7 +68,7 @@
 <script src="cp-fouad.js?v=3"></script>
 <script src="cp-inc.js?v=3"></script>
 <script src="cp-hsr.js?v=2"></script>
-<script src="cp-vault.js?v=11"></script>
+<script src="cp-vault.js?v=12"></script>
 <script src="cp-reviews.js?v=1"></script>
 <script src="cp-winback.js?v=3"></script>
 <script>
@@ -1059,6 +1059,8 @@ function render(soft) {
     $("#app").innerHTML = hero(({ ar: "هدف الحصيلة", en: "Al Haseelah goal", bn: "আল-হাসিলা লক্ষ্য" })[LANG], "ختامها مسك", null, "none") + `<main class="wrap">${CPHSR.card(D, LANG, S.id, { full: 1, entries: myEntries() })}</main>`;
     bindShell(); $("#hsrgo").onclick = () => { window.HSRDONE = true; if (!S.pv) CPHSR.markSeen(D, S); render(); window.scrollTo({ top: 0 }); }; return;
   }
+  /* 🔐 أيام الخزنة: الموظف يرى الخزنة فقط (وسجل العملاء منها)، والصفحات القديمة مخفية */
+  if (S.role === "sales" && window.CPVLT && CPVLT.isOpen(D) && CPVLT.show(D, S, false)) { window.VLOLD = false; if (!(HUB === "league" && LGC && TAB === "cust")) { HUB = true; LGC = false; } else if (!HVRET || HVRET === "league") HVRET = true; }
   if (HUB === "league" && LGC) { const tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG]; $("#app").innerHTML = hero(HVRET ? ({ ar: "الحصاد الكبير", en: "The Big Harvest", bn: "মহা ফসল" })[LANG] : tt, "ختامها مسك", null, "none") + viewCust(CP.calc(D), true); bindShell(); bindCust(); const bk = $("#lgback"); if (bk) bk.onclick = () => { LGC = false; TAB = ""; if (HVRET) { HUB = HVRET; HVRET = null; } render(); window.scrollTo({ top: 0 }); }; return; }
   if (HUB === "league") { const my = S.role === "sales" ? S.id : "", tt = { ar: "الدوري الكبير", en: "The Grand League", bn: "মহা লিগ" }[LANG];
     $("#app").innerHTML = hero(tt, "ختامها مسك", null, "none") + `<main class="wrap stagger">${coopBox()}${vacBox()}${cardsBox()}${contactHero()}${CPL.screen(D, LANG, my, { acts: S.role === "sales" ? acts() : null, entries: S.role === "sales" ? myEntries() : [] })}</main>`;

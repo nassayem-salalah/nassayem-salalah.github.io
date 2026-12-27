@@ -1,4 +1,4 @@
-/* خزنة ختامها مسك | cp-vault.js  v11
+/* خزنة ختامها مسك | cp-vault.js  v12
    مسار واحد من «العقود الجديدة» لكل الفروع، وثلاث خزنات. التجديدات الشهرية مستبعدة وتُنزل المبلغ المطلوب.
    العقد يُحسب لمن جابه: لفرعه، أو لمن أدخل رقم الحجز (vlt_ref) بعد اعتماد الإدارة. العجلة لفة واحدة لكل خزنة (vlt_spin).
    الصف المخفي id="vlt": {v:4, open, ver, from, to, goal, base, share:{فرع: نصيبه %}, goals:[إجمالي الفتح], wal:{on, br:[فروع المحفظة], n:{رقم الحجز:[ليالي,قيمة الحجز]}, paid:{فرع: المدفوع}}, start, pick:[[..]], ren:[[شقة,فرع,مبلغ,حالة]], c:[[تاريخ,فرع,شقة,عقد,مبلغ,حجز,1 إن كان تجديد شهري لنفس المستأجر]], crd:{رقم الحجز: الفرع الذي جابه}, upd}. window.CPVLT */
@@ -88,7 +88,7 @@
     <section class="vk">${W ? `<div class="vwl"><div class="vrow"><b>👛 ${z.wl}</b><span class="am"><bdi>${m2(W.bal)}</bdi> <small>${z.omr}</small></span></div>${W.paid ? `<small>${z.wd}: <bdi>${m2(W.paid)}</bdi> ${z.omr}</small>` : ""}<ul>${z.wr.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}<h3>${W ? z.wf : z.rh}</h3>${W ? `<div class="vwb3">${z.wb.map(x => `<span>🏢 ${x}</span>`).join("")}</div>` : ""}<p>${W ? z.wp : z.rp}</p><div class="vrf"><label>RNSNS<input id="vrn" inputmode="numeric" maxlength="7" placeholder="12345" aria-label="${esc(z.rp)}"></label><button id="vrg">${z.rb}</button></div>${mine.length ? `<div class="vrl">${mine.slice(-8).reverse().map(r => `<div><bdi dir="ltr"><b>RNSNS${r.n}</b></bdi><span>${st(r)}${r.e.status === "rejected" ? "" : wa(r.n)}</span></div>`).join("")}</div>` : ""}</section>
     <section class="vk"><h3>${z.ih}</h3><div class="vid"><button data-vi="0"><span>${z.ideas[0][0]}</span>${z.ideas[0][1]}</button><button data-vi="1"><span>${z.ideas[1][0]}</span>${z.ideas[1][1]}</button><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(z.wa)}"><span>${z.ideas[2][0]}</span>${z.ideas[2][1]}</a><button data-vi="3"><span>${z.ideas[3][0]}</span>${z.ideas[3][1]}</button></div></section>
     <section class="vk vdt"><details><summary>${z.rl}</summary><ul>${z.rules.map(x => `<li>${fill(x, { k: k.map(f).join(" · ") })}</li>`).join("")}</ul></details></section>
-    <div class="vft">${R.c.upd ? `${z.upd}: <bdi>${esc(R.c.upd)}</bdi>` : z.noupd}<br><button id="vold">${z.old}</button><br>${z.by}</div></div>`;
+    <div class="vft">${R.c.upd ? `${z.upd}: <bdi>${esc(R.c.upd)}</bdi>` : z.noupd}<br>${z.by}</div></div>`;
   }
   function wheelSvg(l, picks, lang) {
     const C = ["#e3bd5a", "#155e5c", "#c98a4b", "#0f4a63", "#7a5a9a"], n = picks.length, a = 2 * Math.PI / n, pt = (r, t) => [(150 + r * Math.sin(t)).toFixed(2), (150 - r * Math.cos(t)).toFixed(2)];
