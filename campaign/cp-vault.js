@@ -79,7 +79,7 @@
   function page(D, lang, id, o) {
     css(); o = o || {}; const z = T[lang] || T.ar, R = calc(D, o.entries), me = R.clubs.find(x => x.b.id === club(id)), k = me ? me.ky : [], sp = spins(D, o.entries), mine = R.refs.filter(r => club(r.e.branchId) === club(id)), W0 = wallet(D, id, R), W = W0 && W0.on ? W0 : null, wa = n => { const x = W && W.rows.find(q => q.n === n); return x && x.a ? ` <b class="vwa">+<bdi>${m2(x.a)}</bdi> ${z.omr} 💵</b>` : ""; };
     if (!me) return "";
-    const nk = k.findIndex(x => me.v < x), can = [0, 1, 2].filter(i => R.locks[i].ok && me.keys > i && !sp[club(id) + ":" + (i + 1)]), had = [0, 1, 2].filter(i => sp[club(id) + ":" + (i + 1)]);
+    const nk = k.findIndex(x => me.v < x), can = [0, 1, 2].filter(i => R.locks[i].ok && me.keys > i && !((R.c.no || {})[club(id)] || []).includes(i) && !sp[club(id) + ":" + (i + 1)]), had = [0, 1, 2].filter(i => sp[club(id) + ":" + (i + 1)]);
     const st = r => { if (r.e.status === "rejected") return z.rs.no; const x = R.fresh.filter(q => q.n === r.n); if (x.length && x[0].own === club(id)) return z.rs.own; if (r.e.status !== "ok" && (R.c.crd || {})[r.n] !== club(id)) return z.rs.w; const m = x.filter(q => q.to === club(id)).reduce((s, q) => s + q.v, 0); return m > 0 ? fill(z.rs.ok, { v: f(m) }) : z.rs.n; };
     const bar = nk < 0 ? 100 : Math.max(0, Math.min(100, me.v / k[nk] * 100));
     return `<div class="vlpage" dir="${lang === "ar" ? "rtl" : "ltr"}"><section class="vl"><div class="vtop"><b>${z.tot}</b><span class="tg">${when(R, z)}</span></div><div class="tt"><bdi>${f(R.now)}</bdi> <small>${z.omr}</small></div>${track(R)}<div class="nx">${R.next ? fill(z.nx, { r: f(Math.ceil(R.next.goal - R.now)), l: z.lk[R.next.i] }) : z.all}</div></section>
