@@ -32,10 +32,11 @@
     const x = c.rows[id]; if (!x || !num(x.t)) return null;
     const t = num(x.t), a = num(x.a), S = c.stages, pct = a / t; let si = -1;
     S.forEach((s, i) => { if (pct >= num(s.from)) si = i; });
-    const rate = si >= 0 ? S[si] : null, nat = rate ? a * num(rate.nat) : 0, now = rate ? nat * num(rate.mul) : 0;
+    /* fix = حافز مقطوع (لا يضاعف بالحملة) */
+    const rate = si >= 0 ? S[si] : null, fix = num(x.fix), base = rate ? a * num(rate.nat) : 0, nat = base + fix, now = (rate ? base * num(rate.mul) : 0) + fix;
     const nx = S[si + 1] || null; let next = null;
-    if (nx) { const at = t * num(nx.from); next = { n: si + 2, p: Math.round(num(nx.from) * 100), at, need: Math.max(0, at - a), amt: at * num(nx.nat) * num(nx.mul), nat: at * num(nx.nat) }; }
-    return { id, t, a, pct, si, stage: si + 1, nat, now, gain: now - nat, mul: rate ? num(rate.mul) : 0, next, top: !nx };
+    if (nx) { const at = t * num(nx.from); next = { n: si + 2, p: Math.round(num(nx.from) * 100), at, need: Math.max(0, at - a), amt: at * num(nx.nat) * num(nx.mul) + fix, nat: at * num(nx.nat) + fix }; }
+    return { id, t, a, fix, pct, si, stage: si + 1, nat, now, gain: now - nat, mul: rate ? num(rate.mul) : 0, next, top: !nx };
   }
   function all(D) { const c = cfg(D); if (!c) return []; return (D.branches || []).filter(b => /^b\d+$/.test(b.id) && c.rows[b.id]).map(b => ({ b, r: calc(c, b.id) })).filter(x => x.r); }
 
@@ -94,6 +95,7 @@
       <div class="bar"><i class="${r.top ? "g" : ""}" data-w="${toNext.toFixed(1)}"></i></div>
       <div class="money"><div class="m old"><small>${z.before}</small><b>${f2(r.nat)}</b></div><div class="m new"><small>${z.now}</small><b>${f2(r.now)} <span style="font-size:13px">${z.omr}</span></b></div></div>
       ${r.gain > 0 ? `<div class="gain">+${f2(r.gain)} ${z.omr} · ${z.gain}</div>` : ""}
+      ${r.fix ? `<div class="gain">${{ ar: "يشمل " + f2(r.fix) + " ر.ع مقطوع عن السنوي · الهدف للمبيعات الأخرى", en: "Includes " + f2(r.fix) + " OMR fixed (annual leases)", bn: "বার্ষিক ভাড়ার নির্দিষ্ট " + f2(r.fix) + " OMR সহ" }[lang] || ""}</div>` : ""}
       <div class="msg">${esc(msg)}</div></div>`;
   }
   const animate = root => setTimeout(() => (root || document).querySelectorAll(".ic .bar i[data-w]").forEach(e => e.style.width = e.dataset.w + "%"), 60);
