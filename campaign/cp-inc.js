@@ -74,6 +74,7 @@
 .icx .go{display:block;width:100%;margin-top:18px;padding:15px;border:0;border-radius:16px;background:linear-gradient(90deg,#F5B301,#FFD666);color:#0B2A5B;font-size:18px;font-weight:900;font-family:inherit;cursor:pointer;box-shadow:0 8px 20px rgba(245,179,1,.35)}
 .ica-st{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .ica-tb{width:100%;border-collapse:collapse;font-size:13.5px}.ica-tb th,.ica-tb td{padding:7px 8px;border-bottom:1px solid #eee;text-align:center}.ica-tb td:first-child,.ica-tb th:first-child{text-align:start}
+.ica-tb.ich{font-size:12px}.ica-tb.ich th,.ica-tb.ich td{padding:6px 2px}
 .ica-tb input{width:96px;padding:6px;border:1px solid #cfd8e3;border-radius:8px;text-align:center;font-family:inherit}
 `; document.head.appendChild(s);
   }
@@ -116,7 +117,7 @@
   function histHtml(h, r) {
     if (!h || !h.length) return "";
     const tr = (m, t, a, g) => `<tr><td>${esc(m)}</td><td>${f0(t)}</td><td>${f2(a)}</td><td><bdi dir="ltr">${Math.round(a / t * 100)}%</bdi></td><td><b>${f2(g)}</b></td></tr>`;
-    return `<details class="card" style="margin-top:8px;padding:10px 14px"><summary style="cursor:pointer;font-weight:800">📋 عرض التفاصيل — الأشهر السابقة</summary><div style="overflow-x:auto"><table class="ica-tb"><tr><th>الشهر</th><th>الهدف</th><th>المحقق</th><th>النسبة</th><th>حافز البناية</th></tr>${h.map(x => tr(x[0], num(x[1]), num(x[2]), num(x[3]))).join("")}<tr style="background:#fff6d9"><td>ديسمبر 2026 (العادي)</td><td>${f0(r.t)}</td><td>${f2(r.a)}</td><td><bdi dir="ltr">${Math.round(r.pct * 100)}%</bdi></td><td><b>${f2(r.nat)}</b></td></tr><tr style="background:#ffe9a8"><td>ديسمبر 2026 (ختامها مسك)</td><td>${f0(r.t)}</td><td>${f2(r.a)}</td><td><bdi dir="ltr">${Math.round(r.pct * 100)}%</bdi></td><td><b>${f2(r.now)}</b></td></tr></table></div></details>`;
+    return `<details class="card" style="margin-top:8px;padding:10px 14px"><summary style="cursor:pointer;font-weight:800">📋 عرض التفاصيل — الأشهر السابقة</summary><div style="overflow-x:auto"><table class="ica-tb ich"><tr><th>الشهر</th><th>الهدف</th><th>المحقق</th><th>%</th><th>الحافز</th></tr>${h.map(x => tr(x[0], num(x[1]), num(x[2]), num(x[3]))).join("")}<tr style="background:#fff6d9"><td>ديسمبر 26 العادي</td><td>${f0(r.t)}</td><td>${f2(r.a)}</td><td><bdi dir="ltr">${Math.round(r.pct * 100)}%</bdi></td><td><b>${f2(r.nat)}</b></td></tr><tr style="background:#ffe9a8"><td>ديسمبر 26 الحملة</td><td>${f0(r.t)}</td><td>${f2(r.a)}</td><td><bdi dir="ltr">${Math.round(r.pct * 100)}%</bdi></td><td><b>${f2(r.now)}</b></td></tr></table></div></details>`;
   }
 
   /* ---------- صفحة الإدارة ---------- */
