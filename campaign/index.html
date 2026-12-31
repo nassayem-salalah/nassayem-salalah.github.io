@@ -268,8 +268,8 @@ function hero(title, subtitle, badges, teamId) {
   ${bd ? `<div class="heroinfo">${bd}</div>` : ""}</div></header>`;
 }
 function bindShell() {
-  if (window.CPW) CPW.mount(S, LANG, !!D && HUB === true && !document.querySelector("#hsrgo,#vlgo,.vlpage")); /* 📞 رجّع عميلك · كل الفروع */
-  if (window.CPR) CPR.mount(S, LANG, !!D && HUB === true && !document.querySelector("#hsrgo,#vlgo,.vlpage")); /* ⭐ تقييمات جوجل · السعادة 25 */
+  if (window.CPW) CPW.mount(S, LANG, !!D && HUB === true && !document.querySelector("#hsrgo,#vlgo,.vlpage,.byepage")); /* 📞 رجّع عميلك · كل الفروع */
+  if (window.CPR) CPR.mount(S, LANG, !!D && HUB === true && !document.querySelector("#hsrgo,#vlgo,.vlpage,.byepage")); /* ⭐ تقييمات جوجل · السعادة 25 */
   $$("[data-lang]").forEach(b => b.onclick = () => { LANG = b.dataset.lang; if (!PV) localStorage.setItem("cp-lang", LANG); dirFix(); render(); });
   const hb = $("#hubB"); if (hb) hb.onclick = () => { HUB = true; render(); window.scrollTo({ top: 0 }); };
   const o = $("#out"); if (o) o.onclick = logout;
@@ -1042,7 +1042,7 @@ function viewHv() {
 function viewBye() {
   const z = ({ ar: ["شكراً لكم 🌹", "انتهت حملة «ختامها مسك». جهدكم كان واضحاً، وختمتموها مسكاً.", "كل عام وأنتم بخير."], en: ["Thank you 🌹", "The December campaign has ended. Your effort showed, and you finished it beautifully.", "Happy New Year."], bn: ["আপনাদের ধন্যবাদ 🌹", "ডিসেম্বরের ক্যাম্পেইন শেষ হয়েছে। আপনাদের পরিশ্রম স্পষ্ট ছিল।", "শুভ নববর্ষ।"] })[LANG] || [];
   const sh = $("#sheet"); if (sh) sh.remove();
-  $("#app").innerHTML = hero("ختامها مسك", "نسائم صلالة", null, "none") + `<main class="wrap"><div class="card" style="text-align:center;padding:36px 18px;line-height:2.1"><div style="font-size:54px">🌹</div><h2 style="margin:8px 0;font-size:28px">${z[0]}</h2><p style="margin:0 0 10px">${z[1]}</p><p class="mut" style="margin:0"><b>${z[2]}</b></p></div></main>`;
+  $("#app").innerHTML = hero("ختامها مسك", "نسائم صلالة", null, "none") + `<main class="wrap byepage"><div class="card" style="text-align:center;padding:36px 18px;line-height:2.1"><div style="font-size:54px">🌹</div><h2 style="margin:8px 0;font-size:28px">${z[0]}</h2><p style="margin:0 0 10px">${z[1]}</p><p class="mut" style="margin:0"><b>${z[2]}</b></p></div></main>`;
   bindShell();
 }
 function render(soft) {
