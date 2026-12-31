@@ -1038,11 +1038,20 @@ function viewHv() {
   const tg = $("#hvtgt"); if (tg) tg.onclick = () => { HUB = false; TAB = "target"; render(); window.scrollTo({ top: 0 }); };
   if (window.CPH) CPH.crownBind($("#app"), () => render());
 }
+/* 🌹 ختام الحملة: شكر للجميع وكل الصفحات مقفلة (يتحكم بها vlt.bye) */
+function viewBye() {
+  const z = ({ ar: ["شكراً لكم 🌹", "انتهت حملة «ختامها مسك». جهدكم كان واضحاً، وختمتموها مسكاً.", "كل عام وأنتم بخير."], en: ["Thank you 🌹", "The December campaign has ended. Your effort showed, and you finished it beautifully.", "Happy New Year."], bn: ["আপনাদের ধন্যবাদ 🌹", "ডিসেম্বরের ক্যাম্পেইন শেষ হয়েছে। আপনাদের পরিশ্রম স্পষ্ট ছিল।", "শুভ নববর্ষ।"] })[LANG] || [];
+  const sh = $("#sheet"); if (sh) sh.remove();
+  $("#app").innerHTML = hero("ختامها مسك", "نسائم صلالة", null, "none") + `<main class="wrap"><div class="card" style="text-align:center;padding:36px 18px;line-height:2.1"><div style="font-size:54px">🌹</div><h2 style="margin:8px 0;font-size:28px">${z[0]}</h2><p style="margin:0 0 10px">${z[1]}</p><p class="mut" style="margin:0"><b>${z[2]}</b></p></div></main>`;
+  bindShell();
+}
 function render(soft) {
   if (!D) { $("#app").innerHTML = hero(t("title"), t("sub"), null, "none") + `<main class="wrap">${LOADERR ? `<div class="card" style="padding:18px;text-align:center;line-height:2"><b>⚠️ تعذّر تحميل البيانات</b><br><small dir="ltr">${CP.esc(LOADERR)}</small><br><button class="btn" onclick="try{localStorage.clear()}catch(e){};location.reload()">🔄 إعادة المحاولة</button></div>` : `<div class="skel"></div><div class="skel"></div>`}</main>`; bindShell(); return; }
-  if (soft && ($("#sheet") || (["sales", "cust"].includes(TAB) && S && S.role === "sales") || !S || document.querySelector("input:focus,textarea:focus"))) return;
+  const bye = !!(window.CPVLT && (CPVLT.cfg(D) || {}).bye) && !(S && S.pv);
+  if (soft && !bye && ($("#sheet") || (["sales", "cust"].includes(TAB) && S && S.role === "sales") || !S || document.querySelector("input:focus,textarea:focus"))) return;
   dirFix();
   if (!S) return viewLanding();
+  if (bye) return viewBye();
   setTimeout(checkRej, 400);
   /* 💰 بطاقة حافز الحملة: تظهر مرة لكل تعميم من الإدارة (وتبقى مخفية قبل التعميم)، ثم يكمل الموظف إلى الحصاد */
   if (!window.INCDONE && window.CPI && CPI.pending(D, S, PVQ.get("inc") === "1")) {
