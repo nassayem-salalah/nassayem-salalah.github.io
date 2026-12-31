@@ -1041,17 +1041,17 @@ function viewHv() {
 /* 🌹 ختام الحملة: رسالة شخصية لكل فرع تملأ الشاشة وحدها (يتحكم بها vlt.bye) */
 const BYE = {
  "b2": [
-  "توصيف",
+  "Tawseef",
   [
-   "توصيف، قبل أن تغلق هذه السنة، اقف دقيقة واقرأ. هذه لك وحدك.",
-   "من 7 ديسمبر إلى اليوم سجّلت أكثر من 330 مهمة معتمدة. خلف كل واحدة منها اتصال، أو ضيف تقنعه يبقى، أو ضيف قديم ترجّعه إلينا.",
-   "أكثر من خمسين مرة رجّعت ضيفاً سابقاً. الضيف لا يرجع للجدران، يرجع لأنه تذكّر كيف عاملته.",
-   "وما كان همّك فرعك وحده: الحصيلة كانت تحتاج من يتابع إيجاراتها وتحصيلها، فتابعتها من بعيد فوق شغلك.",
-   "وفي الأيام الأخيرة، حين يبدأ الناس يعدّون الساعات، كان الحي التجاري يكتب العقد بعد العقد، حتى تجاوز هدفه.",
-   "ومددت إقامة ضيوف قبل أن يفكروا في الخروج، وجددت لآخرين قبل نهاية الشهر. هذا شغل هادئ لا يصفق له أحد، لكنه هو الذي يبقي البناية عامرة.",
-   "وحتى الاستقبال والمدخل كنت ترتبه وتصوره، لأنك تعرف أن أول ما يراه الضيف هو أنت وما حولك.",
-   "يا توصيف، الشغل الكثير يمر أحياناً كأنه عادي لأن صاحبه يعمله كل يوم. ما هو عادي. خذ الليلة نفساً، فأنت تستحقه.",
-   "قد لا يقول لك أحد كل يوم إنه رأى تعبك. الليلة نقولها: رأيناه، كله."
+   "Tawseef, before this year closes, take a minute and read. This one is only for you.",
+   "Since the 7th of December you have logged more than 330 approved tasks. Behind each one is a call, a guest you convinced to stay, or an old guest you brought back to us.",
+   "More than fifty times you brought a previous guest back. A guest does not return for the walls. He returns because he remembers how you treated him.",
+   "And you did not only care about your own branch. Al Haseela needed someone to follow up its rents and collections, so you did it from a distance, on top of your own work.",
+   "In the last days, when people start counting the hours, Hay Al Tijari was writing contract after contract, until it passed its target.",
+   "You extended guests before they even thought of leaving, and renewed others before the month ended. This is quiet work that nobody claps for, but it is what keeps a building full.",
+   "You even arranged the reception and the entrance and took photos of them, because you know the first thing a guest sees is you and what is around you.",
+   "Tawseef, a lot of work can sometimes look normal because the one doing it does it every day. It is not normal. Take a breath tonight, you have earned it.",
+   "Maybe nobody tells you every day that they saw your effort. Tonight we are telling you: we saw it, all of it."
   ]
  ],
  "b5": [
@@ -1145,8 +1145,8 @@ function viewBye() {
   const old = $("#byebox"); if (old && old.dataset.k === S.id) return;
   const p = (t, i, st) => `<p style="margin:0 0 24px;opacity:0;animation:byein 1.2s ease ${0.4 + i * 1.8}s forwards;${st || ""}">${t}</p>`;
   const sh = $("#sheet"); if (sh) sh.remove();
-  const n = m[1].length;
-  $("#app").innerHTML = `<div id="byebox" data-k="${S.id}" dir="rtl" lang="ar" style="position:fixed;inset:0;z-index:99999;overflow:auto;background:#0b2e2f;color:#f6efdc;display:flex;text-align:center"><style>@keyframes byein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#byebox p{animation:none!important;opacity:1!important}}</style><div style="margin:auto;max-width:560px;padding:48px 24px;font-size:19px;line-height:2.1">${p(m[0], 0, "font-size:40px;font-weight:700;color:#e8c56a;line-height:1.5")}${m[1].map((t, i) => p(t, i + 1)).join("")}${p("شكراً من القلب.", n + 1, "font-size:26px;font-weight:700;color:#e8c56a;margin-top:36px")}${p("كل عام وأنت بخير 🌹", n + 2)}</div></div>`;
+  const n = m[1].length, en = S.id === "b2";
+  $("#app").innerHTML = `<div id="byebox" data-k="${S.id}" dir="${en ? "ltr" : "rtl"}" lang="${en ? "en" : "ar"}" style="position:fixed;inset:0;z-index:99999;overflow:auto;background:#0b2e2f;color:#f6efdc;display:flex;text-align:center"><style>@keyframes byein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#byebox p{animation:none!important;opacity:1!important}}</style><div style="margin:auto;max-width:560px;padding:48px 24px;font-size:19px;line-height:2.1">${p(m[0], 0, "font-size:40px;font-weight:700;color:#e8c56a;line-height:1.5")}${m[1].map((t, i) => p(t, i + 1)).join("")}${p(en ? "Thank you, from the heart." : "شكراً من القلب.", n + 1, "font-size:26px;font-weight:700;color:#e8c56a;margin-top:36px")}${p(en ? "Happy New Year 🌹" : "كل عام وأنت بخير 🌹", n + 2)}</div></div>`;
 }
 function render(soft) {
   if (!D) { $("#app").innerHTML = hero(t("title"), t("sub"), null, "none") + `<main class="wrap">${LOADERR ? `<div class="card" style="padding:18px;text-align:center;line-height:2"><b>⚠️ تعذّر تحميل البيانات</b><br><small dir="ltr">${CP.esc(LOADERR)}</small><br><button class="btn" onclick="try{localStorage.clear()}catch(e){};location.reload()">🔄 إعادة المحاولة</button></div>` : `<div class="skel"></div><div class="skel"></div>`}</main>`; bindShell(); return; }
