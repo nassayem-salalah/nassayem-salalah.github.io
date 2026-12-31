@@ -122,6 +122,22 @@
     return `<details class="card" style="margin-top:8px;padding:10px 14px"><summary style="cursor:pointer;font-weight:800">📋 عرض التفاصيل — الأشهر السابقة</summary><div style="overflow-x:auto"><table class="ica-tb ich"><tr><th>الشهر</th><th>الهدف</th><th>المحقق</th><th>%</th><th>الحافز</th></tr>${h.map(x => tr(x[0], num(x[1]), num(x[2]), num(x[3]))).join("")}<tr style="background:#fff6d9"><td>ديسمبر 26 العادي</td><td>${f0(r.t)}</td><td>${f2(r.a)}</td><td><bdi dir="ltr">${Math.round(r.pct * 100)}%</bdi></td><td><b>${f2(r.nat)}</b></td></tr><tr style="background:#ffe9a8"><td>ديسمبر 26 الحملة</td><td>${f0(r.t)}</td><td>${f2(r.a)}</td><td><bdi dir="ltr">${Math.round(r.pct * 100)}%</bdi></td><td><b>${f2(r.now)}</b></td></tr></table></div></details>`;
   }
 
+  /* ---------- كيف طلع الحافز (الإدارة فقط) ---------- */
+  function howHtml(c, r) {
+    const li = t => `<li>${t}</li>`, n = v => `<bdi dir="ltr">${v}</bdi>`, st = c.stages[r.si], pc = n((Math.floor(r.pct * 1000) / 10).toFixed(1) + "%");
+    const steps = [li(`النسبة: المحقق ${n(f2(r.a))} ÷ الهدف ${n(f0(r.t))} = <b>${pc}</b>`)];
+    if (!st) steps.push(li(`أقل من ${n(Math.round(num(c.stages[0].from) * 100) + "%")}، فلا يوجد حافز على المبيعات بعد.`));
+    else {
+      const base = r.a * num(st.nat);
+      steps.push(li(`المرحلة: ${T.ar.st[r.stage]} (من ${n(Math.round(num(st.from) * 100) + "%")})`));
+      steps.push(li(`الحافز الطبيعي: ${n(f2(r.a))} × ${n((num(st.nat) * 100).toFixed(2) + "%")} = <b>${f2(base)}</b>`));
+      steps.push(li(`مع الحملة: ${n(f2(base))} × ${n(num(st.mul))} = <b>${f2(base * num(st.mul))}</b>`));
+    }
+    if (r.fix) steps.push(li(`يضاف مقطوع السنوي ${n(f2(r.fix))} (لا يضاعف) = <b>${f2(r.now)}</b> ر.ع`));
+    const split = [["الاستقبال", 45], ["موظفو الخدمات", 30], ["الإشراف والتسويق", 10], ["الصيانة", 10], ["المغسلة", 5]];
+    return `<details class="card" style="margin-top:8px;padding:10px 14px"><summary style="cursor:pointer;font-weight:800">🧮 كيف طلع الحافز؟</summary><ol style="line-height:2.1;margin:8px 0;padding-inline-start:20px">${steps.join("")}</ol>${r.now > 0 ? `<table class="ica-tb ich"><tr><th>التوزيع</th><th>النسبة</th><th>ر.ع</th></tr>${split.map(x => `<tr><td>${x[0]}</td><td>${n(x[1] + "%")}</td><td>${f2(r.now * x[1] / 100)}</td></tr>`).join("")}<tr><td><b>الإجمالي</b></td><td>${n("100%")}</td><td><b>${f2(r.now)}</b></td></tr></table><p class="mut" style="font-size:12px;margin:6px 0 0">التوزيع بنسب كشوف الحوافز السابقة.</p>` : ""}</details>`;
+  }
+
   /* ---------- صفحة الإدارة ---------- */
   function admin(ctx) {
     css(); let busy = false;
@@ -135,7 +151,7 @@
         <p class="sub" style="line-height:1.9">${open ? "🟢 <b>معمَّم الآن:</b> تظهر بطاقة الحافز لكل موظف أول ما يدخل الرابط (مرة لكل تعميم)، ثم يكمل إلى الحصاد." : "🔒 <b>غير معمَّم:</b> الموظفون لا يرون شيئاً. البطاقات أدناه للإدارة فقط."} الحساب من تقرير NetSuite «محقق وأهداف البنايات» وليس الإيراد اليومي.</p>
         <div class="ica-st"><button class="btn" id="icopen">${open ? "🔁 إعادة التعميم بالأرقام الحالية" : "📣 تعميم للموظفين"}</button>${open ? `<button class="btn sec" id="icclose">⏸️ إيقاف التعميم</button>` : ""}<small class="mut">آخر تحديث للأرقام: ${esc(c.at || "—")}</small></div></div>
       <div class="card"><h2>📊 الإجمالي</h2><p class="sub">حافز كل البنايات: الطبيعي <b>${f2(tot.nat)}</b> · مع الحملة <b>${f2(tot.now)}</b> · الزيادة <b>${f2(tot.now - tot.nat)}</b> ر.ع</p></div>
-      <div class="ic-wrap" id="icgrid">${list.sort((x, y) => y.r.pct - x.r.pct).map((x, i) => `<div>${card(D, x.b.id, "ar", i)}${histHtml(c.hist && c.hist[x.b.id], x.r)}</div>`).join("")}</div>
+      <div class="ic-wrap" id="icgrid">${list.sort((x, y) => y.r.pct - x.r.pct).map((x, i) => `<div>${card(D, x.b.id, "ar", i)}${howHtml(c, x.r)}${histHtml(c.hist && c.hist[x.b.id], x.r)}</div>`).join("")}</div>
       <div class="card"><h2>🧮 كيف يُحسب الحافز؟</h2>
         <ol style="line-height:2.1;margin:0 0 12px;padding-inline-start:22px"><li><b>نسبة التحقيق</b> = إيراد البناية المحقق في تقرير NetSuite ÷ هدفها لديسمبر.</li><li><b>المرحلة</b> تتحدد بالنسبة: من 70% الأولى، من 86% الثانية، من 100% الثالثة، من 130% الرابعة. أقل من 70% لا يوجد حافز.</li><li><b>الحافز الطبيعي</b> = المحقق × نسبة المرحلة (الجدول أدناه).</li><li><b>حافز الحملة</b> = الحافز الطبيعي × معامل الحملة للمرحلة.</li><li><b>الزيادة</b> = حافز الحملة − الحافز الطبيعي. وكلما انتقلت البناية لمرحلة أعلى ارتفعت النسبة والمعامل معاً.</li></ol>
         ${(() => { const e = (list.find(x => x.b.id === "b3") || list[0]); if (!e) return ""; const r = e.r, S = c.stages, st = S[r.si] || S[0], nm = esc(e.b.name_ar); const nat = r.a * num(st.nat), now = nat * num(st.mul); if (r.si < 0) return `<p style="margin:0">مثال ${nm}: نسبته ${(r.pct * 100).toFixed(2)}% وهي أقل من 70%، فلا يوجد حافز بعد.</p>`; return `<div style="background:#f6f9fd;border:1px solid #d9e4f3;border-radius:14px;padding:12px 14px;line-height:2"><b>مثال: ${nm}</b><br>1) المحقق ${f2(r.a)} ÷ الهدف ${f0(r.t)} = <b dir="ltr">${(r.pct * 100).toFixed(2)}%</b> ← ${T.ar.st[r.stage]}<br>2) الحافز الطبيعي = ${f2(r.a)} × <span dir="ltr">${(num(st.nat) * 100).toFixed(2)}%</span> = <b>${f2(nat)}</b> ر.ع<br>3) حافز الحملة = ${f2(nat)} × <span dir="ltr">${num(st.mul)}</span> = <b style="color:#b7790d">${f2(now)}</b> ر.ع<br>4) زيادة الحملة = ${f2(now)} − ${f2(nat)} = <b>${f2(now - nat)}</b> ر.ع</div>`; })()}
