@@ -1038,12 +1038,26 @@ function viewHv() {
   const tg = $("#hvtgt"); if (tg) tg.onclick = () => { HUB = false; TAB = "target"; render(); window.scrollTo({ top: 0 }); };
   if (window.CPH) CPH.crownBind($("#app"), () => render());
 }
-/* 🌹 ختام الحملة: شكر للجميع وكل الصفحات مقفلة (يتحكم بها vlt.bye) */
+/* 🌹 ختام الحملة: رسالة شخصية لكل فرع تملأ الشاشة وحدها (يتحكم بها vlt.bye) */
+const BYE = {
+  b2: ["توصيف", "Tawseef", "তাওসিফ", ["الحي التجاري ما كان ينام، وأنت كنت صاحيه.", "ضيف وراء ضيف، وعقد وراء عقد، وما قلت يوماً «يكفي».", "الحملة انتهت، لكن الأثر الذي تركته باقٍ، وكلنا شفناه."]],
+  b5: ["محمد حامد", "Mohammed Hamed", "মোহাম্মদ হামেদ", ["حين تمتلئ البناية يرتاح الناس. أنت ما ارتحت.", "بقيت تعمل إلى الليلة الأخيرة، وحوّلت ضيوفك لإخوانك في الفروع الأخرى.", "هذا ما يفعله من يعتبر الشركة كلها بيته."]],
+  b3: ["باسل", "Basil", "বাসিল", ["مرّت عليك أيام كان الرقم فيها أبطأ من تعبك. نعرف.", "ومع ذلك ما وقفت: تابعت، وحوّلت، وحاولت من جديد.", "الذي يثبت في الأيام الصعبة هو الذي يُعتمد عليه."]],
+  b7: ["فؤاد", "Fouad", "ফুয়াদ", ["السعادة نستو امتلأت، وما امتلأت من نفسها.", "وراء كل شقة مشغولة اتصال ومتابعة واستقبال طيّب.", "تركت مكاناً عامراً، وهذه شهادة لك لا تحتاج كلاماً."]],
+  b1: ["فؤاد", "Fouad", "ফুয়াদ", ["انتقلت إلى الحصيلة والمهمة ليست سهلة، وما تردّدت.", "بدأت من أول يوم، باباً باباً وضيفاً ضيفاً.", "البداية الصعبة أنت بدأتها، والقادم يُبنى عليها."]],
+  b4: ["محمد علي", "Mohammed Ali", "মোহাম্মদ আলী", ["ظنّ البعض أن السنة انتهت قبل وقتها.", "وأنت أثبتّ أن آخر ساعة فيها ما زالت ساعة عمل.", "ختمتها وأنت واقف في مكانك. وهذا هو ختام المسك."]],
+  b6: ["عبد القادر", "Abdulqader", "আবদুল কাদের", ["الوادي يحتاج صبراً أكثر من غيره، وأنت صبرت.", "كل حجز عندك جاء بجهد، ولا واحد منها جاء سهلاً.", "تعبك ما ضاع، ومن يعرف الوادي يعرف قيمته."]]
+};
+BYE.b8 = BYE.b4;
 function viewBye() {
-  const z = ({ ar: ["شكراً لكم 🌹", "انتهت حملة «ختامها مسك». جهدكم كان واضحاً، وختمتموها مسكاً.", "كل عام وأنتم بخير."], en: ["Thank you 🌹", "The December campaign has ended. Your effort showed, and you finished it beautifully.", "Happy New Year."], bn: ["আপনাদের ধন্যবাদ 🌹", "ডিসেম্বরের ক্যাম্পেইন শেষ হয়েছে। আপনাদের পরিশ্রম স্পষ্ট ছিল।", "শুভ নববর্ষ।"] })[LANG] || [];
+  const m = BYE[S.id] || ["فريقنا", "Team", "টিম", ["كل واحد منكم ترك أثراً في هذا الشهر.", "تعبكم كان حقيقياً، ونحن رأيناه.", "الحملة انتهت، والتقدير باقٍ."]];
+  const L = LANG === "en" || LANG === "bn" ? LANG : "ar", name = m[{ ar: 0, en: 1, bn: 2 }[L]], key = S.id + L;
+  const old = $("#byebox"); if (old && old.dataset.k === key) return;
+  const lines = L === "ar" ? m[3] : L === "en" ? ["This month was long, and you carried your part of it.", "Every call, every guest and every late hour was seen.", "The campaign has ended. What you did stays with us."] : ["মাসটা লম্বা ছিল, আর আপনি আপনার দায়িত্ব পালন করেছেন।", "প্রতিটি কল, প্রতিটি অতিথি, প্রতিটি পরিশ্রম আমরা দেখেছি।", "ক্যাম্পেইন শেষ, কিন্তু আপনার অবদান থেকে যাবে।"];
+  const end = { ar: ["شكراً من القلب.", "كل عام وأنت بخير 🌹"], en: ["Thank you, from the heart.", "Happy New Year 🌹"], bn: ["অন্তর থেকে ধন্যবাদ।", "শুভ নববর্ষ 🌹"] }[L];
+  const p = (t, i, st) => `<p style="margin:0 0 18px;opacity:0;animation:byein 1.1s ease ${0.3 + i * 1.3}s forwards;${st || ""}">${t}</p>`;
   const sh = $("#sheet"); if (sh) sh.remove();
-  $("#app").innerHTML = hero("ختامها مسك", "نسائم صلالة", null, "none") + `<main class="wrap byepage"><div class="card" style="text-align:center;padding:36px 18px;line-height:2.1"><div style="font-size:54px">🌹</div><h2 style="margin:8px 0;font-size:28px">${z[0]}</h2><p style="margin:0 0 10px">${z[1]}</p><p class="mut" style="margin:0"><b>${z[2]}</b></p></div></main>`;
-  bindShell();
+  $("#app").innerHTML = `<div id="byebox" data-k="${key}" dir="${L === "ar" ? "rtl" : "ltr"}" style="position:fixed;inset:0;z-index:99999;overflow:auto;background:#0b2e2f;color:#f6efdc;display:flex;text-align:center"><style>@keyframes byein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#byebox p{animation:none!important;opacity:1!important}}</style><div style="margin:auto;max-width:560px;padding:40px 24px;font-size:20px;line-height:2">${p(name, 0, "font-size:40px;font-weight:700;color:#e8c56a;line-height:1.5")}${lines.map((t, i) => p(t, i + 1)).join("")}${p(end[0], 4, "font-size:26px;font-weight:700;color:#e8c56a;margin-top:30px")}${p(end[1], 5)}</div></div>`;
 }
 function render(soft) {
   if (!D) { $("#app").innerHTML = hero(t("title"), t("sub"), null, "none") + `<main class="wrap">${LOADERR ? `<div class="card" style="padding:18px;text-align:center;line-height:2"><b>⚠️ تعذّر تحميل البيانات</b><br><small dir="ltr">${CP.esc(LOADERR)}</small><br><button class="btn" onclick="try{localStorage.clear()}catch(e){};location.reload()">🔄 إعادة المحاولة</button></div>` : `<div class="skel"></div><div class="skel"></div>`}</main>`; bindShell(); return; }
