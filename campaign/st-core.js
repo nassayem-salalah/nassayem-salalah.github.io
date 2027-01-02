@@ -299,6 +299,40 @@
     ];
   }
 
-  const ST = { DEFAULTS, num, has, addMonth, monthNo, daysIn, monthsBetween, monthName, cfgOf, inPrevSeason, challengeMin, targetHit, streakAt, branchCalc, staffFactor, compute, statement, demoState, topBranches, debtStats, staffDebt, staffView, planTargets, badgeOf, yearView, readiness };
+  /** توقع آخر الشهر بنفس سرعة الأيام الماضية. day = رقم اليوم داخل الشهر (0 = لم يبدأ).
+   *  سرعة آخر أسبوع تُحسب من لقطات S.snap[m] (تاريخ ← إيراد كل فرع حتى ذلك اليوم). */
+  function forecast(S, m, day) {
+    const c = cfgOf(S), dim = daysIn(m), d = Math.max(0, Math.min(dim, Math.round(num(day)))), left = dim - d, snaps = (S.snap || {})[m] || {};
+    const sdays = Object.keys(snaps).map(k => ({ day: num(k.slice(8, 10)), v: snaps[k] })).filter(x => x.day > 0 && x.day <= d - 5).sort((a, b) => b.day - a.day), ref = sdays[0];
+    const rows = (S.branches || []).filter(b => b.id !== c.nestoId).map(b => {
+      const rev = num((S.hist[b.id] || {})[m]), tgt = num(((S.tgt || {})[m] || {})[b.id]), pace = d ? rev / d : 0, proj = d ? Math.round(pace * dim) : 0;
+      const rp = ref && has((ref.v || {})[b.id]) ? Math.max(0, (rev - num(ref.v[b.id])) / (d - ref.day)) : null;
+      return { b, rev, tgt, pace: Math.round(pace), proj, projPct: tgt ? proj / tgt : 0, need: tgt && left ? Math.round(Math.max(0, tgt - rev) / left) : 0,
+        recent: rp === null ? null : Math.round(rp), projRecent: rp === null ? null : Math.round(rev + rp * left) };
+    }).filter(x => x.rev || x.tgt);
+    const sum = k => rows.reduce((t, x) => t + num(x[k]), 0), T = { rev: sum("rev"), tgt: sum("tgt"), proj: sum("proj") };
+    T.pace = d ? Math.round(T.rev / d) : 0; T.projPct = T.tgt ? T.proj / T.tgt : 0; T.need = T.tgt && left ? Math.round(Math.max(0, T.tgt - T.rev) / left) : 0;
+    T.projRecent = rows.length && rows.every(x => x.projRecent !== null) ? sum("projRecent") : null;
+    return { m, day: d, dim, left, rows, totals: T, refDay: ref ? ref.day : 0 };
+  }
+
+  /** كل الأسابيع: 1-7، 8-14، 15-21، 22-آخر الشهر. التراكمي من آخر لقطة داخل الأسبوع، والأسبوع الحالي من إيراد اليوم. */
+  function weekView(S, m, day) {
+    const c = cfgOf(S), dim = daysIn(m), d = Math.max(0, Math.min(dim, Math.round(num(day)))), snaps = (S.snap || {})[m] || {};
+    const brs = (S.branches || []).filter(b => b.id !== c.nestoId), tgt = brs.reduce((t, b) => t + num(((S.tgt || {})[m] || {})[b.id]), 0);
+    const tot = v => brs.reduce((t, b) => t + num((v || {})[b.id]), 0), live = {}; brs.forEach(b => live[b.id] = num((S.hist[b.id] || {})[m]));
+    const W = [[1, 7], [8, 14], [15, 21], [22, dim]]; let prev = 0;
+    const weeks = W.map(([a, z], i) => {
+      if (a > d) return { n: i + 1, from: a, to: z, st: "next", cum: null, add: null };
+      let cum = null, at = 0;
+      if (d <= z) { cum = tot(live); at = d; }
+      else Object.keys(snaps).forEach(k => { const dd = num(k.slice(8, 10)); if (dd >= a && dd <= z && dd >= at) { at = dd; cum = tot(snaps[k]); } });
+      const w = { n: i + 1, from: a, to: z, st: d <= z && d < dim ? "now" : "done", cum, at, add: cum === null ? null : Math.max(0, cum - prev), pct: cum !== null && tgt ? cum / tgt : null };
+      if (cum !== null) prev = cum; return w;
+    });
+    return { m, day: d, dim, tgt, weeks };
+  }
+
+  const ST = { DEFAULTS, num, has, addMonth, monthNo, daysIn, monthsBetween, monthName, cfgOf, inPrevSeason, challengeMin, targetHit, streakAt, branchCalc, staffFactor, compute, statement, demoState, topBranches, debtStats, staffDebt, staffView, planTargets, badgeOf, yearView, readiness, forecast, weekView };
   if (typeof module !== "undefined" && module.exports) module.exports = ST; else root.ST = ST;
 })(typeof window !== "undefined" ? window : globalThis);
